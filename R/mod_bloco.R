@@ -36,12 +36,12 @@ bloco_ui <- function(id, ind) {
     bslib::nav_panel("Gráfico", value = "graf", ggiraph::girafeOutput(ns("graf"), height = "330px")),
     bslib::nav_panel("Tabela", value = "tab", reactable::reactableOutput(ns("tab")))
   )
-  if (info$adim) {
+  if (tem_mapa(ind)) {
     paineis <- c(paineis, list(bslib::nav_panel(
       "Mapa", value = "mapa",
       shiny::div(class = "d-flex gap-3 flex-wrap",
                  shiny::selectInput(ns("nivel"), "Nível", NIVEIS_MAPA, selected = "dentro", width = "200px"),
-                 shiny::selectInput(ns("ano_mapa"), "Ano", choices = NULL, width = "110px")),
+                 shiny::selectInput(ns("ano_mapa"), if (info$janela > 1) "Triénio" else "Ano", choices = NULL, width = "130px")),
       ggiraph::girafeOutput(ns("mapa"), height = "400px")
     )))
   }
@@ -101,7 +101,7 @@ bloco_server <- function(id, ind, escolhas) {
     }
 
     # Mapa: só para indicadores adimensionais, e só quando o modo está ligado.
-    if (info$adim) {
+    if (tem_mapa(ind)) {
       shiny::observe({
         if ("mapa" %in% escolhas()$modos) {
           bslib::nav_show("vista", "mapa")
@@ -114,7 +114,7 @@ bloco_server <- function(id, ind, escolhas) {
         x <- dados_ind()
         anos <- sort(unique(x$ano[is.finite(x$valor)]), decreasing = TRUE)
         sel <- shiny::isolate(input$ano_mapa)
-        shiny::updateSelectInput(session, "ano_mapa", choices = anos,
+        shiny::updateSelectInput(session, "ano_mapa", choices = stats::setNames(anos, rotulo_ano(anos, info$janela)),
                                  selected = if (!is.null(sel) && sel %in% anos) sel else anos[1])
       })
     }
@@ -138,7 +138,8 @@ bloco_server <- function(id, ind, escolhas) {
     sinais <- shiny::reactive({
       e <- escolhas()
       x <- dados_ind()
-      if (info$graf == "piramide" || is.na(e$referencia) || !e$referencia %in% x$uni) return(NULL)
+      # Sem intervalos (proporções e índices de estrutura) não há sinais.
+      if (info$graf == "piramide" || is.na(e$referencia) || !e$referencia %in% x$uni || !any(is.finite(x$li))) return(NULL)
       ref <- x$valor[x$uni == e$referencia][match(x$ano, x$ano[x$uni == e$referencia])]
       s <- significancia(x$li, x$ls, ref)
       s[x$uni == e$referencia] <- NA_character_
@@ -159,7 +160,7 @@ bloco_server <- function(id, ind, escolhas) {
 
     tabela_mapa <- shiny::reactive(tabela_descarga(dados_mapa(), info, NULL, escolhas()$conf, sexo()))
 
-    no_mapa <- shiny::reactive(identical(input$vista, "mapa") && info$adim)
+    no_mapa <- shiny::reactive(identical(input$vista, "mapa") && tem_mapa(ind))
 
     output$graf <- ggiraph::renderGirafe(girafe_pels(figura(titulo = FALSE)))
     output$mapa <- ggiraph::renderGirafe(girafe_pels(figura_mapa(titulo = FALSE), ECRA_LARGURA, MAPA_ECRA))
@@ -172,8 +173,9 @@ bloco_server <- function(id, ind, escolhas) {
                       if (!is.null(s)) ifelse(is.na(s), "", paste0(" ", SINAIS[s])) else "")
       anos <- sort(unique(x$ano[is.finite(x$valor)]), decreasing = TRUE)
       larga <- data.frame(Unidade = nome_uni(unique(x$uni)), check.names = FALSE)
-      for (a in anos) larga[[as.character(a)]] <- x$txt[x$ano == a][match(unique(x$uni), x$uni[x$ano == a])]
-      cols <- stats::setNames(lapply(as.character(anos), function(a) reactable::colDef(align = "right", minWidth = 70)), as.character(anos))
+      rot <- rotulo_ano(anos, info$janela)
+      for (k in seq_along(anos)) larga[[rot[k]]] <- x$txt[x$ano == anos[k]][match(unique(x$uni), x$uni[x$ano == anos[k]])]
+      cols <- stats::setNames(lapply(rot, function(a) reactable::colDef(align = "right", minWidth = if (info$janela > 1) 95 else 70)), rot)
       cols$Unidade <- reactable::colDef(sticky = "left", minWidth = 200)
       reactable::reactable(larga, columns = cols, compact = TRUE, bordered = FALSE, striped = TRUE, pagination = FALSE)
     })

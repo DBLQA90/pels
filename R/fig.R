@@ -45,24 +45,30 @@ formatar <- function(x, casas = 1) {
 # Evolução de um indicador: uma linha por unidade. `cores` é um vector nomeado
 # id -> cor; `principal` desenha-se mais grossa.
 fig_linha <- function(x, info, principal, cores, titulo = TRUE, conf = 0.95, quebras = NULL, subtitulo = NULL) {
+  # A linha interrompe-se nos anos sem valor (suprimidos), em vez de os saltar.
+  completa <- x
   x <- x[is.finite(x$valor), , drop = FALSE]
   x$nome <- quebrar(nome_uni(x$uni), 30)
   niveis <- unique(x$nome[order(x$uni != principal)])
   x$nome <- factor(x$nome, levels = niveis)
   cor_nome <- stats::setNames(cores[unique(x$uni[order(x$uni != principal)])], niveis)
-  x$tip <- paste0(nome_uni(x$uni), "\n", x$ano, ": ", formatar(x$valor, info$casas), " ", info$unidade,
+  x$tip <- paste0(nome_uni(x$uni), "\n", rotulo_ano(x$ano, info$janela), ": ", formatar(x$valor, info$casas), " ", info$unidade,
                   ifelse(is.finite(x$li), paste0("\nIC ", conf * 100, "%: ", formatar(x$li, info$casas), " – ", formatar(x$ls, info$casas)), ""),
                   ifelse(nzchar(x$marca %||% ""), paste0(" ", x$marca), ""))
   x$esp <- ifelse(x$uni == principal, 1.1, 0.7)
+  linha <- completa[completa$uni %in% x$uni & completa$ano >= min(x$ano) & completa$ano <= max(x$ano), , drop = FALSE]
+  linha$nome <- factor(quebrar(nome_uni(linha$uni), 30), levels = niveis)
+  linha$esp <- ifelse(linha$uni == principal, 1.1, 0.7)
   g <- ggplot2::ggplot(x, ggplot2::aes(.data$ano, .data$valor, colour = .data$nome, group = .data$nome)) +
-    ggplot2::geom_line(ggplot2::aes(linewidth = .data$esp), lineend = "round") +
+    ggplot2::geom_line(data = linha, ggplot2::aes(linewidth = .data$esp), lineend = "round", na.rm = TRUE) +
     ggiraph::geom_point_interactive(ggplot2::aes(tooltip = .data$tip, data_id = paste(.data$uni, .data$ano)),
                                     size = 1.4, show.legend = FALSE) +
     ggplot2::scale_linewidth_identity() +
     ggplot2::scale_colour_manual(values = cor_nome, guide = legenda(length(niveis))) +
     ggplot2::scale_x_continuous(breaks = anos_eixo(x$ano)) +
     ggplot2::scale_y_continuous(labels = function(v) formatar(v, max(0, info$casas - 1))) +
-    ggplot2::labs(x = NULL, y = quebrar(info$unidade, 25), caption = paste("Fonte:", info$fonte)) +
+    ggplot2::labs(x = if (!is.na(info$janela) && info$janela > 1) "Último ano do triénio" else NULL,
+                  y = quebrar(info$unidade, 25), caption = paste("Fonte:", info$fonte)) +
     tema_pels()
   if (!is.null(quebras) && nrow(quebras) > 0) {
     g <- g + ggplot2::geom_vline(xintercept = quebras$ano - 0.5, linetype = "22", colour = TINTA_2, linewidth = 0.4) +

@@ -63,7 +63,7 @@ fig_mapa <- function(valores, info, nivel_ficheiro, principal, ano, titulo = TRU
   pol <- mapa_poligonos(nivel_ficheiro)
   pol <- pol[pol$id %in% valores$uni, , drop = FALSE]
   pol$valor <- valores$valor[match(pol$id, valores$uni)]
-  pol$tip <- paste0(nome_uni(pol$id), "\n", ano, ": ",
+  pol$tip <- paste0(nome_uni(pol$id), "\n", rotulo_ano(ano, info$janela), ": ",
                     ifelse(is.finite(pol$valor), paste(formatar(pol$valor, info$casas), info$unidade), "sem valor"))
   pol$grupo <- paste(pol$id, pol$parte)
   caixas <- mapa_caixas()
@@ -121,7 +121,7 @@ fig_mapa <- function(valores, info, nivel_ficheiro, principal, ano, titulo = TRU
                                  size = 2.6, colour = TINTA, fill = grDevices::adjustcolor("white", 0.75),
                                  label.size = 0, label.padding = ggplot2::unit(1.5, "pt"), lineheight = 0.9)
   }
-  if (titulo) g <- g + ggplot2::labs(title = paste0(quebrar(info$nome, 70), ", ", ano), subtitle = subtitulo)
+  if (titulo) g <- g + ggplot2::labs(title = paste0(quebrar(info$nome, 70), ", ", rotulo_ano(ano, info$janela)), subtitle = subtitulo)
   # Altura da imagem exportada a partir da forma do mapa, para não sobrar
   # branco em cima e em baixo.
   dx <- diff(range(pol$x)) * cos(mean(range(pol$y)) * pi / 180)

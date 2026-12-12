@@ -59,7 +59,7 @@ tabela_recente <- function(x, info, sinais = NULL, n = 6) {
   anos <- utils::tail(sort(unique(x$ano[is.finite(x$valor)])), n)
   u <- unique(x$uni)
   t <- data.frame(Unidade = nome_uni(u), check.names = FALSE)
-  for (a in anos) t[[as.character(a)]] <- x$txt[x$ano == a][match(u, x$uni[x$ano == a])]
+  for (a in anos) t[[rotulo_ano(a, info$janela)]] <- x$txt[x$ano == a][match(u, x$uni[x$ano == a])]
   t
 }
 
@@ -94,7 +94,7 @@ seccao_indicador <- function(id, e, pasta, mapa = FALSE, antes = character(0)) {
                 coluna = fig_coluna(x, info, e$principal, e$cores, FALSE, e$conf, q),
                 fig_linha(x, info, e$principal, e$cores, FALSE, e$conf, q))
     s <- NULL
-    if (!is.na(e$referencia) && e$referencia %in% x$uni) {
+    if (!is.na(e$referencia) && e$referencia %in% x$uni && any(is.finite(x$li))) {
       ref <- x$valor[x$uni == e$referencia][match(x$ano, x$ano[x$uni == e$referencia])]
       s <- significancia(x$li, x$ls, ref)
       s[x$uni == e$referencia] <- NA_character_
@@ -111,15 +111,16 @@ seccao_indicador <- function(id, e, pasta, mapa = FALSE, antes = character(0)) {
                     md(notas), md(nota_q)), collapse = " ")
   texto <- c(if (!is.null(tab)) c(paste0("*", md(info$unidade), if (!is.null(sub)) paste0(", ", md(tolower(sub))), "*"), "",
                                   tabela_md(tab), ""), rodape)
-  com_mapa <- mapa && info$adim && info$graf != "piramide"
+  com_mapa <- mapa && tem_mapa(id)
   if (!com_mapa) return(bloco_typst(c(linhas, texto)))
-  # Ao lado do mapa cabem menos anos.
+  # Ao lado do mapa cabem menos anos (menos ainda se forem triénios).
   if (!is.null(tab) && ncol(tab) > 5) {
-    tab <- tab[, c(1, (ncol(tab) - 3):ncol(tab)), drop = FALSE]
+    k <- if (info$janela > 1) 2 else 3
+    tab <- tab[, c(1, (ncol(tab) - k):ncol(tab)), drop = FALSE]
     texto <- c(paste0("*", md(info$unidade), if (!is.null(sub)) paste0(", ", md(tolower(sub))), "*"), "", tabela_md(tab), "", rodape)
   }
   # Com mapa: tabela e notas à esquerda, mapa à direita, debaixo do gráfico.
-  nivel <- if (sum(geo_pert()$uni == e$principal) > 1) "dentro" else "n3"
+  nivel <- "dentro" # a unidade e os seus municípios; um município, com os da sua NUTS III
   mu <- unidades_mapa(nivel, e$principal, e$versao)
   v <- NULL
   for (ano in utils::head(sort(unique(x$ano[is.finite(x$valor)]), decreasing = TRUE), 5)) {
@@ -134,7 +135,7 @@ seccao_indicador <- function(id, e, pasta, mapa = FALSE, antes = character(0)) {
   bloco_typst(c(linhas,
                 "```{=typst}", "#grid(columns: (1.6fr, 1fr), column-gutter: 1.2em, [", "```", "", texto, "",
                 "```{=typst}", "], [", "```", "",
-                paste0("*", ano, ", ", tolower(rot), "*"), "", paste0("![](", fm, "){width=100%}"), "",
+                paste0("*", rotulo_ano(ano, info$janela), ", ", tolower(rot), "*"), "", paste0("![](", fm, "){width=100%}"), "",
                 "```{=typst}", "])", "```"))
 }
 
@@ -181,8 +182,7 @@ escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL
     "{{< pagebreak >}}", ""
   )
   corpo <- character(0)
-  todos <- ids
-  n <- length(todos)
+  n <- length(ids)
   i <- 0L
   for (k in caps$cap) {
     x <- ind_do_cap(k)
@@ -225,9 +225,10 @@ perfil_pdf <- function(e, ids, ficheiro, progresso = function(i, n, nome) NULL) 
   pasta <- tempfile("perfil_")
   on.exit(unlink(pasta, recursive = TRUE), add = TRUE)
   qmd <- escrever_perfil(e, ids, pasta, progresso)
-  dir_antiga <- setwd(pasta)
-  on.exit(setwd(dir_antiga), add = TRUE, after = FALSE)
-  saida <- suppressWarnings(system2(q, c("render", "perfil.qmd", "--to", "typst", "--quiet"), stdout = TRUE, stderr = TRUE))
+  # Caminho absoluto, sem setwd: numa app partilhada, mudar a pasta de
+  # trabalho mexe com todas as sessões.
+  saida <- suppressWarnings(system2(q, c("render", shQuote(normalizePath(qmd)), "--to", "typst", "--quiet"),
+                                    stdout = TRUE, stderr = TRUE))
   pdf <- file.path(pasta, "perfil.pdf")
   if (!file.exists(pdf)) stop("O Quarto não gerou o PDF:\n", paste(utils::tail(saida, 20), collapse = "\n"), call. = FALSE)
   file.copy(pdf, ficheiro, overwrite = TRUE)

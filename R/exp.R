@@ -17,7 +17,9 @@ tabela_descarga <- function(x, info, sinais = NULL, conf = 0.95, sexo = "HM") {
     Valor = round(x$valor, info$casas + 2),
     check.names = FALSE, stringsAsFactors = FALSE
   )
-  if (length(sexos_ind(info$id)) > 1) out <- cbind(out[1:2], Sexo = unname(SEXOS[sexo]), out[3])
+  if (!is.na(info$janela) && info$janela > 1) out[["Período"]] <- rotulo_ano(x$ano, info$janela)
+  if (length(sexos_ind(info$id)) > 1) out$Sexo <- unname(SEXOS[sexo])
+  out <- out[c(setdiff(names(out), "Valor"), "Valor")]
   if (any(is.finite(x$li))) {
     rot <- paste0("IC ", formatC(conf * 100, format = "fg"), "%")
     out[[paste(rot, "inf.")]] <- round(x$li, info$casas + 2)
@@ -63,7 +65,11 @@ guardar_xlsx <- function(tab, notas, ficheiro) {
 
 guardar_csv <- function(tab, ficheiro) {
   # Ponto e vírgula e vírgula decimal: abre directamente no Excel português.
-  utils::write.csv2(tab, ficheiro, row.names = FALSE, fileEncoding = "UTF-8", na = "")
+  # Com marca BOM: sem ela o Excel lê o UTF-8 como Windows-1252 e estraga os acentos.
+  con <- file(ficheiro, open = "w", encoding = "UTF-8")
+  on.exit(close(con))
+  cat("\ufeff", file = con)
+  utils::write.table(tab, con, sep = ";", dec = ",", row.names = FALSE, na = "", qmethod = "double")
   invisible(ficheiro)
 }
 

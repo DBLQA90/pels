@@ -63,3 +63,26 @@ test_that("mapas em todos os níveis", {
   expect_gt(nrow(contorno_principal("rp3")), 0)
   expect_null(contorno_principal("pt"))
 })
+
+test_that("correcções da revisão de 2026-12-12", {
+  # A pirâmide não tem mapa (não há um valor por unidade).
+  expect_false(tem_mapa("piramide"))
+  expect_true(tem_mapa("tbn"))
+  expect_false("mapa" %in% modos_ind("pop"))
+  # Triénios rotulados pelo período.
+  expect_equal(rotulo_ano(2024L, 3L), "2022-2024")
+  expect_equal(rotulo_ano(2024L, 1L), "2024")
+  t <- tabela_descarga(calcular("ev", "pt", 2023:2024), ind_info("ev"))
+  expect_equal(t[["Período"]], c("2021-2023", "2022-2024"))
+  # CSV com BOM, para o Excel.
+  f <- tempfile(fileext = ".csv")
+  guardar_csv(data.frame(`Região` = "Norte", v = 1.5, check.names = FALSE), f)
+  expect_identical(readBin(f, "raw", 3), as.raw(c(0xef, 0xbb, 0xbf)))
+  expect_match(readLines(f, encoding = "UTF-8")[2], "1,5")
+  # A linha interrompe-se num ano suprimido em vez de o saltar.
+  x <- data.frame(uni = "m1", ano = 2010:2014, valor = c(1, 2, NA, 4, 5), li = NA_real_, ls = NA_real_, marca = "")
+  info <- ind_info("tbn")
+  g <- suppressWarnings(fig_linha(x, info, "m1", c(m1 = CORES[1])))
+  linha <- ggplot2::layer_data(g, 1)
+  expect_equal(sum(is.na(linha$y)), 1L)
+})

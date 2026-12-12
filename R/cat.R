@@ -43,7 +43,21 @@ ESTADOS <- c(pronto = "Disponível", migrar = "Em migração da app actual", fal
 # Modos que um indicador admite.
 modos_ind <- function(id) {
   i <- ind_info(id)
-  c("obs", if (i$prev != "nenhuma") "prev", if (i$plan) "plan", if (i$adim) "mapa")
+  c("obs", if (i$prev != "nenhuma") "prev", if (i$plan) "plan", if (tem_mapa(id)) "mapa")
+}
+
+# Mapa: indicadores adimensionais com um valor por unidade (a pirâmide não).
+tem_mapa <- function(id) {
+  i <- ind_info(id)
+  i$adim && i$graf != "piramide"
+}
+
+# Indicadores de janela plurianual (triénios): o ano guardado é o último; o
+# rótulo mostra o período, "2022-2024".
+rotulo_ano <- function(ano, janela = 1L) {
+  janela <- if (is.na(janela)) 1L else as.integer(janela)
+  if (janela <= 1L) return(as.character(ano))
+  paste0(ano - janela + 1L, "-", ano)
 }
 
 SEXOS <- c(HM = "Ambos os sexos", H = "Homens", M = "Mulheres")
