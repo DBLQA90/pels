@@ -292,8 +292,8 @@
 "ULS Braga","2024","inteiro","ind_dep_jov",2021,20.5246749834523,NA,NA
 "ULS Braga","2024","inteiro","ind_dep_ido",2021,30.2597606018806,NA,NA
 "ULS Braga","2024","inteiro","nados",2021,2213,2121.74910501232,2307.16596962802
-"ULS Braga","2024","inteiro","tbn",2021,7.40162247042946,7.09642379226063,7.716570937103
-"ULS Braga","2024","inteiro","isf",2021,1.17827767957078,NA,NA
+"ULS Braga","2024","inteiro","tbn",2021,7.45847369228151,7.15093080946959,7.77584125088014
+"ULS Braga","2024","inteiro","isf",2021,1.18733093051996,NA,NA
 "ULS Braga","2024","inteiro","pop_censo",2021,298451,NA,NA
 "ULS Braga","2024","inteiro","var_censo",2021,2.76990568409164,NA,NA
 "ULS Braga","2024","inteiro","pop",2022,308935,NA,NA
@@ -616,8 +616,8 @@
 "ULS São José","2024","inteiro","ind_dep_jov",2021,20.8386135709616,NA,NA
 "ULS São José","2024","inteiro","ind_dep_ido",2021,35.1653281543868,NA,NA
 "ULS São José","2024","inteiro","nados",2021,7456,7287.70990525912,7627.19573130495
-"ULS São José","2024","inteiro","tbn",2021,9.52715001364033,9.31211179228758,9.74590100798544
-"ULS São José","2024","inteiro","isf",2021,1.44026620230415,NA,NA
+"ULS São José","2024","inteiro","tbn",2021,9.19746107639653,8.98986429582755,9.40864214870374
+"ULS São José","2024","inteiro","isf",2021,1.40374468446315,NA,NA
 "ULS São José","2024","inteiro","pop_censo",2021,747386,NA,NA
 "ULS São José","2024","inteiro","var_censo",2021,-0.71746722512477,NA,NA
 "ULS São José","2024","inteiro","pop",2022,855280,NA,NA
@@ -953,8 +953,8 @@
 "ULS Santa Maria","2024","inteiro","ind_dep_jov",2021,20.5655997091941,NA,NA
 "ULS Santa Maria","2024","inteiro","ind_dep_ido",2021,34.056408323651,NA,NA
 "ULS Santa Maria","2024","inteiro","nados",2021,6143,5990.33266504842,6298.57412172259
-"ULS Santa Maria","2024","inteiro","tbn",2021,9.24166587684499,9.01198974141752,9.47571504696444
-"ULS Santa Maria","2024","inteiro","isf",2021,1.38770072816133,NA,NA
+"ULS Santa Maria","2024","inteiro","tbn",2021,8.90237601995825,8.68113199884415,9.1278325282684
+"ULS Santa Maria","2024","inteiro","isf",2021,1.34767232828891,NA,NA
 "ULS Santa Maria","2024","inteiro","pop_censo",2021,632311,NA,NA
 "ULS Santa Maria","2024","inteiro","var_censo",2021,1.26405708996217,NA,NA
 "ULS Santa Maria","2024","inteiro","pop",2022,729996,NA,NA
@@ -1290,8 +1290,8 @@
 "ULS Lisboa Ocidental","2024","inteiro","ind_dep_jov",2021,21.1391049311605,NA,NA
 "ULS Lisboa Ocidental","2024","inteiro","ind_dep_ido",2021,35.9534469553088,NA,NA
 "ULS Lisboa Ocidental","2024","inteiro","nados",2021,8540,8359.82457798441,8723.08031622115
-"ULS Lisboa Ocidental","2024","inteiro","tbn",2021,8.78243471920633,8.59714445200992,8.97071234515293
-"ULS Lisboa Ocidental","2024","inteiro","isf",2021,1.38672195779339,NA,NA
+"ULS Lisboa Ocidental","2024","inteiro","tbn",2021,8.48908670250175,8.30998544030617,8.67107554066601
+"ULS Lisboa Ocidental","2024","inteiro","isf",2021,1.34739914801707,NA,NA
 "ULS Lisboa Ocidental","2024","inteiro","pop_censo",2021,931578,NA,NA
 "ULS Lisboa Ocidental","2024","inteiro","var_censo",2021,0.566319634860935,NA,NA
 "ULS Lisboa Ocidental","2024","inteiro","pop",2022,1057785,NA,NA
@@ -1627,8 +1627,8 @@
 "ULS Santo António","2024","inteiro","ind_dep_jov",2021,18.7793606830806,NA,NA
 "ULS Santo António","2024","inteiro","ind_dep_ido",2021,37.8314792428578,NA,NA
 "ULS Santo António","2024","inteiro","nados",2021,3047,2939.76094384223,3157.15106980899
-"ULS Santo António","2024","inteiro","tbn",2021,7.54956336665432,7.28385675364372,7.8224850868472
-"ULS Santo António","2024","inteiro","isf",2021,1.21800460726021,NA,NA
+"ULS Santo António","2024","inteiro","tbn",2021,7.47364173858442,7.21060718456174,7.74381884159531
+"ULS Santo António","2024","inteiro","isf",2021,1.21169306937051,NA,NA
 "ULS Santo António","2024","inteiro","pop_censo",2021,396057,NA,NA
 "ULS Santo António","2024","inteiro","var_censo",2021,-2.35714391373164,NA,NA
 "ULS Santo António","2024","inteiro","pop",2022,423561,NA,NA
@@ -1964,8 +1964,8 @@
 "ULS Vila Nova de Gaia/Espinho","2024","inteiro","ind_dep_jov",2021,19.7631215438129,NA,NA
 "ULS Vila Nova de Gaia/Espinho","2024","inteiro","ind_dep_ido",2021,34.4590682598369,NA,NA
 "ULS Vila Nova de Gaia/Espinho","2024","inteiro","nados",2021,2495,2398.05041606748,2594.86345322028
-"ULS Vila Nova de Gaia/Espinho","2024","inteiro","tbn",2021,7.39897215080262,7.11146623034226,7.69511920862219
-"ULS Vila Nova de Gaia/Espinho","2024","inteiro","isf",2021,1.26233967415019,NA,NA
+"ULS Vila Nova de Gaia/Espinho","2024","inteiro","tbn",2021,7.38834566204907,7.10125266089265,7.68406739006403
+"ULS Vila Nova de Gaia/Espinho","2024","inteiro","isf",2021,1.26465140837761,NA,NA
 "ULS Vila Nova de Gaia/Espinho","2024","inteiro","pop_censo",2021,334867,NA,NA
 "ULS Vila Nova de Gaia/Espinho","2024","inteiro","var_censo",2021,0.23527228426639,NA,NA
 "ULS Vila Nova de Gaia/Espinho","2024","inteiro","pop",2022,344959,NA,NA
@@ -2301,8 +2301,8 @@
 "ULS Santo António + São João","2024","inteiro","ind_dep_jov",2021,19.4204487003841,NA,NA
 "ULS Santo António + São João","2024","inteiro","ind_dep_ido",2021,34.7759622734025,NA,NA
 "ULS Santo António + São João","2024","inteiro","nados",2021,4779,4644.45670485576,4916.45174791012
-"ULS Santo António + São João","2024","inteiro","tbn",2021,7.52718741657131,7.31527433889946,7.74368146705358
-"ULS Santo António + São João","2024","inteiro","isf",2021,1.2154958742574,NA,NA
+"ULS Santo António + São João","2024","inteiro","tbn",2021,7.47355169636644,7.26314862633924,7.68850309702812
+"ULS Santo António + São João","2024","inteiro","isf",2021,1.21112237802957,NA,NA
 "ULS Santo António + São João","2024","inteiro","pop_censo",2021,625706,NA,NA
 "ULS Santo António + São João","2024","inteiro","var_censo",2021,-1.42978219294183,NA,NA
 "ULS Santo António + São João","2024","inteiro","pop",2022,659368,NA,NA
@@ -2638,8 +2638,8 @@
 "Lisboa","2024","inteiro","ind_dep_jov",2021,19.9132113096993,NA,NA
 "Lisboa","2024","inteiro","ind_dep_ido",2021,35.2727076994845,NA,NA
 "Lisboa","2024","inteiro","nados",2021,5398,5254.94880468577,5543.95881389907
-"Lisboa","2024","inteiro","tbn",2021,9.35266008503678,9.10480732391559,9.60555063205664
-"Lisboa","2024","inteiro","isf",2021,1.3913185221722,NA,NA
+"Lisboa","2024","inteiro","tbn",2021,8.95083095316069,8.71362697633496,9.19285627167393
+"Lisboa","2024","inteiro","isf",2021,1.34495893135201,NA,NA
 "Lisboa","2024","inteiro","pop_censo",2021,545796,NA,NA
 "Lisboa","2024","inteiro","var_censo",2021,-0.353639455720214,NA,NA
 "Lisboa","2024","inteiro","pop",2022,638400,NA,NA
@@ -2975,8 +2975,8 @@
 "Lagoa (R.A.A.)","2024","inteiro","ind_dep_jov",2021,23.9903797975749,NA,NA
 "Lagoa (R.A.A.)","2024","inteiro","ind_dep_ido",2021,18.7794368173164,NA,NA
 "Lagoa (R.A.A.)","2024","inteiro","nados",2021,135,113.188701637462,159.788838484593
-"Lagoa (R.A.A.)","2024","inteiro","tbn",2021,9.470361276745,7.94028071816643,11.2093187291893
-"Lagoa (R.A.A.)","2024","inteiro","isf",2021,1.41962305990935,NA,NA
+"Lagoa (R.A.A.)","2024","inteiro","tbn",2021,9.5026924295217,7.96738828264966,11.2475865614045
+"Lagoa (R.A.A.)","2024","inteiro","isf",2021,1.4229919774677,NA,NA
 "Lagoa (R.A.A.)","2024","inteiro","pop_censo",2021,14189,NA,NA
 "Lagoa (R.A.A.)","2024","inteiro","var_censo",2021,-1.75183492591054,NA,NA
 "Lagoa (R.A.A.)","2024","inteiro","pop",2022,14306,NA,NA
@@ -3312,8 +3312,8 @@
 "Lagoa","2024","inteiro","ind_dep_jov",2021,21.7675840978593,NA,NA
 "Lagoa","2024","inteiro","ind_dep_ido",2021,36.4403669724771,NA,NA
 "Lagoa","2024","inteiro","nados",2021,224,195.62427294739,255.334855662271
-"Lagoa","2024","inteiro","tbn",2021,9.01499144783177,7.87299619468316,10.2760783041461
-"Lagoa","2024","inteiro","isf",2021,1.72669118118078,NA,NA
+"Lagoa","2024","inteiro","tbn",2021,8.71476647149221,7.61080292362479,9.93385553182529
+"Lagoa","2024","inteiro","isf",2021,1.68854999999556,NA,NA
 "Lagoa","2024","inteiro","pop_censo",2021,23725,NA,NA
 "Lagoa","2024","inteiro","var_censo",2021,3.26441784548422,NA,NA
 "Lagoa","2024","inteiro","pop",2022,27180,NA,NA
@@ -3649,8 +3649,8 @@
 "Norte","2024","inteiro","ind_dep_jov",2021,19.2743270058139,NA,NA
 "Norte","2024","inteiro","ind_dep_ido",2021,35.2903404026426,NA,NA
 "Norte","2024","inteiro","nados",2021,24825,24517.1372715463,25135.7632485649
-"Norte","2024","inteiro","tbn",2021,6.89124204332197,6.80578155680065,6.97750769343393
-"Norte","2024","inteiro","isf",2021,1.1856231504201,NA,NA
+"Norte","2024","inteiro","tbn",2021,6.90729560665393,6.82163603478281,6.99376221779277
+"Norte","2024","inteiro","isf",2021,1.18932353113685,NA,NA
 "Norte","2024","inteiro","pop_censo",2021,3586586,NA,NA
 "Norte","2024","inteiro","var_censo",2021,-2.79417033771474,NA,NA
 "Norte","2024","inteiro","pop",2022,3677311,NA,NA
@@ -3986,8 +3986,8 @@
 "Grande Lisboa","2024","inteiro","ind_dep_jov",2021,22.1653931563899,NA,NA
 "Grande Lisboa","2024","inteiro","ind_dep_ido",2021,32.8236454320357,NA,NA
 "Grande Lisboa","2024","inteiro","nados",2021,19664,19390.1057912712,19940.7954960962
-"Grande Lisboa","2024","inteiro","tbn",2021,9.23970705843325,9.11100983235234,9.36976753946574
-"Grande Lisboa","2024","inteiro","isf",2021,1.44404972636958,NA,NA
+"Grande Lisboa","2024","inteiro","tbn",2021,9.03379426479942,8.90796513888528,9.16095626465481
+"Grande Lisboa","2024","inteiro","isf",2021,1.42109471076285,NA,NA
 "Grande Lisboa","2024","inteiro","pop_censo",2021,2062306,NA,NA
 "Grande Lisboa","2024","inteiro","var_censo",2021,0.970831005685743,NA,NA
 "Grande Lisboa","2024","inteiro","pop",2022,2284043,NA,NA
@@ -4323,8 +4323,8 @@
 "ARS Norte","2024","inteiro","ind_dep_jov",2021,19.2819289541911,NA,NA
 "ARS Norte","2024","inteiro","ind_dep_ido",2021,35.2213467321381,NA,NA
 "ARS Norte","2024","inteiro","nados",2021,25255,24944.4742486214,25568.4262184071
-"ARS Norte","2024","inteiro","tbn",2021,6.91600808725206,6.8309715159658,7.00183894297411
-"ARS Norte","2024","inteiro","isf",2021,1.18959077970572,NA,NA
+"ARS Norte","2024","inteiro","tbn",2021,6.93142771904156,6.84620155390269,7.01744993951834
+"ARS Norte","2024","inteiro","isf",2021,1.19326536130257,NA,NA
 "ARS Norte","2024","inteiro","pop_censo",2021,3635235,NA,NA
 "ARS Norte","2024","inteiro","var_censo",2021,-2.74316115928008,NA,NA
 "ARS Norte","2024","inteiro","pop",2022,3728013,NA,NA
@@ -4660,8 +4660,8 @@
 "Continente","2024","inteiro","ind_dep_jov",2021,20.4904738495723,NA,NA
 "Continente","2024","inteiro","ind_dep_ido",2021,37.0078295888445,NA,NA
 "Continente","2024","inteiro","nados",2021,75795,75256.3522139275,76336.5456497207
-"Continente","2024","inteiro","tbn",2021,7.57580944442915,7.52197089327209,7.62993764085033
-"Continente","2024","inteiro","isf",2021,1.32145112113875,NA,NA
+"Continente","2024","inteiro","tbn",2021,7.52860063681462,7.47509758166264,7.5823915323005
+"Continente","2024","inteiro","isf",2021,1.31597566506865,NA,NA
 "Continente","2024","inteiro","pop_censo",2021,9855909,NA,NA
 "Continente","2024","inteiro","var_censo",2021,-1.90803375246738,NA,NA
 "Continente","2024","inteiro","pop",2022,10431242,NA,NA
@@ -4997,8 +4997,8 @@
 "Portugal","2024","inteiro","ind_dep_jov",2021,20.488819159874,NA,NA
 "Portugal","2024","inteiro","ind_dep_ido",2021,36.5365321765823,NA,NA
 "Portugal","2024","inteiro","nados",2021,79582,79030.0363981717,80136.8613798371
-"Portugal","2024","inteiro","tbn",2021,7.58161583437549,7.52903138081035,7.63447635337798
-"Portugal","2024","inteiro","isf",2021,1.31835205793704,NA,NA
+"Portugal","2024","inteiro","tbn",2021,7.53526016398958,7.48299722336445,7.58779748212713
+"Portugal","2024","inteiro","isf",2021,1.31288080871813,NA,NA
 "Portugal","2024","inteiro","pop_censo",2021,10343066,NA,NA
 "Portugal","2024","inteiro","var_censo",2021,-2.07449637754637,NA,NA
 "Portugal","2024","inteiro","pop",2022,10929704,NA,NA
@@ -5334,8 +5334,8 @@
 "ULS Braga","2024","freguesias","ind_dep_jov",2021,20.5246749834523,NA,NA
 "ULS Braga","2024","freguesias","ind_dep_ido",2021,30.2597606018806,NA,NA
 "ULS Braga","2024","freguesias","nados",2021,2213,2121.74910501232,2307.16596962802
-"ULS Braga","2024","freguesias","tbn",2021,7.40162247042946,7.09642379226063,7.716570937103
-"ULS Braga","2024","freguesias","isf",2021,1.17827767957078,NA,NA
+"ULS Braga","2024","freguesias","tbn",2021,7.45847369228151,7.15093080946959,7.77584125088014
+"ULS Braga","2024","freguesias","isf",2021,1.18733093051996,NA,NA
 "ULS Braga","2024","freguesias","pop_censo",2021,298451,NA,NA
 "ULS Braga","2024","freguesias","var_censo",2021,2.76990568409164,NA,NA
 "ULS Braga","2024","freguesias","pop",2022,308935,NA,NA
@@ -5658,8 +5658,8 @@
 "ULS São José","2024","freguesias","ind_dep_jov",2021,19.9878474888794,NA,NA
 "ULS São José","2024","freguesias","ind_dep_ido",2021,34.6277739116253,NA,NA
 "ULS São José","2024","freguesias","nados",2021,3827,3706.7011501726,3950.20896067724
-"ULS São José","2024","freguesias","tbn",2021,9.247223873175,8.95654438636042,9.54493509412186
-"ULS São José","2024","freguesias","isf",2021,1.38096849944952,NA,NA
+"ULS São José","2024","freguesias","tbn",2021,8.93963523804413,8.6586245672803,9.22744374771568
+"ULS São José","2024","freguesias","isf",2021,1.3475122469623,NA,NA
 "ULS São José","2024","freguesias","pop_censo",2021,395844,NA,NA
 "ULS São José","2024","freguesias","var_censo",2021,-0.774412935939031,NA,NA
 "ULS São José","2024","freguesias","pop",2022,451414.231868636,NA,NA
@@ -5995,8 +5995,8 @@
 "ULS Santa Maria","2024","freguesias","ind_dep_jov",2021,22.1963361372633,NA,NA
 "ULS Santa Maria","2024","freguesias","ind_dep_ido",2021,33.729529574033,NA,NA
 "ULS Santa Maria","2024","freguesias","nados",2021,3046,2938.77869921648,3156.13331733358
-"ULS Santa Maria","2024","freguesias","tbn",2021,9.24442528276577,8.91901513706182,9.57867322210699
-"ULS Santa Maria","2024","freguesias","isf",2021,1.43279779376516,NA,NA
+"ULS Santa Maria","2024","freguesias","tbn",2021,8.96460406931698,8.6490438233152,9.28873459615084
+"ULS Santa Maria","2024","freguesias","isf",2021,1.39831273236434,NA,NA
 "ULS Santa Maria","2024","freguesias","pop_censo",2021,315317,NA,NA
 "ULS Santa Maria","2024","freguesias","var_censo",2021,2.94418006963929,NA,NA
 "ULS Santa Maria","2024","freguesias","pop",2022,359218.329221907,NA,NA
@@ -6332,8 +6332,8 @@
 "ULS Lisboa Ocidental","2024","freguesias","ind_dep_jov",2021,22.8890223015358,NA,NA
 "ULS Lisboa Ocidental","2024","freguesias","ind_dep_ido",2021,37.4675619665658,NA,NA
 "ULS Lisboa Ocidental","2024","freguesias","nados",2021,3603,3486.30317074773,3722.60742282941
-"ULS Lisboa Ocidental","2024","freguesias","tbn",2021,8.14229098838975,7.87857199277654,8.41258753045149
-"ULS Lisboa Ocidental","2024","freguesias","isf",2021,1.41087308631219,NA,NA
+"ULS Lisboa Ocidental","2024","freguesias","tbn",2021,7.96563334262299,7.70763607532622,8.23006544790058
+"ULS Lisboa Ocidental","2024","freguesias","isf",2021,1.38105413181016,NA,NA
 "ULS Lisboa Ocidental","2024","freguesias","pop_censo",2021,430484,NA,NA
 "ULS Lisboa Ocidental","2024","freguesias","var_censo",2021,1.6588015276839,NA,NA
 "ULS Lisboa Ocidental","2024","freguesias","pop",2022,471671.4894576,NA,NA
@@ -6669,8 +6669,8 @@
 "ULS Santo António","2024","freguesias","ind_dep_jov",2021,19.334468865915,NA,NA
 "ULS Santo António","2024","freguesias","ind_dep_ido",2021,36.396044519492,NA,NA
 "ULS Santo António","2024","freguesias","nados",2021,2301,2207.93370546867,2396.9809693799
-"ULS Santo António","2024","freguesias","tbn",2021,7.6464422723996,7.3371741069759,7.96539618009726
-"ULS Santo António","2024","freguesias","isf",2021,1.25695423094141,NA,NA
+"ULS Santo António","2024","freguesias","tbn",2021,7.58549632986168,7.27869318531532,7.90190801650565
+"ULS Santo António","2024","freguesias","isf",2021,1.25256897267764,NA,NA
 "ULS Santo António","2024","freguesias","pop_censo",2021,296246,NA,NA
 "ULS Santo António","2024","freguesias","var_censo",2021,-2.3309201507321,NA,NA
 "ULS Santo António","2024","freguesias","pop",2022,313325.683619056,NA,NA
@@ -7006,8 +7006,8 @@
 "ULS Vila Nova de Gaia/Espinho","2024","freguesias","ind_dep_jov",2021,19.7311395272876,NA,NA
 "ULS Vila Nova de Gaia/Espinho","2024","freguesias","ind_dep_ido",2021,34.5127484378473,NA,NA
 "ULS Vila Nova de Gaia/Espinho","2024","freguesias","nados",2021,2505,2407.85441280318,2605.05941751073
-"ULS Vila Nova de Gaia/Espinho","2024","freguesias","tbn",2021,7.40030849146943,7.11331954382815,7.69590552023435
-"ULS Vila Nova de Gaia/Espinho","2024","freguesias","isf",2021,1.2634713107303,NA,NA
+"ULS Vila Nova de Gaia/Espinho","2024","freguesias","tbn",2021,7.38969583325556,7.10311845164778,7.68486895128232
+"ULS Vila Nova de Gaia/Espinho","2024","freguesias","isf",2021,1.26578831110685,NA,NA
 "ULS Vila Nova de Gaia/Espinho","2024","freguesias","pop_censo",2021,336151,NA,NA
 "ULS Vila Nova de Gaia/Espinho","2024","freguesias","var_censo",2021,0.225564196116011,NA,NA
 "ULS Vila Nova de Gaia/Espinho","2024","freguesias","pop",2022,346266.724651004,NA,NA
@@ -7343,8 +7343,8 @@
 "ULS Santo António + São João","2024","freguesias","ind_dep_jov",2021,19.4204487003841,NA,NA
 "ULS Santo António + São João","2024","freguesias","ind_dep_ido",2021,34.7759622734025,NA,NA
 "ULS Santo António + São João","2024","freguesias","nados",2021,4779,4644.45670485576,4916.45174791012
-"ULS Santo António + São João","2024","freguesias","tbn",2021,7.52718741657131,7.31527433889946,7.74368146705358
-"ULS Santo António + São João","2024","freguesias","isf",2021,1.2154958742574,NA,NA
+"ULS Santo António + São João","2024","freguesias","tbn",2021,7.47355169636644,7.26314862633924,7.68850309702812
+"ULS Santo António + São João","2024","freguesias","isf",2021,1.21112237802957,NA,NA
 "ULS Santo António + São João","2024","freguesias","pop_censo",2021,625706,NA,NA
 "ULS Santo António + São João","2024","freguesias","var_censo",2021,-1.42978219294183,NA,NA
 "ULS Santo António + São João","2024","freguesias","pop",2022,659368,NA,NA
@@ -7680,8 +7680,8 @@
 "Lisboa","2024","freguesias","ind_dep_jov",2021,19.9132113096993,NA,NA
 "Lisboa","2024","freguesias","ind_dep_ido",2021,35.2727076994845,NA,NA
 "Lisboa","2024","freguesias","nados",2021,5398,5254.94880468577,5543.95881389907
-"Lisboa","2024","freguesias","tbn",2021,9.35266008503678,9.10480732391559,9.60555063205664
-"Lisboa","2024","freguesias","isf",2021,1.3913185221722,NA,NA
+"Lisboa","2024","freguesias","tbn",2021,8.95083095316069,8.71362697633496,9.19285627167393
+"Lisboa","2024","freguesias","isf",2021,1.34495893135201,NA,NA
 "Lisboa","2024","freguesias","pop_censo",2021,545796,NA,NA
 "Lisboa","2024","freguesias","var_censo",2021,-0.353639455720214,NA,NA
 "Lisboa","2024","freguesias","pop",2022,638400,NA,NA
@@ -8017,8 +8017,8 @@
 "Lagoa (R.A.A.)","2024","freguesias","ind_dep_jov",2021,23.9903797975749,NA,NA
 "Lagoa (R.A.A.)","2024","freguesias","ind_dep_ido",2021,18.7794368173164,NA,NA
 "Lagoa (R.A.A.)","2024","freguesias","nados",2021,135,113.188701637462,159.788838484593
-"Lagoa (R.A.A.)","2024","freguesias","tbn",2021,9.470361276745,7.94028071816643,11.2093187291893
-"Lagoa (R.A.A.)","2024","freguesias","isf",2021,1.41962305990935,NA,NA
+"Lagoa (R.A.A.)","2024","freguesias","tbn",2021,9.5026924295217,7.96738828264966,11.2475865614045
+"Lagoa (R.A.A.)","2024","freguesias","isf",2021,1.4229919774677,NA,NA
 "Lagoa (R.A.A.)","2024","freguesias","pop_censo",2021,14189,NA,NA
 "Lagoa (R.A.A.)","2024","freguesias","var_censo",2021,-1.75183492591054,NA,NA
 "Lagoa (R.A.A.)","2024","freguesias","pop",2022,14306,NA,NA
@@ -8354,8 +8354,8 @@
 "Lagoa","2024","freguesias","ind_dep_jov",2021,21.7675840978593,NA,NA
 "Lagoa","2024","freguesias","ind_dep_ido",2021,36.4403669724771,NA,NA
 "Lagoa","2024","freguesias","nados",2021,224,195.62427294739,255.334855662271
-"Lagoa","2024","freguesias","tbn",2021,9.01499144783177,7.87299619468316,10.2760783041461
-"Lagoa","2024","freguesias","isf",2021,1.72669118118078,NA,NA
+"Lagoa","2024","freguesias","tbn",2021,8.71476647149221,7.61080292362479,9.93385553182529
+"Lagoa","2024","freguesias","isf",2021,1.68854999999556,NA,NA
 "Lagoa","2024","freguesias","pop_censo",2021,23725,NA,NA
 "Lagoa","2024","freguesias","var_censo",2021,3.26441784548422,NA,NA
 "Lagoa","2024","freguesias","pop",2022,27180,NA,NA
@@ -8691,8 +8691,8 @@
 "Norte","2024","freguesias","ind_dep_jov",2021,19.2743270058139,NA,NA
 "Norte","2024","freguesias","ind_dep_ido",2021,35.2903404026426,NA,NA
 "Norte","2024","freguesias","nados",2021,24825,24517.1372715463,25135.7632485649
-"Norte","2024","freguesias","tbn",2021,6.89124204332197,6.80578155680065,6.97750769343393
-"Norte","2024","freguesias","isf",2021,1.1856231504201,NA,NA
+"Norte","2024","freguesias","tbn",2021,6.90729560665393,6.82163603478281,6.99376221779277
+"Norte","2024","freguesias","isf",2021,1.18932353113685,NA,NA
 "Norte","2024","freguesias","pop_censo",2021,3586586,NA,NA
 "Norte","2024","freguesias","var_censo",2021,-2.79417033771474,NA,NA
 "Norte","2024","freguesias","pop",2022,3677311,NA,NA
@@ -9028,8 +9028,8 @@
 "Grande Lisboa","2024","freguesias","ind_dep_jov",2021,22.1653931563899,NA,NA
 "Grande Lisboa","2024","freguesias","ind_dep_ido",2021,32.8236454320357,NA,NA
 "Grande Lisboa","2024","freguesias","nados",2021,19664,19390.1057912712,19940.7954960962
-"Grande Lisboa","2024","freguesias","tbn",2021,9.23970705843325,9.11100983235234,9.36976753946574
-"Grande Lisboa","2024","freguesias","isf",2021,1.44404972636958,NA,NA
+"Grande Lisboa","2024","freguesias","tbn",2021,9.03379426479942,8.90796513888528,9.16095626465481
+"Grande Lisboa","2024","freguesias","isf",2021,1.42109471076285,NA,NA
 "Grande Lisboa","2024","freguesias","pop_censo",2021,2062306,NA,NA
 "Grande Lisboa","2024","freguesias","var_censo",2021,0.970831005685743,NA,NA
 "Grande Lisboa","2024","freguesias","pop",2022,2284043,NA,NA
@@ -9365,8 +9365,8 @@
 "ARS Norte","2024","freguesias","ind_dep_jov",2021,19.2819289541911,NA,NA
 "ARS Norte","2024","freguesias","ind_dep_ido",2021,35.2213467321381,NA,NA
 "ARS Norte","2024","freguesias","nados",2021,25255,24944.4742486214,25568.4262184071
-"ARS Norte","2024","freguesias","tbn",2021,6.91600808725206,6.8309715159658,7.00183894297411
-"ARS Norte","2024","freguesias","isf",2021,1.18959077970572,NA,NA
+"ARS Norte","2024","freguesias","tbn",2021,6.93142771904156,6.84620155390269,7.01744993951834
+"ARS Norte","2024","freguesias","isf",2021,1.19326536130257,NA,NA
 "ARS Norte","2024","freguesias","pop_censo",2021,3635235,NA,NA
 "ARS Norte","2024","freguesias","var_censo",2021,-2.74316115928008,NA,NA
 "ARS Norte","2024","freguesias","pop",2022,3728013,NA,NA
@@ -9702,8 +9702,8 @@
 "Continente","2024","freguesias","ind_dep_jov",2021,20.4904738495723,NA,NA
 "Continente","2024","freguesias","ind_dep_ido",2021,37.0078295888445,NA,NA
 "Continente","2024","freguesias","nados",2021,75795,75256.3522139275,76336.5456497207
-"Continente","2024","freguesias","tbn",2021,7.57580944442915,7.52197089327209,7.62993764085033
-"Continente","2024","freguesias","isf",2021,1.32145112113875,NA,NA
+"Continente","2024","freguesias","tbn",2021,7.52860063681462,7.47509758166264,7.5823915323005
+"Continente","2024","freguesias","isf",2021,1.31597566506865,NA,NA
 "Continente","2024","freguesias","pop_censo",2021,9855909,NA,NA
 "Continente","2024","freguesias","var_censo",2021,-1.90803375246738,NA,NA
 "Continente","2024","freguesias","pop",2022,10431242,NA,NA
@@ -10039,8 +10039,8 @@
 "Portugal","2024","freguesias","ind_dep_jov",2021,20.488819159874,NA,NA
 "Portugal","2024","freguesias","ind_dep_ido",2021,36.5365321765823,NA,NA
 "Portugal","2024","freguesias","nados",2021,79582,79030.0363981717,80136.8613798371
-"Portugal","2024","freguesias","tbn",2021,7.58161583437549,7.52903138081035,7.63447635337798
-"Portugal","2024","freguesias","isf",2021,1.31835205793704,NA,NA
+"Portugal","2024","freguesias","tbn",2021,7.53526016398958,7.48299722336445,7.58779748212713
+"Portugal","2024","freguesias","isf",2021,1.31288080871813,NA,NA
 "Portugal","2024","freguesias","pop_censo",2021,10343066,NA,NA
 "Portugal","2024","freguesias","var_censo",2021,-2.07449637754637,NA,NA
 "Portugal","2024","freguesias","pop",2022,10929704,NA,NA
@@ -10376,8 +10376,8 @@
 "Norte","2013","inteiro","ind_dep_jov",2021,19.2743270058139,NA,NA
 "Norte","2013","inteiro","ind_dep_ido",2021,35.2903404026426,NA,NA
 "Norte","2013","inteiro","nados",2021,24825,24517.1372715463,25135.7632485649
-"Norte","2013","inteiro","tbn",2021,6.89124204332197,6.80578155680065,6.97750769343393
-"Norte","2013","inteiro","isf",2021,1.1856231504201,NA,NA
+"Norte","2013","inteiro","tbn",2021,6.90729560665393,6.82163603478281,6.99376221779277
+"Norte","2013","inteiro","isf",2021,1.18932353113685,NA,NA
 "Norte","2013","inteiro","pop_censo",2021,3586586,NA,NA
 "Norte","2013","inteiro","var_censo",2021,-2.79417033771474,NA,NA
 "Norte","2013","inteiro","pop",2022,3677311,NA,NA
@@ -10713,8 +10713,8 @@
 "Área Metropolitana de Lisboa","2013","inteiro","ind_dep_jov",2021,22.4111229349836,NA,NA
 "Área Metropolitana de Lisboa","2013","inteiro","ind_dep_ido",2021,33.3713361779504,NA,NA
 "Área Metropolitana de Lisboa","2013","inteiro","nados",2021,26725,26405.5375486147,27047.3627467197
-"Área Metropolitana de Lisboa","2013","inteiro","tbn",2021,9.05876468956232,8.95047899548374,9.16803347411665
-"Área Metropolitana de Lisboa","2013","inteiro","isf",2021,1.44782853944014,NA,NA
+"Área Metropolitana de Lisboa","2013","inteiro","tbn",2021,8.90339046772533,8.79696206942936,9.0107850947148
+"Área Metropolitana de Lisboa","2013","inteiro","isf",2021,1.43069929828715,NA,NA
 "Área Metropolitana de Lisboa","2013","inteiro","pop_censo",2021,2870208,NA,NA
 "Área Metropolitana de Lisboa","2013","inteiro","var_censo",2021,1.71276129780331,NA,NA
 "Área Metropolitana de Lisboa","2013","inteiro","pop",2022,3150640,NA,NA
@@ -11050,8 +11050,8 @@
 "Alentejo","2013","inteiro","ind_dep_jov",2021,20.3353836483635,NA,NA
 "Alentejo","2013","inteiro","ind_dep_ido",2021,42.8020473218695,NA,NA
 "Alentejo","2013","inteiro","nados",2021,5235,5094.13965465706,5378.76816918668
-"Alentejo","2013","inteiro","tbn",2021,7.29217306757414,7.09595950184368,7.49243713086307
-"Alentejo","2013","inteiro","isf",2021,1.4970091292488,NA,NA
+"Alentejo","2013","inteiro","tbn",2021,7.23308566750604,7.03846199128446,7.43172702070332
+"Alentejo","2013","inteiro","isf",2021,1.48638370194806,NA,NA
 "Alentejo","2013","inteiro","pop_censo",2021,704533,NA,NA
 "Alentejo","2013","inteiro","var_censo",2021,-6.96802596586302,NA,NA
 "Alentejo","2013","inteiro","pop",2022,747648,NA,NA
@@ -11387,8 +11387,8 @@
 "Norte","2013","freguesias","ind_dep_jov",2021,19.2743270058139,NA,NA
 "Norte","2013","freguesias","ind_dep_ido",2021,35.2903404026426,NA,NA
 "Norte","2013","freguesias","nados",2021,24825,24517.1372715463,25135.7632485649
-"Norte","2013","freguesias","tbn",2021,6.89124204332197,6.80578155680065,6.97750769343393
-"Norte","2013","freguesias","isf",2021,1.1856231504201,NA,NA
+"Norte","2013","freguesias","tbn",2021,6.90729560665393,6.82163603478281,6.99376221779277
+"Norte","2013","freguesias","isf",2021,1.18932353113685,NA,NA
 "Norte","2013","freguesias","pop_censo",2021,3586586,NA,NA
 "Norte","2013","freguesias","var_censo",2021,-2.79417033771474,NA,NA
 "Norte","2013","freguesias","pop",2022,3677311,NA,NA
@@ -11724,8 +11724,8 @@
 "Área Metropolitana de Lisboa","2013","freguesias","ind_dep_jov",2021,22.4111229349836,NA,NA
 "Área Metropolitana de Lisboa","2013","freguesias","ind_dep_ido",2021,33.3713361779504,NA,NA
 "Área Metropolitana de Lisboa","2013","freguesias","nados",2021,26725,26405.5375486147,27047.3627467197
-"Área Metropolitana de Lisboa","2013","freguesias","tbn",2021,9.05876468956232,8.95047899548374,9.16803347411665
-"Área Metropolitana de Lisboa","2013","freguesias","isf",2021,1.44782853944014,NA,NA
+"Área Metropolitana de Lisboa","2013","freguesias","tbn",2021,8.90339046772533,8.79696206942936,9.0107850947148
+"Área Metropolitana de Lisboa","2013","freguesias","isf",2021,1.43069929828715,NA,NA
 "Área Metropolitana de Lisboa","2013","freguesias","pop_censo",2021,2870208,NA,NA
 "Área Metropolitana de Lisboa","2013","freguesias","var_censo",2021,1.71276129780331,NA,NA
 "Área Metropolitana de Lisboa","2013","freguesias","pop",2022,3150640,NA,NA
@@ -12061,8 +12061,8 @@
 "Alentejo","2013","freguesias","ind_dep_jov",2021,20.3353836483635,NA,NA
 "Alentejo","2013","freguesias","ind_dep_ido",2021,42.8020473218695,NA,NA
 "Alentejo","2013","freguesias","nados",2021,5235,5094.13965465706,5378.76816918668
-"Alentejo","2013","freguesias","tbn",2021,7.29217306757414,7.09595950184368,7.49243713086307
-"Alentejo","2013","freguesias","isf",2021,1.4970091292488,NA,NA
+"Alentejo","2013","freguesias","tbn",2021,7.23308566750604,7.03846199128446,7.43172702070332
+"Alentejo","2013","freguesias","isf",2021,1.48638370194806,NA,NA
 "Alentejo","2013","freguesias","pop_censo",2021,704533,NA,NA
 "Alentejo","2013","freguesias","var_censo",2021,-6.96802596586302,NA,NA
 "Alentejo","2013","freguesias","pop",2022,747648,NA,NA

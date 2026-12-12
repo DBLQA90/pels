@@ -89,7 +89,15 @@ barra_ui <- function(id) {
       bslib::accordion_panel(
         "Metodologia", icon = shiny::icon("flask"),
         shiny::radioButtons(ns("versao"), "Versão NUTS", c("2024" = "24", "2013" = "13"), inline = TRUE),
-        shiny::selectInput(ns("conf"), "Nível de confiança", c("90%" = "0.90", "95%" = "0.95", "99%" = "0.99"), selected = "0.95")
+        shiny::selectInput(ns("conf"), "Nível de confiança", c("90%" = "0.90", "95%" = "0.95", "99%" = "0.99"), selected = "0.95"),
+        shiny::radioButtons(ns("base2020"), "População média de 2021", BASES_2020, selected = BASE_2020_PADRAO),
+        shiny::helpText(
+          "As estimativas de população do INE mudam de série em 2021 (revistas com os Censos 2021). ",
+          "As taxas de 2021 dividem pela média do 31/12/2020 e do 31/12/2021, e o 2020 só existe na série anterior.",
+          shiny::tags$br(), shiny::tags$b("Revista: "), "o 2020 na base revista, como o INE; as taxas de 2021 coincidem com as publicadas.",
+          shiny::tags$br(), shiny::tags$b("Série anterior: "), "o 2020 antigo; 2021 mistura as duas séries.",
+          shiny::tags$br(), shiny::tags$b("Sem valores em 2021: "), "2021 fica em branco (na esperança de vida, os triénios com 2021)."
+        )
       )
     ),
     shiny::tags$hr(),
@@ -185,6 +193,7 @@ barra_server <- function(id) {
         versao = input$versao,
         anos = seq.int(input$anos[[1]], input$anos[[2]]),
         conf = as.numeric(input$conf),
+        base2020 = input$base2020 %||% BASE_2020_PADRAO,
         cores = cores(),
         ind = function(cap) input[[paste0("ind_", cap)]]
       )

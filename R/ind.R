@@ -21,10 +21,11 @@ base_banda <- function(idade) {
   ifelse(idade < 15, "0", ifelse(idade >= 75, "75", as.character(idade %/% 5 * 5)))
 }
 
-# Um componente, como matriz unidades x anos.
-componente <- function(nome, unis, anos, modo = "inteiro", sexo = "HM") {
+# Um componente, como matriz unidades x anos. `tab_pop` troca a tabela da
+# população (pop_r2020: o 31/12/2020 na base revista, ver media_anual).
+componente <- function(nome, unis, anos, modo = "inteiro", sexo = "HM", tab_pop = "pop") {
   fs <- filtro_sexo(sexo)
-  pop <- function(f, base) agregar("pop", unis, anos, modo, base, e_filtros(fs, f))
+  pop <- function(f, base) agregar(tab_pop, unis, anos, modo, base, e_filtros(fs, f))
   x <- switch(
     nome,
     pop_total = pop(NULL, "total"),
@@ -37,7 +38,7 @@ componente <- function(nome, unis, anos, modo = "inteiro", sexo = "HM") {
     {
       if (grepl("^pop_f_[0-9]+$", nome)) {
         g <- as.integer(sub("^pop_f_", "", nome))
-        agregar("pop", unis, anos, modo, paste0("f", g), function(d) d$sexo == "M" & d$idade == g)
+        agregar(tab_pop, unis, anos, modo, paste0("f", g), function(d) d$sexo == "M" & d$idade == g)
       } else if (grepl("^nados_m_[0-9]+$", nome)) {
         g <- as.integer(sub("^nados_m_", "", nome))
         # Mães com menos de 15 anos contam em 15-19 e as de 50 e mais em 45-49,
@@ -73,22 +74,76 @@ ic_binomial <- function(sucessos, ensaios, conf = 0.95) {
 
 razao <- function(num, den, mult) ifelse(is.finite(num) & is.finite(den) & den > 0, num / den * mult, NA_real_)
 
+# Base da população média de 2021, na quebra de série das estimativas: a série
+# revista do INE (0012918) começa em 2021, e o 31/12/2020 que a precede só
+# existe na série anterior (0008273). Escolha do utilizador:
+#   revista   o 31/12/2020 na base revista, deduzido da população média de 2021
+#             que o INE publica (pipe/dem.R, construir_pop_r2020); é o que o INE
+#             faz, e as taxas de 2021 coincidem com as publicadas;
+#   anterior  o 31/12/2020 da série anterior: 2021 mistura as duas séries;
+#   quebra    sem valores em 2021 nos indicadores que precisam da média 2020/2021
+#             (e na esperança de vida dos triénios que incluem 2021).
+BASES_2020 <- c("Revista (como o INE)" = "revista", "Série anterior" = "anterior", "Sem valores em 2021" = "quebra")
+BASE_2020_PADRAO <- "revista"
+ANO_QUEBRA_POP <- 2021L
+RAZAO_QUEBRA_POP <- "quebra de série da população 2020/2021 (escolha «sem valores em 2021»)"
+
 # População média do ano: média das estimativas a 31/12 do ano anterior e do
 # próprio, como o INE nas taxas brutas. O primeiro ano da série usa a sua.
-media_anual <- function(m) {
+# `rev2020` é o 31/12/2020 na base revista (um valor por unidade), usado na
+# média de 2021 com base2020 = "revista".
+media_anual <- function(m, base2020 = "anterior", rev2020 = NULL) {
   antes <- cbind(NA_real_, m[, -ncol(m), drop = FALSE])
+  colnames(antes) <- colnames(m)
+  k <- as.character(ANO_QUEBRA_POP)
+  if (k %in% colnames(m) && base2020 == "revista" && !is.null(rev2020)) antes[, k] <- rev2020
   out <- ifelse(is.finite(antes), (m + antes) / 2, m)
+  if (k %in% colnames(m) && base2020 == "quebra") out[, k] <- NA_real_
   dimnames(out) <- dimnames(m)
   out
 }
 
+# Indicadores que dividem pela população média do ano (os que a escolha muda).
+IND_MEDIA_POP <- c("tbn", "isf", "ev", "ev65")
+
+TEXTO_BASES_2020 <- c(
+  revista = paste("Na média de 2021, o 31/12/2020 está na base revista, deduzido da população média de 2021 que o INE publica;",
+                  "é o que o INE faz, e as taxas de 2021 coincidem com as publicadas."),
+  anterior = paste("Na média de 2021, o 31/12/2020 é o da série anterior: 2021 mistura as duas séries e difere do INE",
+                   "(a revisão muda a população de 2020 entre -16% e +15% conforme o município)."),
+  quebra = paste("Sem valores em 2021 nos indicadores que precisam da população média 2020/2021",
+                 "(na esperança de vida, nos triénios que incluem 2021).")
+)
+
+# Nota sobre a base de 2021, se o indicador a usa e o período inclui 2021 (na
+# esperança de vida, um triénio com 2021).
+nota_base2020 <- function(id, base2020, anos) {
+  if (!id %in% IND_MEDIA_POP) return(NULL)
+  alcance <- if (id %in% c("ev", "ev65")) ANO_QUEBRA_POP + 0:2 else ANO_QUEBRA_POP
+  if (!any(alcance %in% anos)) return(NULL)
+  base2020 <- base2020 %||% BASE_2020_PADRAO
+  paste0("População média de 2021 (", tolower(names(BASES_2020)[match(base2020, BASES_2020)]), "): ", TEXTO_BASES_2020[[base2020]])
+}
+
+# Componente de população em média anual, com a base de 2021 escolhida.
+media_componente <- function(nome, unis, anos, modo, sexo, base2020) {
+  m <- componente(nome, unis, anos, modo, sexo)
+  rev <- if (base2020 == "revista" && ANO_QUEBRA_POP %in% anos) {
+    componente(nome, unis, ANO_QUEBRA_POP - 1L, modo, sexo, tab_pop = "pop_r2020")[, 1]
+  }
+  media_anual(m, base2020, rev)
+}
+
 # ---------------------------------------------------------------- indicadores
 # Devolve data.frame(uni, ano, valor, li, ls, num, den).
-calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95) {
+calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95, base2020 = BASE_2020_PADRAO) {
   anos <- sort(unique(as.integer(anos)))
-  if (id %in% c("ev", "ev65")) return(calcular_ev(unis, anos, modo, sexo, if (id == "ev65") 65L else 0L, conf))
+  base2020 <- match.arg(base2020, BASES_2020)
+  if (id %in% c("ev", "ev65")) return(calcular_ev(unis, anos, modo, sexo, if (id == "ev65") 65L else 0L, conf, base2020))
   ext <- c(min(anos) - 1L, anos) # o ano anterior, para a população média
   comp <- function(nome, s = sexo) componente(nome, unis, ext, modo, s)
+  media <- function(nome, s = sexo) media_componente(nome, unis, ext, modo, s, base2020)
+  usa_media <- FALSE
   num <- den <- li <- ls <- NULL
   val <- switch(
     id,
@@ -106,7 +161,7 @@ calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95)
       v
     },
     tbn = {
-      num <- comp("nados", "HM"); den <- media_anual(comp("pop_total", "HM"))
+      num <- comp("nados", "HM"); den <- media("pop_total", "HM"); usa_media <- TRUE
       ic <- ic_poisson(num, conf)
       li <- razao(ic$li, den, 1000); ls <- razao(ic$ls, den, 1000)
       razao(num, den, 1000)
@@ -114,8 +169,9 @@ calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95)
     isf = {
       # Soma das taxas de fecundidade dos sete grupos quinquenais 15-49, vezes
       # cinco; mulheres a meio do ano. Reproduz o índice publicado pelo INE.
+      usa_media <- TRUE
       taxas <- lapply(seq(15L, 45L, by = 5L), function(g) {
-        razao(comp(paste0("nados_m_", g), "HM"), media_anual(comp(paste0("pop_f_", g), "HM")), 1)
+        razao(comp(paste0("nados_m_", g), "HM"), media(paste0("pop_f_", g), "HM"), 1)
       })
       Reduce(`+`, taxas) * 5
     },
@@ -138,6 +194,9 @@ calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95)
     valor = pega(val), li = pega(li), ls = pega(ls), num = pega(num), den = pega(den), marca = "",
     stringsAsFactors = FALSE
   )
+  if (usa_media && base2020 == "quebra") {
+    out$razao <- ifelse(out$ano == ANO_QUEBRA_POP & is.na(out$valor), RAZAO_QUEBRA_POP, "")
+  }
   out[order(match(out$uni, unis), out$ano), , drop = FALSE]
 }
 

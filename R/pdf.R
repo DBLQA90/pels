@@ -88,7 +88,7 @@ seccao_indicador <- function(id, e, pasta, mapa = FALSE, antes = character(0)) {
     tab <- NULL
     notas <- character(0)
   } else {
-    x <- calcular(id, unis, e$anos, e$modo, "HM", e$conf)
+    x <- calcular(id, unis, e$anos, e$modo, "HM", e$conf, base2020 = e$base2020 %||% BASE_2020_PADRAO)
     if (!any(is.finite(x$valor))) return(bloco_typst(c(linhas, "*Sem dados no período escolhido.*")))
     g <- switch(info$graf,
                 coluna = fig_coluna(x, info, e$principal, e$cores, FALSE, e$conf, q),
@@ -100,7 +100,8 @@ seccao_indicador <- function(id, e, pasta, mapa = FALSE, antes = character(0)) {
       s[x$uni == e$referencia] <- NA_character_
     }
     tab <- tabela_recente(x, info, s)
-    notas <- c(if (any(nzchar(x$marca))) paste0("‡ ", NOTA_MARCA_EV), notas_sem_valor(x))
+    notas <- c(if (any(nzchar(x$marca))) paste0("‡ ", NOTA_MARCA_EV), notas_sem_valor(x),
+               if (!is.null(nota_base2020(id, e$base2020, e$anos))) "População média de 2021: ver notas metodológicas.")
   }
   f <- paste0(id, ".png")
   guardar_figura(g, file.path(pasta, f), "png")
@@ -124,7 +125,7 @@ seccao_indicador <- function(id, e, pasta, mapa = FALSE, antes = character(0)) {
   mu <- unidades_mapa(nivel, e$principal, e$versao)
   v <- NULL
   for (ano in utils::head(sort(unique(x$ano[is.finite(x$valor)]), decreasing = TRUE), 5)) {
-    v <- calcular(id, mu$unis, ano, e$modo, "HM", e$conf)
+    v <- calcular(id, mu$unis, ano, e$modo, "HM", e$conf, base2020 = e$base2020 %||% BASE_2020_PADRAO)
     if (any(is.finite(v$valor))) break
   }
   if (is.null(v) || !any(is.finite(v$valor))) return(bloco_typst(c(linhas, texto)))
@@ -172,7 +173,8 @@ escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL
     "## Sobre este perfil {.unnumbered}", "",
     paste0("**Local:** ", md(nome_uni(e$principal)), ". **Comparadores:** ", md(comp), ". ",
            "**Período:** ", min(e$anos), "–", max(e$anos), ". **Versão NUTS:** 20", e$versao, ". ",
-           "**Nível de confiança:** ", formatC(e$conf * 100, format = "fg"), "%."),
+           "**Nível de confiança:** ", formatC(e$conf * 100, format = "fg"), "%. ",
+           "**População média de 2021:** ", tolower(names(BASES_2020)[match(e$base2020 %||% BASE_2020_PADRAO, BASES_2020)]), "."),
     "",
     if (!is.na(e$referencia)) c(paste0("Nas tabelas, ", SINAIS[["sup"]], " e ", SINAIS[["inf"]], " marcam os valores significativamente ",
                                        "acima e abaixo de ", md(nome_uni(e$referencia)), "; ", SINAIS[["sem"]],
@@ -206,6 +208,9 @@ escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL
     "# Notas metodológicas {.unnumbered}", "",
     "Taxas e proporções calculam-se somando numeradores e denominadores dos municípios de cada unidade; para Portugal e o Continente usam-se os valores publicados pelo INE. ",
     "A população de cada ano é a média das estimativas a 31 de dezembro do ano anterior e do próprio ano.", "",
+    paste0("População média de 2021: as estimativas do INE mudam de série em 2021 (revistas com os Censos 2021) e o 31/12/2020 ",
+           "só existe na série anterior. Escolha deste perfil: ", tolower(names(BASES_2020)[match(e$base2020 %||% BASE_2020_PADRAO, BASES_2020)]),
+           ". ", md(TEXTO_BASES_2020[[e$base2020 %||% BASE_2020_PADRAO]])), "",
     "Esperança de vida: tábua abreviada (método de Chiang II), triénio terminado no ano indicado; sem valor quando o intervalo de confiança passa de 20 anos.", "",
     paste0("Quebras de série: ", paste(md(unique(qs$nota)), collapse = " ")), "",
     paste0("Gerado pela aplicação pels em ", format(Sys.time(), "%d/%m/%Y %H:%M"), ".")

@@ -68,9 +68,9 @@ bloco_server <- function(id, ind, escolhas) {
       if (info$graf == "piramide") {
         piramide(unis(), e$anos, e$modo)
       } else {
-        calcular(ind, unis(), e$anos, e$modo, sexo(), conf = e$conf)
+        calcular(ind, unis(), e$anos, e$modo, sexo(), conf = e$conf, base2020 = e$base2020 %||% BASE_2020_PADRAO)
       }
-    }) |> shiny::bindCache(ind, unis(), escolhas()$anos, escolhas()$modo, escolhas()$conf, sexo())
+    }) |> shiny::bindCache(ind, unis(), escolhas()$anos, escolhas()$modo, escolhas()$conf, escolhas()$base2020, sexo())
 
     if (info$graf == "piramide") {
       shiny::observe({
@@ -119,8 +119,9 @@ bloco_server <- function(id, ind, escolhas) {
     dados_mapa <- shiny::reactive({
       shiny::req(input$ano_mapa)
       e <- escolhas()
-      calcular(ind, unis_mapa()$unis, as.integer(input$ano_mapa), e$modo, sexo(), conf = e$conf)
-    }) |> shiny::bindCache(ind, unis_mapa()$unis, input$ano_mapa, escolhas()$modo, sexo(), escolhas()$conf)
+      calcular(ind, unis_mapa()$unis, as.integer(input$ano_mapa), e$modo, sexo(), conf = e$conf,
+               base2020 = e$base2020 %||% BASE_2020_PADRAO)
+    }) |> shiny::bindCache(ind, unis_mapa()$unis, input$ano_mapa, escolhas()$modo, sexo(), escolhas()$conf, escolhas()$base2020)
 
     figura_mapa <- function(titulo) {
       e <- escolhas()
@@ -184,7 +185,8 @@ bloco_server <- function(id, ind, escolhas) {
         if (any(unis() %in% uni_partilhadas())) paste0("ULS partilhadas: ", names(MODOS_PARTILHA)[match(e$modo, MODOS_PARTILHA)], "."),
         if (!is.null(x) && any(nzchar(x$marca %||% ""))) paste0("‡ ", NOTA_MARCA_EV),
         notas_sem_valor(x),
-        quebras_ind(ind, e$anos)$nota
+        quebras_ind(ind, e$anos)$nota,
+        nota_base2020(ind, e$base2020, e$anos)
       )
       paste(partes, collapse = " ")
     })

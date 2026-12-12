@@ -17,7 +17,7 @@ arg <- function(n, padrao) {
 }
 raiz <- normalizePath(arg("raiz", "."), mustWork = TRUE)
 renovar <- as.numeric(arg("renovar", "Inf"))
-so <- strsplit(arg("so", "geo,mapas,pop,nasc,censo,obit,pesos"), ",")[[1]]
+so <- strsplit(arg("so", "geo,mapas,pop,pop_r2020,nasc,censo,obit,pesos"), ",")[[1]]
 dir.create(file.path(raiz, "inst", "dados"), showWarnings = FALSE, recursive = TRUE)
 
 for (f in c("ine", "geo", "dem", "obit", "pesos")) source(file.path("pipe", paste0(f, ".R")))
@@ -31,6 +31,7 @@ passo <- function(n, f) {
 passo("geo", function() construir_geo(raiz))
 passo("mapas", function() construir_mapas(raiz))
 passo("pop", function() construir_pop(raiz, renovar))
+passo("pop_r2020", function() construir_pop_r2020(raiz))
 passo("nasc", function() construir_nasc(raiz, renovar))
 passo("censo", function() construir_censo(raiz))
 passo("obit", function() construir_obit(raiz, renovar))

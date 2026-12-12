@@ -5,6 +5,9 @@
 #                  distribuição pela idade da mãe (idade_sup NA = grupo aberto)
 #   censo.parquet  ano, geo, idade, pop: população dos Censos, total (idade NA)
 #                  e por grupo etário
+#   pop_r2020.parquet  ano (2020), geo, sexo, idade, pop: o 31/12/2020 na base
+#                  da série revista, para a população média de 2021 (ver
+#                  construir_pop_r2020)
 #
 # geo é o DICO de um município, "pt" (Portugal) ou "pt1" (Continente): as linhas
 # do país e do Continente são as publicadas, com os acontecimentos de residência
@@ -22,6 +25,7 @@ NASC_EDICOES <- list("0000003" = 1995:2013, "0008084" = 2014:2020, "0012434" = 2
 NASC_IDADE_EDICOES <- c("0005952", "0008092", "0012441")
 CENSO_TOTAL <- "0014353"
 CENSO_IDADE <- "0014164"
+POP_MEDIA_REV <- "0012915"  # população média anual, NUTS 2024, desde 2021
 
 dicos_mun <- function(raiz = ".") {
   utils::read.csv(file.path(raiz, "inst", "geo", "mun.csv"), encoding = "UTF-8", colClasses = "character")$dico
@@ -149,4 +153,48 @@ construir_censo <- function(raiz = ".") {
   censo$idade[censo$idade == -1L] <- NA_integer_
   escrever_pq(censo[c("ano", "geo", "idade", "pop")], "censo", raiz)
   invisible(censo)
+}
+
+# O 31/12/2020 na base da série revista. A série 0012918 começa em 2021, mas o
+# INE calcula as taxas de 2021 com a população média do ano (0012915), que é a
+# média do 31/12/2020 revisto e do 31/12/2021 (a identidade verifica-se ao
+# habitante em 2022, nos 308 municípios). Logo, em cada grupo etário que a
+# 0012915 publica (0-14, 15-24, 25-64, 65-74, 75 e mais), por sexo:
+#   2020 revisto = 2 x população média de 2021 - população a 31/12/2021;
+# e, dentro do grupo, os grupos quinquenais ficam com a estrutura da série
+# anterior (0008273) em 2020. Os totais reproduzem o INE; a distribuição fina
+# dentro de cada grupo largo é uma estimativa.
+construir_pop_r2020 <- function(raiz = ".") {
+  dicos <- dicos_mun(raiz)
+  pop <- as.data.frame(nanoparquet::read_parquet(file.path(raiz, "inst", "dados", "pop.parquet")))
+  m <- ine_meta(POP_MEDIA_REV)
+  d_sexo <- unique(m$dim_num[m$categ_dsg == "H"])
+  d_idade <- setdiff(unique(m$dim_num[grepl("anos$", m$categ_dsg)]), 1:2)
+  r <- ine_dados(POP_MEDIA_REV, dim1 = codigo_ano(POP_MEDIA_REV, 2021))
+  r$geo <- geo_ine(r$geocod, dicos)
+  r <- r[!is.na(r$geo), ]
+  largo <- function(lim) cut(lim, c(-1, 14, 24, 64, 74, Inf), labels = c("0 - 14 anos", "15 - 24 anos", "25 - 64 anos",
+                                                                         "65 - 74 anos", "75 e mais anos"))
+  media <- data.frame(geo = r$geo, sexo = r[[paste0("dim_", d_sexo, "_t")]], grupo = r[[paste0("dim_", d_idade, "_t")]],
+                      media = r$valor)
+  media <- media[media$sexo %in% c("H", "M") & media$grupo %in% levels(largo(0)), ]
+  p20 <- pop[pop$ano == 2020L, ]; p21 <- pop[pop$ano == 2021L, ]
+  p20$grupo <- as.character(largo(p20$idade)); p21$grupo <- as.character(largo(p21$idade))
+  g20 <- stats::aggregate(list(p20 = p20$pop), p20[c("geo", "sexo", "grupo")], sum)
+  g21 <- stats::aggregate(list(p21 = p21$pop), p21[c("geo", "sexo", "grupo")], sum)
+  g <- merge(merge(media, g20), g21)
+  stopifnot(nrow(g) == length(unique(p20$geo)) * 2 * 5)
+  g$rev <- pmax(2 * g$media - g$p21, 0)
+  g$fator <- ifelse(g$p20 > 0, g$rev / g$p20, NA_real_)
+  x <- merge(p20, g[c("geo", "sexo", "grupo", "rev", "fator")], by = c("geo", "sexo", "grupo"))
+  # Sem população em 2020 no grupo (não acontece nos dados atuais): repartição igual.
+  n_grupo <- stats::ave(x$pop, x$geo, x$sexo, x$grupo, FUN = length)
+  x$pop <- ifelse(is.na(x$fator), x$rev / n_grupo, x$pop * x$fator)
+  x <- x[order(x$geo, x$sexo, x$idade), c("ano", "geo", "sexo", "idade", "pop")]
+  rel <- sum(x$pop[x$geo == "pt"]) / sum(p20$pop[p20$geo == "pt"]) - 1
+  message("31/12/2020 revisto: Portugal ", round(sum(x$pop[x$geo == "pt"])), " (", sprintf("%+.2f%%", 100 * rel),
+          " sobre a série anterior); municípios de ", sprintf("%+.1f%%", 100 * min(tapply(x$pop, x$geo, sum) / tapply(p20$pop, p20$geo, sum)[names(tapply(x$pop, x$geo, sum))] - 1)),
+          " a ", sprintf("%+.1f%%", 100 * max(tapply(x$pop, x$geo, sum) / tapply(p20$pop, p20$geo, sum)[names(tapply(x$pop, x$geo, sum))] - 1)))
+  escrever_pq(x, "pop_r2020", raiz)
+  invisible(x)
 }

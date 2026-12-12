@@ -111,19 +111,25 @@ obitos_ano <- function(unis, ano, sexo, modo) {
 # Anos-pessoa de cada ano: média das populações a 31/12 do ano anterior e do
 # próprio, por grupo etário (o próprio, se não houver o anterior). Uma só
 # agregação para todos os anos pedidos.
-anos_pessoa <- function(unis, anos, sexo, modo) {
+anos_pessoa <- function(unis, anos, sexo, modo, base2020 = BASE_2020_PADRAO) {
   todos <- sort(unique(c(anos, anos - 1L)))
-  x <- agregar("pop", unis, todos, modo, function(d) base_banda(d$idade), filtro_sexo(sexo), por = "idade")
-  x <- x[!is.na(x$idade), , drop = FALSE]
-  por_ano <- function(a) {
-    y <- x[x$ano == a, , drop = FALSE]
+  ler <- function(tab, aa) {
+    y <- agregar(tab, unis, aa, modo, function(d) base_banda(d$idade), filtro_sexo(sexo), por = "idade")
+    y[!is.na(y$idade), , drop = FALSE]
+  }
+  x <- ler("pop", todos)
+  # A base de 2021 (ver BASES_2020 em ind.R).
+  q <- ANO_QUEBRA_POP
+  rev <- if (base2020 == "revista" && q %in% anos) ler("pop_r2020", q - 1L)
+  por_ano <- function(a, y = x[x$ano == a, , drop = FALSE]) {
     m <- matrix(NA_real_, length(unis), length(EV_IDADES), dimnames = list(unis, as.character(EV_IDADES)))
     if (nrow(y) > 0) m[cbind(match(y$uni, unis), match(as.character(y$idade), colnames(m)))] <- y$v
     m
   }
   stats::setNames(lapply(anos, function(a) {
     agora <- por_ano(a)
-    antes <- por_ano(a - 1L)
+    if (a == q && base2020 == "quebra") return(agora * NA_real_)
+    antes <- if (a == q && !is.null(rev)) por_ano(a - 1L, rev) else por_ano(a - 1L)
     if (all(is.na(antes)) || all(antes == 0, na.rm = TRUE)) antes <- agora
     (agora + antes) / 2
   }), as.character(anos))
@@ -138,7 +144,7 @@ ev_anos <- function() {
   })
 }
 
-calcular_ev <- function(unis, anos, modo = "inteiro", sexo = "HM", idade = 0L, conf = 0.95) {
+calcular_ev <- function(unis, anos, modo = "inteiro", sexo = "HM", idade = 0L, conf = 0.95, base2020 = BASE_2020_PADRAO) {
   z <- stats::qnorm(1 - (1 - conf) / 2)
   z95 <- stats::qnorm(0.975)
   i_idade <- match(idade, EV_IDADES)
@@ -146,12 +152,13 @@ calcular_ev <- function(unis, anos, modo = "inteiro", sexo = "HM", idade = 0L, c
   anos <- as.integer(anos)
   precisos <- sort(unique(unlist(lapply(intersect(anos, ev_anos()), function(f) seq.int(f - 2L, f)))))
   ob_todos <- stats::setNames(lapply(precisos, function(y) obitos_ano(unis, y, sexo, modo)), as.character(precisos))
-  ap_todos <- if (length(precisos) > 0) anos_pessoa(unis, precisos, sexo, modo) else list()
+  ap_todos <- if (length(precisos) > 0) anos_pessoa(unis, precisos, sexo, modo, base2020) else list()
   linhas <- lapply(anos, function(fim) {
     vazio <- data.frame(uni = unis, ano = fim, valor = NA_real_, li = NA_real_, ls = NA_real_,
                         num = NA_real_, den = NA_real_, marca = "", razao = "sem dados", stringsAsFactors = FALSE)
     if (!fim %in% ev_anos()) return(vazio)
     janela <- seq.int(fim - 2L, fim)
+    if (base2020 == "quebra" && ANO_QUEBRA_POP %in% janela) { vazio$razao <- RAZAO_QUEBRA_POP; return(vazio) }
     ob <- ob_todos[as.character(janela)]
     obitos <- Reduce(`+`, lapply(ob, `[[`, "obitos"))
     esp <- Reduce(`+`, lapply(ob, `[[`, "esp"))
