@@ -37,12 +37,12 @@ tabela_descarga <- function(x, info, sinais = NULL, conf = 0.95, sexo = "HM") {
 
 notas_descarga <- function(info, escolhas, sexo = "HM") {
   q <- quebras_ind(info$id, escolhas$anos)
-  marcas <- if (info$id %in% IND_MARCAS) NOTAS_MARCA else character(0)
+  marcas <- NOTAS_MARCA[names(NOTAS_MARCA) %in% marcas_ind(info$id)]
   data.frame(
     Campo = c("Indicador", "Unidade de medida", "Definição", "Fonte", "Local", "Comparadores", "Sexo",
               "ULS que partilham municípios", "Versão NUTS", "Nível de confiança",
               if (info$id %in% IND_MEDIA_POP) "População média de 2021",
-              if (!is.null(escolhas$causa)) "Causa",
+              if (!is.null(escolhas$causa)) campo_escolha(info$id),
               if (nrow(q) > 0) paste("Quebra de série", q$ano), names(marcas), "Gerado em"),
     Valor = c(info$nome, info$unidade, info$definicao, info$fonte, nome_uni(escolhas$principal),
               paste(nome_uni(escolhas$comparadores), collapse = "; "), unname(SEXOS[sexo]),
@@ -58,7 +58,14 @@ notas_descarga <- function(info, escolhas, sexo = "HM") {
   )
 }
 
-IND_MARCAS <- c("ev", "ev65", "tmp", "tmp75", "evitavel", "avpp")
+# As marcas que cada indicador pode ter.
+marcas_ind <- function(id) {
+  if (id %in% c("ev", "ev65", "tmp", "tmp75", "evitavel", "avpp")) return(c("‡", "*"))
+  if (id %in% IND_CSP) return("†")
+  if (id %in% c("ganho", "emp_sector")) return("≈")
+  character(0)
+}
+campo_escolha <- function(id) switch(id, emp_sector = "Setor", escolaridade = "Nível de escolaridade", "Causa")
 
 guardar_xlsx <- function(tab, notas, ficheiro) {
   wb <- openxlsx2::wb_workbook()

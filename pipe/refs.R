@@ -16,6 +16,8 @@ REFS <- list(
   ind_dep_ido = "0012910",  # Índice de dependência de idosos
   ind_dep_jov = "0012906",  # Índice de dependência de jovens
   tbn = "0013044",          # Taxa bruta de natalidade
+  tbm = "0013046",          # Taxa bruta de mortalidade
+  residuos = "0012765",     # Resíduos urbanos recolhidos por habitante
   isf = "0008274"           # Índice sintético de fecundidade (NUTS 2013)
 )
 # Anos a comparar, dentro dos que cada indicador publica.

@@ -58,7 +58,21 @@ Rscript pipe/publicar.R                   # nova versão no GitHub e inst/dados.
 O pipeline precisa, além do que a aplicação usa, de `curl`, `jsonlite`, `geopt` e `sf`; fala diretamente com a API
 JSON do INE, um período por pedido quando a série excede o limite de linhas. Os pedidos ao INE ficam em cache
 (`PELS_BRUTOS`, por omissão a pasta de cache do utilizador): a primeira construção demora umas duas horas, porque
-o INE responde devagar e limita o ritmo dos pedidos; as seguintes, minutos.
+o INE responde devagar e limita o ritmo dos pedidos; as seguintes, minutos. Os óbitos por causa (`so=obit_causa`,
+65 causas × ano × município) são a parte mais lenta: sem cache, umas sete horas. Nunca fazer pedidos ao INE em
+paralelo: o INE responde com 429 e depois bloqueia durante horas.
+
+Passos (`so=` escolhe alguns, separados por vírgulas):
+
+| Passo | Fonte | Ficheiros |
+|---|---|---|
+| `geo`, `mapas` | geopt, INE | `inst/geo/*.csv`, mapas |
+| `pop`, `pop_r2020` | INE | população residente; 31/12/2020 na base revista |
+| `nasc`, `peri` | INE | nados-vivos; gestação, peso ao nascer, óbitos infantis e perinatais |
+| `censo`, `pesos` | INE | Censos; pesos das freguesias nas ULS que partilham municípios |
+| `obit`, `obit_causa` | INE | óbitos por idade e sexo; por causa (lista sucinta europeia) |
+| `csp` | SNS, Portal da Transparência | cuidados de saúde primários por ULS, desde 2024 |
+| `recursos` | INE | farmácias, camas hospitalares, água segura |
 
 ## Testes
 

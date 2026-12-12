@@ -35,6 +35,7 @@ componente <- function(nome, unis, anos, modo = "inteiro", sexo = "HM", tab_pop 
     pop_75_mais = pop(function(d) d$idade >= 75, "75"),
     nados = agregar("nasc", unis, anos, modo, "nasc", function(d) is.na(d$idade)),
     censo_pop = agregar("censo", unis, anos, modo, "total", function(d) is.na(d$idade)),
+    censo_10_mais = agregar("censo", unis, anos, modo, "total", function(d) !is.na(d$idade) & d$idade >= 10),
     {
       if (grepl("^pop_f_[0-9]+$", nome)) {
         g <- as.integer(sub("^pop_f_", "", nome))
@@ -105,7 +106,7 @@ media_anual <- function(m, base2020 = "anterior", rev2020 = NULL) {
 }
 
 # Indicadores que dividem pela população média do ano (os que a escolha muda).
-IND_MEDIA_POP <- c("tbn", "isf", "ev", "ev65", "tbm", "tmp", "tmp75", "evitavel", "avpp")
+IND_MEDIA_POP <- c("tbn", "isf", "ev", "ev65", "tbm", "tmp", "tmp75", "evitavel", "avpp", "farmacias", "camas", "rsi", "residuos", "residuos_sel")
 
 TEXTO_BASES_2020 <- c(
   revista = paste("Na média de 2021, o 31/12/2020 está na base revista, deduzido da população média de 2021 que o INE publica;",
@@ -123,7 +124,7 @@ nota_base2020 <- function(id, base2020, anos) {
   alcance <- if (id %in% c("ev", "ev65")) ANO_QUEBRA_POP + 0:2 else ANO_QUEBRA_POP
   if (!any(alcance %in% anos)) return(NULL)
   base2020 <- base2020 %||% BASE_2020_PADRAO
-  paste0("População média de 2021 (", tolower(names(BASES_2020)[match(base2020, BASES_2020)]), "): ", TEXTO_BASES_2020[[base2020]])
+  paste0("População média de 2021 (", minuscula(names(BASES_2020)[match(base2020, BASES_2020)]), "): ", TEXTO_BASES_2020[[base2020]])
 }
 
 # Componente de população em média anual, com a base de 2021 escolhida.
@@ -141,6 +142,7 @@ calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95,
   anos <- sort(unique(as.integer(anos)))
   base2020 <- match.arg(base2020, BASES_2020)
   if (id %in% c("ev", "ev65")) return(calcular_ev(unis, anos, modo, sexo, if (id == "ev65") 65L else 0L, conf, base2020))
+  if (id %in% IND_CSP) return(calcular_csp(id, unis, anos))
   if (id %in% c("tmp", "tmp75", "evitavel", "avpp", "mort_prop", "mort_prop75")) {
     causa <- causa %||% causa_padrao(id)
     out <- switch(id,
@@ -169,7 +171,7 @@ calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95,
     afetados <- anos[anos - janela + 1L <= ULTIMO_ANO_PARES]
     if (length(afetados)) motivo[p, as.character(afetados)] <<- RAZAO_PARES
   }
-  num <- den <- li <- ls <- NULL
+  num <- den <- li <- ls <- marcas <- NULL
   val <- switch(
     id,
     pop = comp("pop_total"),
@@ -254,6 +256,38 @@ calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95,
       pares(3L)
       razao(num, den, 1000)
     },
+    farmacias = , camas = {
+      # Por 10 000 (farmácias) ou 1000 (camas) habitantes, população média.
+      num <- componente_recurso(id, unis, ext, modo); den <- media("pop_total", "HM"); usa_media <- TRUE
+      razao(num, den, if (id == "farmacias") 10000 else 1000)
+    },
+    agua_segura = {
+      num <- componente_recurso("agua_x", unis, ext, modo); den <- componente_recurso("agua_pop", unis, ext, modo)
+      v <- razao(num, den, 1)
+      num <- den <- NULL
+      v
+    },
+    rsi = , pens = , pens_media = , poder_compra = , ganho = , emp_sector = , residuos = , residuos_sel = ,
+    escolaridade = , analfab = {
+      r <- calcular_ctx(id, unis, anos, modo, causa %||% causa_padrao(id), ext, media, comp)
+      num <- r$num; den <- r$den; marcas <- r$marca
+      m <- r$motivo[, as.character(anos), drop = FALSE]
+      motivo[nzchar(m)] <- m[nzchar(m)]
+      usa_media <- id %in% IND_MEDIA_POP
+      pares()
+      razao(num, den, r$mult)
+    },
+    nasc_menor20 = , nasc_35mais = {
+      # Triénio terminado no ano, sobre os nados-vivos com idade da mãe conhecida.
+      tri <- seq.int(min(anos) - 2L, max(anos))
+      g <- function(k) componente(paste0("nados_m_", k), unis, tri, modo, "HM")
+      todos <- Reduce(`+`, lapply(seq(15L, 45L, by = 5L), g))
+      sel <- if (id == "nasc_menor20") g(15L) else g(35L) + g(40L) + g(45L)
+      num <- somar_trienio(sel, anos); den <- somar_trienio(todos, anos)
+      ic <- ic_binomial(num, den, conf); li <- ic$li; ls <- ic$ls
+      pares(3L)
+      razao(num, den, 100)
+    },
     pop_censo = componente("censo_pop", unis, sort(unique(c(anos, anos - 10L))), modo)[, as.character(anos), drop = FALSE],
     var_censo = {
       m <- componente("censo_pop", unis, sort(unique(c(anos, anos - 10L))), modo)
@@ -279,6 +313,7 @@ calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95,
     valor = pega(val), li = pega(li), ls = pega(ls), num = pega(num), den = pega(den), marca = "",
     stringsAsFactors = FALSE
   )
+  if (!is.null(marcas)) out$marca <- ifelse(is.finite(out$valor), as.vector(marcas[, manter, drop = FALSE]), "")
   if (usa_media && base2020 == "quebra") motivo[, as.character(intersect(anos, ANO_QUEBRA_POP))] <- RAZAO_QUEBRA_POP
   if (any(nzchar(motivo))) out$razao <- as.vector(motivo)
   out[order(match(out$uni, unis), out$ano), , drop = FALSE]

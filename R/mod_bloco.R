@@ -41,7 +41,7 @@ bloco_ui <- function(id, ind) {
     paineis <- c(paineis, list(bslib::nav_panel(
       "Mapa", value = "mapa",
       shiny::div(class = "d-flex gap-3 flex-wrap",
-                 shiny::selectInput(ns("nivel"), "Nível", NIVEIS_MAPA, selected = "dentro", width = "200px"),
+                 shiny::selectInput(ns("nivel"), "Nível", niveis_mapa(ind), selected = nivel_padrao(ind), width = "200px"),
                  shiny::selectInput(ns("ano_mapa"), if (info$janela > 1) "Triénio" else "Ano", choices = NULL, width = "130px")),
       ggiraph::girafeOutput(ns("mapa"), height = "400px")
     )))

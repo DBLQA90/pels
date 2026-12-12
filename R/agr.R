@@ -16,7 +16,7 @@ agregar <- function(tab, unis, anos, modo = "inteiro", base = "total", filtro = 
   d <- d[d$ano %in% anos, , drop = FALSE]
   if (!is.null(filtro)) d <- d[filtro(d) %in% TRUE, , drop = FALSE]
   d$.base <- if (is.function(base)) base(d) else rep(base, nrow(d))
-  d$.grupo <- if (length(por) > 0) do.call(paste, c(d[por], sep = "\r")) else ""
+  d$.grupo <- if (length(por) > 0) do.call(paste, c(d[por], sep = "\r")) else rep("", nrow(d))
   mun <- geo_mun()$dico
   publicadas <- intersect(unis, c("pt", "pt1"))
 

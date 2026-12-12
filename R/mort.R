@@ -233,7 +233,7 @@ causas_ind <- function(id) {
          tmp = , tmp75 = , avpp = c("Todas as causas" = "TLES", lista),
          mort_prop = , mort_prop75 = c(stats::setNames(CAUSAS_CAPITULOS, nome_causa(CAUSAS_CAPITULOS)), "Outras causas" = "outras"),
          evitavel = GRUPOS_EVITAVEL,
-         NULL)
+         escolhas_ctx(id))
 }
 causa_padrao <- function(id) causas_ind(id)[[1]]
 
@@ -249,7 +249,10 @@ rotulo_causa <- function(id, causa) {
 
 # Marcas nos valores e o que querem dizer.
 NOTAS_MARCA <- c("‡" = "Mais de 2% dos óbitos do triénio sem idade publicada por município: repartidos pela estrutura etária dos restantes.",
-                 "*" = NOTA_POUCOS)
+                 "*" = NOTA_POUCOS, "†" = "Ano ainda em curso: último mês publicado, não dezembro.",
+                 "≈" = paste("Inclui valores que o INE ocultou por segredo estatístico, estimados: um município recuperado do total do",
+                             "Continente (ou das regiões autónomas) menos os publicados; setores ocultos repartidos na proporção",
+                             "da NUTS III (marcado quando pesam mais de 1%)."))
 notas_marca <- function(x) {
   m <- unique(x$marca %||% character(0))
   m <- intersect(names(NOTAS_MARCA), m[nzchar(m)])
