@@ -44,8 +44,8 @@ pagina_inicio <- function() {
                              "organizados como os Perfis Locais de Saúde."),
                shiny::tags$p("Escolha o local e os comparadores na barra do lado esquerdo; os capítulos estão na barra de cima."),
                bslib::layout_column_wrap(width = "240px", !!!cartoes),
-               shiny::tags$h4(class = "mt-4", "Aspetos a destacar"),
-               shiny::tags$p(class = "text-muted", "Gerados a partir das diferenças significativas face à referência: entram com o quadro resumo."))
+               shiny::tags$p(class = "mt-4", "O quadro resumo e os aspetos a destacar do local escolhido estão em ",
+                             shiny::actionLink("ir_resumo", "Num relance"), "."))
   )
 }
 
@@ -66,10 +66,15 @@ pels_ui <- function() {
     pagina_inicio(),
     !!!lapply(caps$cap, pagina_capitulo),
     pagina_simples("Num relance", "resumo",
-                   shiny::tags$p(class = "text-muted", "Quadro resumo: o valor do local, dos comparadores e da melhor e pior ULS do Continente em cada indicador. Entra quando os capítulos estiverem completos.")),
+                   shiny::uiOutput("resumo_titulo"),
+                   shiny::tags$h4(class = "mt-3 mb-3", "Aspetos a destacar"),
+                   shiny::uiOutput("resumo_destaques"),
+                   shiny::tags$h4(class = "mt-4 mb-2", "Quadro resumo"),
+                   shiny::uiOutput("resumo_legenda"),
+                   shiny::uiOutput("resumo_quadro")),
     bslib::nav_menu(
       "Mais", align = "right",
-      bslib::nav_panel("Ficha técnica", value = "ficha", shiny::div(class = "container-fluid", shiny::tags$h2("Ficha técnica"), reactable::reactableOutput("ficha"))),
+      bslib::nav_panel("Ficha técnica", value = "ficha", ficha_ui()),
       bslib::nav_panel("Ligações", value = "ligacoes", shiny::div(class = "container-fluid", shiny::tags$h2("Ligações"), ligacoes_ui())),
       bslib::nav_panel("Explorar", value = "explorar", shiny::div(
         class = "container-fluid", shiny::tags$h2("Explorar"),
@@ -77,6 +82,44 @@ pels_ui <- function() {
                       "ficam aqui enquanto não se decide onde as pôr. Por agora, continuam nessa aplicação.")))
     )
   )
+}
+
+# Ficha técnica: os métodos (inst/cat/metodos.md, o mesmo texto do PDF), as
+# marcas e, por indicador, a definição, a fonte, o período e as quebras.
+ficha_ui <- function() {
+  shiny::div(
+    class = "container-fluid",
+    shiny::tags$h2("Ficha técnica"),
+    shiny::div(style = "max-width: 60rem", shiny::HTML(shiny::markdown(metodos_md())),
+               shiny::tags$h3("Marcas nos valores"),
+               shiny::tags$ul(lapply(names(NOTAS_MARCA), function(m) shiny::tags$li(shiny::tags$strong(m), " ", NOTAS_MARCA[[m]]))),
+               shiny::tags$p(class = "text-muted small", paste0("Dados: versão ", versao_dados()$tag, "."))),
+    shiny::tags$h3(class = "mt-4", "Indicadores"),
+    reactable::reactableOutput("ficha")
+  )
+}
+
+metodos_md <- function() paste(readLines(pasta_inst("cat", "metodos.md"), encoding = "UTF-8"), collapse = "\n")
+
+POLARIDADES <- c(maior_melhor = "Mais é melhor", menor_melhor = "Menos é melhor", neutra = "Neutra")
+
+tabela_ficha <- function() {
+  x <- catalogo()
+  caps <- capitulos()
+  qs <- vapply(x$id, function(id) {
+    q <- quebras_ind(id, c(1900L, 2100L))
+    if (nrow(q) == 0) "" else paste(q$nota, collapse = " ")
+  }, character(1))
+  t <- data.frame(`Capítulo` = caps$nome[match(x$cap, caps$cap)], `Secção` = x$sec, Indicador = x$nome,
+                  PLS = x$pls, Unidade = x$unidade,
+                  `Período` = ifelse(!is.na(x$janela) & as.integer(x$janela) > 1, "Triénio", "Ano"),
+                  Sexo = gsub(";", ", ", x$sexos), Polaridade = unname(POLARIDADES[x$polaridade]),
+                  `Definição` = x$definicao, Fonte = x$fonte, `Quebras de série` = qs,
+                  Estado = unname(ESTADOS[x$estado]), check.names = FALSE)
+  reactable::reactable(t, groupBy = "Capítulo", searchable = TRUE, compact = TRUE, pagination = FALSE,
+                       language = reactable::reactableLang(searchPlaceholder = "Procurar"),
+                       columns = list(`Capítulo` = reactable::colDef(minWidth = 200), `Definição` = reactable::colDef(minWidth = 320),
+                                      Indicador = reactable::colDef(minWidth = 220), `Quebras de série` = reactable::colDef(minWidth = 220)))
 }
 
 ligacoes_ui <- function() {
@@ -101,15 +144,28 @@ pels_server <- function(input, output, session) {
     })
   })
 
-  output$ficha <- reactable::renderReactable({
-    x <- catalogo()
-    caps <- capitulos()
-    t <- data.frame(`Capítulo` = caps$nome[match(x$cap, caps$cap)], `Secção` = x$sec, Indicador = x$nome,
-                    PLS = x$pls, Unidade = x$unidade, `Definição` = x$definicao, Fonte = x$fonte,
-                    Estado = unname(ESTADOS[x$estado]), check.names = FALSE)
-    reactable::reactable(t, groupBy = "Capítulo", searchable = TRUE, compact = TRUE, pagination = FALSE,
-                         columns = list(`Definição` = reactable::colDef(minWidth = 320), Indicador = reactable::colDef(minWidth = 220)))
+  shiny::observeEvent(input$ir_resumo, bslib::nav_select("nav", "resumo"))
+  # Calculado só quando a página está aberta (as saídas escondidas não pedem),
+  # e guardado por conjunto de escolhas.
+  quadro <- shiny::reactive({
+    e <- escolhas()
+    shiny::withProgress(message = "A calcular o quadro resumo", value = 0.3, quadro_resumo(e))
+  }) |> shiny::bindCache(escolhas()$principal, escolhas()$comparadores, escolhas()$referencia, escolhas()$modo,
+                         escolhas()$anos, escolhas()$conf, escolhas()$base2020)
+  output$resumo_titulo <- shiny::renderUI({
+    e <- escolhas()
+    shiny::tags$p(class = "text-muted", shiny::tags$strong(nome_uni(e$principal)), " · último período com valor até ", max(e$anos),
+                  " · referência: ", if (is.na(e$referencia)) "nenhuma" else nome_uni(e$referencia))
   })
+  output$resumo_destaques <- shiny::renderUI(destaques_ui(quadro(), escolhas()))
+  output$resumo_legenda <- shiny::renderUI(legenda_resumo(escolhas()))
+  output$resumo_quadro <- shiny::renderUI({
+    q <- quadro()
+    shiny::validate(shiny::need(!is.null(q), "Sem valores para o local escolhido."))
+    tabela_resumo(q, escolhas())
+  })
+
+  output$ficha <- reactable::renderReactable(tabela_ficha())
 }
 
 #' Abre a aplicação.

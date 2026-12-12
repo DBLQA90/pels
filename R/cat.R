@@ -80,3 +80,6 @@ quebras_ind <- function(id, anos) {
   q <- q[q$dep %in% strsplit(i$dep, ";", fixed = TRUE)[[1]], , drop = FALSE]
   q[q$ano > min(anos) & q$ano <= max(anos), c("ano", "nota"), drop = FALSE]
 }
+
+# Primeira letra em minúscula (sem mexer em siglas como INE).
+minuscula <- function(x) paste0(tolower(substr(x, 1, 1)), substring(x, 2))

@@ -15,6 +15,7 @@ Imports:
     ragg,
     svglite,
     ggplot2,
+    htmltools,
     nanoparquet,
     openxlsx2,
     reactable,

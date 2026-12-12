@@ -122,7 +122,7 @@ seccao_indicador <- function(id, e, pasta, mapa = FALSE, antes = character(0)) {
     texto <- c(paste0("*", md(info$unidade), if (!is.null(sub)) paste0(", ", md(tolower(sub))), "*"), "", tabela_md(tab), "", rodape)
   }
   # Com mapa: tabela e notas à esquerda, mapa à direita, debaixo do gráfico.
-  nivel <- "dentro" # a unidade e os seus municípios; um município, com os da sua NUTS III
+  nivel <- nivel_padrao(id) # a unidade e os seus municípios (um município, com os da sua NUTS III); CSP por ULS
   mu <- unidades_mapa(nivel, e$principal, e$versao)
   v <- NULL
   for (ano in utils::head(sort(unique(x$ano[is.finite(x$valor)]), decreasing = TRUE), 5)) {
@@ -142,7 +142,7 @@ seccao_indicador <- function(id, e, pasta, mapa = FALSE, antes = character(0)) {
 }
 
 # Escreve o .qmd e as figuras em `pasta`; devolve o caminho do .qmd.
-escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL, mapas = TRUE) {
+escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL, mapas = TRUE, resumo = TRUE) {
   dir.create(pasta, showWarnings = FALSE, recursive = TRUE)
   caps <- capitulos()
   # Só os indicadores já calculados: os outros estão na ficha técnica.
@@ -175,7 +175,7 @@ escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL
     paste0("**Local:** ", md(nome_uni(e$principal)), ". **Comparadores:** ", md(comp), ". ",
            "**Período:** ", min(e$anos), "–", max(e$anos), ". **Versão NUTS:** 20", e$versao, ". ",
            "**Nível de confiança:** ", formatC(e$conf * 100, format = "fg"), "%. ",
-           "**População média de 2021:** ", tolower(names(BASES_2020)[match(e$base2020 %||% BASE_2020_PADRAO, BASES_2020)]), "."),
+           "**População média de 2021:** ", minuscula(names(BASES_2020)[match(e$base2020 %||% BASE_2020_PADRAO, BASES_2020)]), "."),
     "",
     if (!is.na(e$referencia)) c(paste0("Nas tabelas, ", SINAIS[["sup"]], " e ", SINAIS[["inf"]], " marcam os valores significativamente ",
                                        "acima e abaixo de ", md(nome_uni(e$referencia)), "; ", SINAIS[["sem"]],
@@ -184,6 +184,10 @@ escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL
     "Os comparadores entram só nos indicadores que não dependem do tamanho da unidade (taxas, proporções, índices).", "",
     "{{< pagebreak >}}", ""
   )
+  if (resumo) {
+    progresso(0L, length(ids), "Quadro resumo")
+    intro <- c(intro, seccao_resumo(e, intersect(ind_resumo()$id, ids), pasta))
+  }
   corpo <- character(0)
   n <- length(ids)
   i <- 0L
@@ -207,13 +211,11 @@ escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL
   qs <- quebras()
   fim <- c(
     "# Notas metodológicas {.unnumbered}", "",
-    "Taxas e proporções calculam-se somando numeradores e denominadores dos municípios de cada unidade; para Portugal e o Continente usam-se os valores publicados pelo INE. ",
-    "A população de cada ano é a média das estimativas a 31 de dezembro do ano anterior e do próprio ano.", "",
     paste0("População média de 2021: as estimativas do INE mudam de série em 2021 (revistas com os Censos 2021) e o 31/12/2020 ",
-           "só existe na série anterior. Escolha deste perfil: ", tolower(names(BASES_2020)[match(e$base2020 %||% BASE_2020_PADRAO, BASES_2020)]),
+           "só existe na série anterior. Escolha deste perfil: ", minuscula(names(BASES_2020)[match(e$base2020 %||% BASE_2020_PADRAO, BASES_2020)]),
            ". ", md(TEXTO_BASES_2020[[e$base2020 %||% BASE_2020_PADRAO]])), "",
-    "Esperança de vida: tábua abreviada (método de Chiang II), triénio terminado no ano indicado; sem valor quando o intervalo de confiança passa de 20 anos.", "",
     paste0("Quebras de série: ", paste(md(unique(qs$nota)), collapse = " ")), "",
+    sub("^### (.*)$", "## \\1 {.unnumbered}", readLines(pasta_inst("cat", "metodos.md"), encoding = "UTF-8")), "",
     paste0("Gerado pela aplicação pels em ", format(Sys.time(), "%d/%m/%Y %H:%M"), ".")
   )
   qmd <- file.path(pasta, "perfil.qmd")
@@ -226,12 +228,12 @@ escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL
 #' `e` é a lista de escolhas da barra lateral (principal, comparadores,
 #' referencia, modo, versao, anos, conf, cores), `ids` os indicadores e `mapas`
 #' se os indicadores adimensionais levam o mapa ao lado da tabela.
-perfil_pdf <- function(e, ids, ficheiro, mapas = TRUE, progresso = function(i, n, nome) NULL) {
+perfil_pdf <- function(e, ids, ficheiro, mapas = TRUE, progresso = function(i, n, nome) NULL, resumo = TRUE) {
   q <- quarto_bin()
   if (is.null(q)) stop("Não encontrei o Quarto. Instale-o (quarto.org) ou indique o caminho em QUARTO_PATH.", call. = FALSE)
   pasta <- tempfile("perfil_")
   on.exit(unlink(pasta, recursive = TRUE), add = TRUE)
-  qmd <- escrever_perfil(e, ids, pasta, progresso, mapas)
+  qmd <- escrever_perfil(e, ids, pasta, progresso, mapas, resumo)
   # Caminho absoluto, sem setwd: numa app partilhada, mudar a pasta de
   # trabalho mexe com todas as sessões.
   saida <- suppressWarnings(system2(q, c("render", shQuote(normalizePath(qmd)), "--to", "typst", "--quiet"),
@@ -240,4 +242,54 @@ perfil_pdf <- function(e, ids, ficheiro, mapas = TRUE, progresso = function(i, n
   if (!file.exists(pdf)) stop("O Quarto não gerou o PDF:\n", paste(utils::tail(saida, 20), collapse = "\n"), call. = FALSE)
   file.copy(pdf, ficheiro, overwrite = TRUE)
   invisible(ficheiro)
+}
+
+# Num relance no PDF: os aspetos a destacar e o quadro resumo, por capítulo,
+# com o spine chart de cada indicador como imagem.
+seccao_resumo <- function(e, ids, pasta) {
+  q <- if (length(ids)) suppressWarnings(quadro_resumo(e, ids)) else NULL
+  if (is.null(q)) return(character(0))
+  caps <- capitulos()
+  ref <- if (!is.na(e$referencia)) nome_uni(e$referencia) else NULL
+  out <- c("# Num relance", "")
+  if (!is.null(ref)) {
+    d <- destaques(q)
+    grupo <- function(estado, titulo) {
+      x <- d[d$estado %in% estado, , drop = FALSE]
+      c(paste0("**", md(titulo), "**"), "",
+        if (nrow(x) == 0) "Nenhum." else paste0("- ", md(vapply(seq_len(nrow(x)), function(i) frase_destaque(x[i, ], ref), character(1)))), "")
+    }
+    out <- c(out, "## Aspetos a destacar", "",
+             grupo("pior", paste("Pior do que", ref)), grupo("melhor", paste("Melhor do que", ref)),
+             grupo(c("acima", "abaixo"), "Outras diferenças significativas (sem polaridade)"),
+             "*Diferenças estatisticamente significativas no último período com valor, ordenadas pela diferença relativa.*", "")
+  }
+  out <- c(out, "## Quadro resumo", "",
+           paste0("*", md(paste0("Gráfico: as 39 ULS do Continente, do mínimo ao máximo (cinzento claro) e a metade do meio (cinzento); ",
+                                 "o círculo é o local (verde melhor, vermelho pior, cinzento sem diferença, azul acima ou abaixo sem polaridade, ",
+                                 "branco sem comparação)", if (!is.null(ref)) paste0("; o traço, ", ref) else "",
+                                 ". Nos indicadores com polaridade, o pior à esquerda.")), "*"), "")
+  dir.create(file.path(pasta, "spine"), showWarnings = FALSE)
+  for (k in unique(q$cap)) {
+    x <- q[q$cap == k, , drop = FALSE]
+    cab <- c("Indicador", "Período", nome_uni(e$principal),
+             vapply(e$comparadores, function(u) if (identical(u, e$referencia)) paste0(nome_uni(u), " (ref.)") else nome_uni(u), ""), "ULS")
+    linhas <- vapply(seq_len(nrow(x)), function(i) {
+      l <- x[i, ]
+      f <- file.path("spine", paste0(l$id, ".svg"))
+      writeLines(spine_svg(l, ref, largura = 160, altura = 20), file.path(pasta, f))
+      comp <- vapply(e$comparadores, function(u) { v <- l$comp[[1]][u]; if (is.finite(v)) formatar(v, l$casas) else "—" }, "")
+      nome <- paste0(md(l$nome), if (!is.na(l$escolha)) paste0(" (", md(tolower(l$escolha)), ")") else "", " (", md(l$unidade), ")")
+      local <- paste0(formatar(l$valor, l$casas), md(l$marca), if (l$estado != "nao") paste0(" ", CURTO_ESTADO[[l$estado]]) else "")
+      paste0("| ", paste(c(nome, l$periodo, local, comp, paste0("![](", f, "){width=40mm}")), collapse = " | "), " |")
+    }, "")
+    out <- c(out, paste0("### ", md(caps$nome[caps$cap == k])), "",
+             paste0("| ", paste(md(cab), collapse = " | "), " |"),
+             # Larguras relativas pelo número de traços (o Quarto quebra as linhas longas).
+             paste0("|", paste(c(strrep("-", 30), strrep("-", 10), paste0(strrep("-", 15), ":"), rep(paste0(strrep("-", 10), ":"), length(cab) - 4),
+                                 strrep("-", 20)),
+                               collapse = "|"), "|"),
+             linhas, "")
+  }
+  c(out, "{{< pagebreak >}}", "")
 }

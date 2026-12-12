@@ -103,6 +103,7 @@ barra_ui <- function(id) {
     shiny::tags$hr(),
     if (pdf_disponivel()) {
       shiny::tagList(
+        shiny::checkboxInput(ns("pdf_resumo"), "Incluir o quadro resumo", value = TRUE),
         shiny::checkboxInput(ns("pdf_mapas"), "Incluir mapas", value = TRUE),
         shiny::downloadButton(ns("pdf"), "Perfil em PDF", icon = shiny::icon("file-pdf"), class = "btn-outline-secondary w-100"),
         shiny::helpText("Os capítulos e indicadores escolhidos, com o local, os comparadores e o período desta barra. Demora cerca de meio minuto por capítulo.")
@@ -205,7 +206,7 @@ barra_server <- function(id) {
         e <- escolhas()
         ids <- unlist(lapply(capitulos()$cap, function(k) input[[paste0("ind_", k)]]), use.names = FALSE)
         shiny::withProgress(message = "A gerar o PDF", value = 0, {
-          perfil_pdf(e, ids, file, mapas = isTRUE(input$pdf_mapas), progresso = function(i, n, nome) shiny::setProgress(i / (n + 1), detail = nome))
+          perfil_pdf(e, ids, file, mapas = isTRUE(input$pdf_mapas), resumo = isTRUE(input$pdf_resumo), progresso = function(i, n, nome) shiny::setProgress(i / (n + 1), detail = nome))
           shiny::setProgress(1, detail = "A compor as páginas")
         })
       }
