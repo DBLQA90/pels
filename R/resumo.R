@@ -1,4 +1,4 @@
-# Num relance: o quadro resumo e os aspetos a destacar. Para cada indicador
+# Resumo do perfil: o quadro resumo e os aspetos a destacar. Para cada indicador
 # comparável (sem dimensão: taxas, proporções, índices), o último ano com valor
 # do local, o valor dos comparadores e da referência, e a distribuição das 39
 # ULS do Continente (mínimo, quartis, máximo), como os "spine charts" do

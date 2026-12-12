@@ -166,7 +166,7 @@ calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95,
   # Motivo de cada valor em falta (unidades x anos); "" sem motivo.
   motivo <- matrix("", length(unis), length(anos), dimnames = list(unis, as.character(anos)))
   pares <- function(janela = 1L) {
-    p <- parte_de_par(unis)
+    p <- parte_de_par(unis, modo)
     if (!any(p)) return(NULL)
     afetados <- anos[anos - janela + 1L <= ULTIMO_ANO_PARES]
     if (length(afetados)) motivo[p, as.character(afetados)] <<- RAZAO_PARES

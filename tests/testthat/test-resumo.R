@@ -1,4 +1,4 @@
-# Num relance: quadro resumo e aspetos a destacar.
+# Resumo do perfil: quadro resumo e aspetos a destacar.
 
 e_teste <- list(principal = "u13", comparadores = c("n2_24_11", "pt1"), referencia = "n2_24_11", modo = "inteiro",
                 versao = "24", anos = 2015:2025, conf = 0.95, base2020 = "revista")

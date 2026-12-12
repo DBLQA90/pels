@@ -4,12 +4,12 @@
 
 TIPOS_PRINCIPAL <- c(
   "Município" = "mun", "ULS" = "uls", "NUTS III" = "n3", "NUTS II" = "n2",
-  "Região-plano" = "rp", "Região de saúde (antiga ARS)" = "ars", "Continente" = "cont", "Portugal" = "pais"
+  "Região administrativa" = "rp", "Continente" = "cont", "Portugal" = "pais"
 )
 
 tipos_de <- function(tipo, versao) {
   switch(tipo,
-         uls = c("uls", "ulsp", "ulsg"),
+         uls = c("uls", "ulsp"),
          n3 = paste0("n3_", versao), n2 = paste0("n2_", versao),
          tipo)
 }
@@ -34,10 +34,9 @@ opcoes_comparadores <- function(versao) {
   c(
     grupo("Nacionais", c("pais", "cont")),
     grupo("Regionais: NUTS II", paste0("n2_", versao)),
-    grupo("Regionais: regiões-plano", "rp"),
-    grupo("Regionais: regiões de saúde", "ars"),
+    grupo("Regionais: regiões administrativas", "rp"),
     grupo("Regionais: NUTS III", paste0("n3_", versao)),
-    grupo("Locais: ULS", c("uls", "ulsp", "ulsg")),
+    grupo("Locais: ULS", c("uls", "ulsp")),
     grupo("Locais: municípios", "mun")
   )
 }
@@ -144,7 +143,8 @@ barra_server <- function(id) {
     shiny::observe({
       cs <- comparadores()
       sel <- shiny::isolate(input$referencia)
-      ref_padrao <- cs[tipo_uni(cs) %in% c("n2_24", "n2_13")][1]
+      # Por omissão, Portugal; sem Portugal, a NUTS II.
+      ref_padrao <- c(intersect("pt", cs), cs[tipo_uni(cs) %in% c("n2_24", "n2_13")])[1]
       shiny::updateSelectInput(session, "referencia", choices = c("Nenhuma" = "", stats::setNames(cs, nome_uni(cs))),
                                selected = if (!is.null(sel) && sel %in% cs) sel else (ref_padrao %||% ""))
     })
@@ -152,15 +152,36 @@ barra_server <- function(id) {
     # Modo de partilha: só aparece se alguma unidade escolhida é uma ULS que
     # partilha municípios.
     partilhada <- shiny::reactive(any(c(input$principal, comparadores()) %in% uni_partilhadas()))
+    partilhadas_escolhidas <- shiny::reactive(intersect(c(input$principal, comparadores()), uni_partilhadas()))
     output$partilha <- shiny::renderUI({
       if (!partilhada()) return(NULL)
+      ns <- session$ns
+      # No modo "inteiro", os municípios de cada ULS partilhada escolhem-se.
+      escolha_mun <- lapply(partilhadas_escolhidas(), function(u) {
+        d <- geo_pert()$dico[geo_pert()$uni == u]
+        nomes <- geo_mun()$nome[match(d, geo_mun()$dico)]
+        sel <- shiny::isolate(input[[paste0("mun_", u)]]) %||% d
+        shiny::checkboxGroupInput(ns(paste0("mun_", u)), nome_uni(u), stats::setNames(d, nomes), selected = sel, inline = TRUE)
+      })
       shiny::tagList(
-        shiny::radioButtons(session$ns("modo"), "ULS que partilham municípios", MODOS_PARTILHA,
+        shiny::radioButtons(ns("modo"), "ULS que partilham municípios", MODOS_PARTILHA,
                             selected = shiny::isolate(input$modo) %||% "inteiro"),
-        shiny::helpText("Município inteiro: a ULS conta os municípios que serve por inteiro (as partilhadas sobrepõem-se). ",
-                        "Ponderação por freguesias: cada município partilhado divide-se pela parte das suas freguesias ",
-                        "(Censos 2021; nados-vivos e óbitos de cada ano desde 2014).")
+        shiny::conditionalPanel(sprintf("input['%s'] == 'inteiro'", ns("modo")),
+                                shiny::tags$small(class = "text-muted", "Municípios a incluir:"), escolha_mun),
+        shiny::helpText(texto_partilha())
       )
+    })
+    modo_escolhido <- shiny::reactive({
+      if (!partilhada()) return("inteiro")
+      base <- input$modo %||% "inteiro"
+      excluir <- list()
+      for (u in partilhadas_escolhidas()) {
+        d <- geo_pert()$dico[geo_pert()$uni == u]
+        sel <- input[[paste0("mun_", u)]]
+        # Sem nenhum município escolhido, a ULS fica com todos.
+        if (!is.null(sel) && length(sel) > 0) excluir[[u]] <- setdiff(d, sel)
+      }
+      escrever_modo(base, excluir)
     })
 
     # Cada unidade guarda a sua cor enquanto estiver escolhida: retirar um
@@ -190,7 +211,7 @@ barra_server <- function(id) {
         principal = input$principal,
         comparadores = comparadores(),
         referencia = if (nzchar(input$referencia %||% "")) input$referencia else NA_character_,
-        modo = if (partilhada()) input$modo %||% "inteiro" else "inteiro",
+        modo = modo_escolhido(),
         versao = input$versao,
         anos = seq.int(input$anos[[1]], input$anos[[2]]),
         conf = as.numeric(input$conf),

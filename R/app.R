@@ -45,7 +45,7 @@ pagina_inicio <- function() {
                shiny::tags$p("Escolha o local e os comparadores na barra do lado esquerdo; os capítulos estão na barra de cima."),
                bslib::layout_column_wrap(width = "240px", !!!cartoes),
                shiny::tags$p(class = "mt-4", "O quadro resumo e os aspetos a destacar do local escolhido estão em ",
-                             shiny::actionLink("ir_resumo", "Num relance"), "."))
+                             shiny::actionLink("ir_resumo", "Resumo do perfil"), "."))
   )
 }
 
@@ -65,7 +65,7 @@ pels_ui <- function() {
     fillable = FALSE,
     pagina_inicio(),
     !!!lapply(caps$cap, pagina_capitulo),
-    pagina_simples("Num relance", "resumo",
+    pagina_simples("Resumo do perfil", "resumo",
                    shiny::uiOutput("resumo_titulo"),
                    shiny::tags$h4(class = "mt-3 mb-3", "Aspetos a destacar"),
                    shiny::uiOutput("resumo_destaques"),

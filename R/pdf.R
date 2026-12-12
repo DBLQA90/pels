@@ -180,7 +180,7 @@ escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL
     if (!is.na(e$referencia)) c(paste0("Nas tabelas, ", SINAIS[["sup"]], " e ", SINAIS[["inf"]], " marcam os valores significativamente ",
                                        "acima e abaixo de ", md(nome_uni(e$referencia)), "; ", SINAIS[["sem"]],
                                        " sem diferença significativa."), ""),
-    if (partilha) c(paste0("**ULS que partilham municípios:** ", tolower(names(MODOS_PARTILHA)[match(e$modo, MODOS_PARTILHA)]), "."), ""),
+    if (partilha) c(paste0("**ULS que partilham municípios:** ", minuscula(rotulo_modo(e$modo)), "."), ""),
     "Os comparadores entram só nos indicadores que não dependem do tamanho da unidade (taxas, proporções, índices).", "",
     "{{< pagebreak >}}", ""
   )
@@ -244,14 +244,14 @@ perfil_pdf <- function(e, ids, ficheiro, mapas = TRUE, progresso = function(i, n
   invisible(ficheiro)
 }
 
-# Num relance no PDF: os aspetos a destacar e o quadro resumo, por capítulo,
+# Resumo do perfil no PDF: os aspetos a destacar e o quadro resumo, por capítulo,
 # com o spine chart de cada indicador como imagem.
 seccao_resumo <- function(e, ids, pasta) {
   q <- if (length(ids)) suppressWarnings(quadro_resumo(e, ids)) else NULL
   if (is.null(q)) return(character(0))
   caps <- capitulos()
   ref <- if (!is.na(e$referencia)) nome_uni(e$referencia) else NULL
-  out <- c("# Num relance", "")
+  out <- c("# Resumo do perfil", "")
   if (!is.null(ref)) {
     d <- destaques(q)
     grupo <- function(estado, titulo) {

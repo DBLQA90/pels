@@ -45,6 +45,12 @@ bloco_ui <- function(id, ind) {
                  shiny::selectInput(ns("ano_mapa"), if (info$janela > 1) "Triénio" else "Ano", choices = NULL, width = "130px")),
       ggiraph::girafeOutput(ns("mapa"), height = "400px")
     )))
+    # As ULS do Continente lado a lado, com a região, o Continente e Portugal.
+    paineis <- c(paineis, list(bslib::nav_panel(
+      "ULS, região e Continente", value = "uls",
+      shiny::selectInput(ns("ano_uls"), if (info$janela > 1) "Triénio" else "Ano", choices = NULL, width = "130px"),
+      ggiraph::girafeOutput(ns("uls"), height = "560px")
+    )))
   }
   bslib::card(
     full_screen = TRUE, cabecalho,
@@ -86,7 +92,7 @@ bloco_server <- function(id, ind, escolhas) {
     subtitulo <- shiny::reactive({
       e <- escolhas()
       c_ <- c(rotulo_causa(ind, causa()), if (length(sexos_ind(ind)) > 1) SEXOS[[sexo()]])
-      p <- if (any(unis() %in% uni_partilhadas())) paste0("ULS partilhadas: ", tolower(names(MODOS_PARTILHA)[match(e$modo, MODOS_PARTILHA)]))
+      p <- if (any(unis() %in% uni_partilhadas())) paste0("ULS partilhadas: ", minuscula(rotulo_modo(e$modo)))
       out <- paste(c(c_, p), collapse = " · ")
       if (nzchar(out)) out else NULL
     })
@@ -111,7 +117,26 @@ bloco_server <- function(id, ind, escolhas) {
         if (length(anos) == 0) return(shiny::updateSelectInput(session, "ano_mapa", choices = character(0)))
         shiny::updateSelectInput(session, "ano_mapa", choices = stats::setNames(anos, rotulo_ano(anos, info$janela)),
                                  selected = if (!is.null(sel) && sel %in% anos) sel else anos[1])
+        sel_u <- shiny::isolate(input$ano_uls)
+        shiny::updateSelectInput(session, "ano_uls", choices = stats::setNames(anos, rotulo_ano(anos, info$janela)),
+                                 selected = if (!is.null(sel_u) && sel_u %in% anos) sel_u else anos[1])
       })
+    }
+
+    # ULS, região e Continente: as 39 ULS e as linhas de referência.
+    linhas_uls <- shiny::reactive({
+      e <- escolhas()
+      unique(c(if (!e$principal %in% uls_continente()) e$principal, regiao_admin(e$principal), "pt1", "pt"))
+    })
+    dados_uls <- shiny::reactive({
+      shiny::req(input$ano_uls)
+      e <- escolhas()
+      calcular(ind, unique(c(uls_continente(), linhas_uls())), as.integer(input$ano_uls), e$modo, sexo(), conf = e$conf,
+               base2020 = e$base2020 %||% BASE_2020_PADRAO, causa = causa())
+    }) |> shiny::bindCache(ind, linhas_uls(), input$ano_uls, escolhas()$modo, sexo(), escolhas()$conf, escolhas()$base2020, causa())
+    figura_uls <- function(titulo) {
+      e <- escolhas()
+      fig_uls(dados_uls(), info, e$principal, e$cores, linhas_uls(), as.integer(input$ano_uls), titulo, e$conf, subtitulo())
     }
 
     unis_mapa <- shiny::reactive({
@@ -157,9 +182,12 @@ bloco_server <- function(id, ind, escolhas) {
     tabela_mapa <- shiny::reactive(tabela_descarga(dados_mapa(), info, NULL, escolhas()$conf, sexo()))
 
     no_mapa <- shiny::reactive(identical(input$vista, "mapa") && tem_mapa(ind))
+    nas_uls <- shiny::reactive(identical(input$vista, "uls") && tem_mapa(ind))
+    tabela_uls <- shiny::reactive(tabela_descarga(dados_uls(), info, NULL, escolhas()$conf, sexo()))
 
     output$graf <- ggiraph::renderGirafe(girafe_pels(figura(titulo = FALSE)))
     output$mapa <- ggiraph::renderGirafe(girafe_pels(figura_mapa(titulo = FALSE), ECRA_LARGURA, MAPA_ECRA))
+    output$uls <- ggiraph::renderGirafe(girafe_pels(figura_uls(titulo = FALSE), ECRA_LARGURA, ULS_ECRA))
 
     output$tab <- reactable::renderReactable({
       x <- dados_ind()
@@ -185,7 +213,7 @@ bloco_server <- function(id, ind, escolhas) {
         if (!is.na(e$referencia) && info$graf != "piramide" && !is.null(sinais()))
           paste0("Na tabela, ▲ ▼ = face a ", nome_uni(e$referencia), ": acima, abaixo ou sem diferença significativa (IC ",
                  formatC(e$conf * 100, format = "fg"), "%)."),
-        if (any(unis() %in% uni_partilhadas())) paste0("ULS partilhadas: ", names(MODOS_PARTILHA)[match(e$modo, MODOS_PARTILHA)], "."),
+        if (any(unis() %in% uni_partilhadas())) paste0("ULS partilhadas: ", rotulo_modo(e$modo), "."),
         notas_marca(x),
         notas_sem_valor(x),
         quebras_ind(ind, e$anos)$nota,
@@ -195,21 +223,23 @@ bloco_server <- function(id, ind, escolhas) {
     })
 
     descarga_fig <- function(fmt) shiny::downloadHandler(
-      filename = function() nome_ficheiro(paste0(ind, if (no_mapa()) "_mapa"), escolhas()$principal, fmt),
+      filename = function() nome_ficheiro(paste0(ind, sufixo_vista()), escolhas()$principal, fmt),
       content = function(file) {
         if (no_mapa()) { g <- figura_mapa(titulo = TRUE); guardar_figura(g, file, fmt, altura = attr(g, "altura") %||% MAPA_ALTURA) }
+        else if (nas_uls()) guardar_figura(figura_uls(titulo = TRUE), file, fmt, altura = ULS_ALTURA)
         else guardar_figura(figura(titulo = TRUE), file, fmt)
       }
     )
     output$png <- descarga_fig("png")
     output$svg <- descarga_fig("svg")
-    tab_activa <- function() if (no_mapa()) tabela_mapa() else tabela()
+    tab_activa <- function() if (no_mapa()) tabela_mapa() else if (nas_uls()) tabela_uls() else tabela()
+    sufixo_vista <- function() if (no_mapa()) "_mapa" else if (nas_uls()) "_uls" else ""
     output$xlsx <- shiny::downloadHandler(
-      filename = function() nome_ficheiro(paste0(ind, if (no_mapa()) "_mapa"), escolhas()$principal, "xlsx"),
+      filename = function() nome_ficheiro(paste0(ind, sufixo_vista()), escolhas()$principal, "xlsx"),
       content = function(file) guardar_xlsx(tab_activa(), notas_descarga(info, c(escolhas(), list(causa = causa())), sexo()), file)
     )
     output$csv <- shiny::downloadHandler(
-      filename = function() nome_ficheiro(paste0(ind, if (no_mapa()) "_mapa"), escolhas()$principal, "csv"),
+      filename = function() nome_ficheiro(paste0(ind, sufixo_vista()), escolhas()$principal, "csv"),
       content = function(file) guardar_csv(tab_activa(), file)
     )
   })

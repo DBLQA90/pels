@@ -38,6 +38,14 @@ tema_pels <- function(base = 10) {
 quebrar <- function(x, largura = 40) vapply(strwrap_seguro(x, largura), paste, character(1), collapse = "\n")
 strwrap_seguro <- function(x, largura) lapply(x, function(s) strwrap(s, largura))
 
+# Rótulos de um eixo: as casas decimais que as marcas pedem (12,5 não é "12").
+rotulos_eixo <- function(v) {
+  f <- v[is.finite(v)]
+  casas <- 0
+  while (casas < 3 && any(abs(round(f, casas) - f) > 1e-9)) casas <- casas + 1
+  formatar(v, casas)
+}
+
 formatar <- function(x, casas = 1) {
   ifelse(is.finite(x), formatC(x, format = "f", digits = casas, big.mark = " ", decimal.mark = ","), "")
 }
@@ -66,7 +74,7 @@ fig_linha <- function(x, info, principal, cores, titulo = TRUE, conf = 0.95, que
     ggplot2::scale_linewidth_identity() +
     ggplot2::scale_colour_manual(values = cor_nome, guide = legenda(length(niveis))) +
     ggplot2::scale_x_continuous(breaks = anos_eixo(x$ano)) +
-    ggplot2::scale_y_continuous(labels = function(v) formatar(v, max(0, info$casas - 1))) +
+    ggplot2::scale_y_continuous(labels = rotulos_eixo) +
     ggplot2::labs(x = if (!is.na(info$janela) && info$janela > 1) "Último ano do triénio" else NULL,
                   y = quebrar(info$unidade, 25), caption = paste("Fonte:", info$fonte)) +
     tema_pels()
@@ -99,7 +107,7 @@ fig_coluna <- function(x, info, principal, cores, titulo = TRUE, conf = 0.95, qu
                                   position = ggplot2::position_dodge(width = 0.85, preserve = "single"), width = 0.75) +
     ggplot2::geom_hline(yintercept = 0, colour = TINTA_2, linewidth = 0.3) +
     ggplot2::scale_fill_manual(values = cor_nome, guide = legenda(length(niveis))) +
-    ggplot2::scale_y_continuous(labels = function(v) formatar(v, max(0, info$casas - 1))) +
+    ggplot2::scale_y_continuous(labels = rotulos_eixo) +
     ggplot2::labs(x = NULL, y = quebrar(info$unidade, 25), caption = paste("Fonte:", info$fonte)) +
     tema_pels()
   g <- titulos(g, info, titulo, subtitulo)
@@ -167,6 +175,8 @@ anos_eixo <- function(anos) {
 # cartão de meia largura.
 ECRA_LARGURA <- 13
 ECRA_ALTURA <- 8.5
+ULS_ECRA <- 17     # cm, altura da tela das 39 ULS no ecrã
+ULS_ALTURA <- 22   # cm, altura da imagem exportada
 
 girafe_pels <- function(g, largura = ECRA_LARGURA, altura = ECRA_ALTURA) {
   ggiraph::girafe(
@@ -178,4 +188,45 @@ girafe_pels <- function(g, largura = ECRA_LARGURA, altura = ECRA_ALTURA) {
       ggiraph::opts_sizing(rescale = TRUE)
     )
   )
+}
+
+# As 39 ULS do Continente ordenadas pelo valor, com o intervalo de confiança;
+# a unidade principal e os comparadores que são ULS com a sua cor; linhas
+# verticais para a região administrativa da unidade, o Continente e Portugal
+# (e para a própria unidade, se não for uma ULS).
+fig_uls <- function(x, info, principal, cores, linhas, ano, titulo = TRUE, conf = 0.95, subtitulo = NULL) {
+  uls <- uls_continente()
+  d <- x[x$uni %in% uls & is.finite(x$valor), , drop = FALSE]
+  d <- d[order(d$valor), , drop = FALSE]
+  d$nome <- factor(sub("^ULS ", "", nome_uni(d$uni)), levels = sub("^ULS ", "", nome_uni(d$uni)))
+  d$cor <- ifelse(d$uni %in% names(cores), cores[d$uni], "#9a9a9a")
+  d$tam <- ifelse(d$uni == principal, 2.6, ifelse(d$uni %in% names(cores), 2.2, 1.6))
+  d$tip <- paste0(nome_uni(d$uni), "\n", rotulo_ano(ano, info$janela), ": ", formatar(d$valor, info$casas), " ", info$unidade,
+                  ifelse(is.finite(d$li), paste0("\nIC ", conf * 100, "%: ", formatar(d$li, info$casas), " – ", formatar(d$ls, info$casas)), ""))
+  l <- x[x$uni %in% linhas & is.finite(x$valor), , drop = FALSE]
+  l$nome <- sub("^Região administrativa: ", "Região ", nome_uni(l$uni))
+  l$cor <- ifelse(l$uni %in% names(cores), cores[l$uni], TINTA_2)
+  n <- nrow(d)
+  # Rótulos das linhas por cima das ULS, em degraus para não se sobreporem.
+  l <- l[order(l$valor), , drop = FALSE]
+  l$y <- n + 0.8 + seq_len(nrow(l)) * 1.1
+  g <- ggplot2::ggplot(d, ggplot2::aes(y = .data$nome)) +
+    ggplot2::geom_vline(data = l, ggplot2::aes(xintercept = .data$valor, colour = I(.data$cor)), linetype = "22", linewidth = 0.5) +
+    ggplot2::geom_text(data = l, ggplot2::aes(x = .data$valor, y = .data$y, label = paste0(.data$nome, ": ", formatar(.data$valor, info$casas)),
+                                              colour = I(.data$cor)), hjust = 0, nudge_x = 0, size = 2.9, inherit.aes = FALSE) +
+    ggplot2::geom_segment(data = d[is.finite(d$li), , drop = FALSE],
+                          ggplot2::aes(x = .data$li, xend = .data$ls, yend = .data$nome), colour = "#c8c8c8", linewidth = 0.6) +
+    ggiraph::geom_point_interactive(ggplot2::aes(x = .data$valor, tooltip = .data$tip, data_id = .data$uni,
+                                                 colour = I(.data$cor), size = I(.data$tam))) +
+    ggplot2::scale_x_continuous(labels = rotulos_eixo) +
+    ggplot2::scale_y_discrete(expand = ggplot2::expansion(add = c(0.6, 1 + nrow(l) * 1.1))) +
+    ggplot2::coord_cartesian(clip = "off") +
+    ggplot2::labs(x = quebrar(info$unidade, 40), y = NULL,
+                  caption = paste0("Fonte: ", info$fonte, ". ", rotulo_ano(ano, info$janela),
+                                   if (any(is.finite(d$li))) paste0("; traço cinzento: IC ", conf * 100, "%") else "", ".")) +
+    tema_pels(9) +
+    ggplot2::theme(panel.grid.major.y = ggplot2::element_blank(),
+                   panel.grid.major.x = ggplot2::element_line(colour = GRELHA, linewidth = 0.3),
+                   axis.text.y = ggplot2::element_text(size = 7))
+  titulos(g, info, titulo, subtitulo)
 }

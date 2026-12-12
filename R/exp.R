@@ -46,7 +46,7 @@ notas_descarga <- function(info, escolhas, sexo = "HM") {
               if (nrow(q) > 0) paste("Quebra de série", q$ano), names(marcas), "Gerado em"),
     Valor = c(info$nome, info$unidade, info$definicao, info$fonte, nome_uni(escolhas$principal),
               paste(nome_uni(escolhas$comparadores), collapse = "; "), unname(SEXOS[sexo]),
-              names(MODOS_PARTILHA)[match(escolhas$modo, MODOS_PARTILHA)],
+              rotulo_modo(escolhas$modo),
               paste0("20", escolhas$versao), paste0(formatC(escolhas$conf * 100, format = "fg"), "%"),
               if (info$id %in% IND_MEDIA_POP) {
                 b <- escolhas$base2020 %||% BASE_2020_PADRAO

@@ -19,8 +19,8 @@ obitos_matriz <- function(unis, anos, sexo = "HM", modo = "inteiro") {
 # Antes de 1999 o INE registava os acontecimentos de Odivelas, da Trofa e de
 # Vizela (criados em 1998) nos municípios de origem: uma unidade com só um do
 # par fica sem valor nesses anos. Devolve, por unidade, se é o caso.
-parte_de_par <- function(unis) {
-  inteira <- pesos_matriz(unis, "total", NA_integer_, "inteiro") > 0
+parte_de_par <- function(unis, modo = "inteiro") {
+  inteira <- pesos_matriz(unis, "total", NA_integer_, modo_inteiro(modo)) > 0
   out <- rep(FALSE, length(unis))
   for (par in EV_PARES) out <- out | xor(inteira[, par[1]], inteira[, par[2]])
   stats::setNames(out, unis)

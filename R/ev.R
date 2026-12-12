@@ -155,7 +155,7 @@ calcular_ev <- function(unis, anos, modo = "inteiro", sexo = "HM", idade = 0L, c
   z <- stats::qnorm(1 - (1 - conf) / 2)
   z95 <- stats::qnorm(0.975)
   i_idade <- match(idade, EV_IDADES)
-  inteira <- pesos_matriz(unis, "total", NA_integer_, "inteiro") > 0
+  inteira <- pesos_matriz(unis, "total", NA_integer_, modo_inteiro(modo)) > 0
   anos <- as.integer(anos)
   precisos <- sort(unique(unlist(lapply(intersect(anos, ev_anos()), function(f) seq.int(f - 2L, f)))))
   ob_todos <- stats::setNames(lapply(precisos, function(y) obitos_ano(unis, y, sexo, modo)), as.character(precisos))
