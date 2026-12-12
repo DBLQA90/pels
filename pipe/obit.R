@@ -44,11 +44,12 @@ dims_obit <- function(ind) {
        todas = m$categ_cod[m$dim_num == causa & grepl("^Todas as causas", m$categ_dsg)][1])
 }
 
-# Um ano de óbitos (todas as causas): geocod, sexo, rótulo da idade, valor.
-obit_bruto <- function(ind, ano, renovar = FALSE) {
+# Um ano de óbitos de uma causa (por omissão todas): geocod, sexo, rótulo da
+# idade, valor.
+obit_bruto <- function(ind, ano, renovar = FALSE, causa = NULL) {
   d <- dims_obit(ind)
   args <- list(ind, dim1 = codigo_ano(ind, ano), renovar = renovar)
-  args[[paste0("dim", d$causa)]] <- d$todas
+  args[[paste0("dim", d$causa)]] <- causa %||% d$todas
   r <- do.call(ine_dados, args)
   data.frame(geocod = r$geocod, sexo = r[[paste0("dim_", d$sexo, "_t")]],
              idade = r[[paste0("dim_", d$idade, "_t")]], valor = r$valor)
@@ -249,6 +250,8 @@ totais_municipais <- function(r, pop_t, ano, dicos) {
       linhas <- pmax(g[dois, "HM"] - rowSums(lo), 0)
       conhecido <- c(sum(g[!dois, "H"]), sum(g[!dois, "M"]))
       precisa <- pmax(c(regional(k, "H"), regional(k, "M")) - conhecido - colSums(lo), 0)
+      # Linha regional por sexo em branco (causas raras): pelos óbitos esperados.
+      if (anyNA(precisa)) precisa <- colSums(pmax(e[dois, c("H", "M"), drop = FALSE] - lo, 0))
       precisa <- if (sum(precisa) > 0) precisa / sum(precisa) * sum(linhas) else rep(sum(linhas) / 2, 2)
       x <- cbind(pmax(e[dois, "H"] - lo[, 1], 0), pmax(e[dois, "M"] - lo[, 2], 0)) + 1e-6
       for (it in 1:50) {
@@ -296,6 +299,60 @@ compor_unidade <- function(membros, regioes) {
 
 # ------------------------------------------------------------- construção
 
+# Um ano de óbitos de uma causa (r: geocod, sexo, idade, valor, com geo e
+# banda): as idades em falta completadas por município, as linhas das unidades
+# feitas de linhas regionais do INE e os óbitos espalhados.
+completar_ano <- function(r, a, pop_a, dicos, unidades, membros_de, sexos = c("HM", "H", "M")) {
+  rot <- c(dicos, "pt", "pt1")
+  tot_mun <- totais_municipais(r, pop_a, a, dicos)
+  # Regiões: códigos de 1 a 3 caracteres que prefixam algum município.
+  cod_mun <- unique(r$geocod[!is.na(r$geo) & !r$geo %in% c("pt", "pt1")])
+  cod_reg <- unique(r$geocod[nchar(r$geocod) <= 3 & r$geocod != "PT"])
+  regioes <- lapply(stats::setNames(cod_reg, cod_reg), function(k) unique(substr(cod_mun[startsWith(cod_mun, k)], 4, 7)))
+  regioes <- regioes[lengths(regioes) > 0]
+  obit <- esp <- list()
+  for (s in sexos) {
+    x <- r[r$sexo == s, ]
+    registo <- matrix(0, length(rot), length(IDADES), dimnames = list(rot, IDADES))
+    y <- x[x$geo %in% rot & !is.na(x$banda), ]
+    if (nrow(y)) {
+      v <- tapply(y$valor, list(factor(y$geo, rot), factor(y$banda, IDADES)), sum, na.rm = TRUE)
+      registo[!is.na(v)] <- v[!is.na(v)]
+    }
+    total <- stats::setNames(rep(NA_real_, length(rot)), rot)
+    tt <- x[x$idade == "Total" & x$geo %in% rot, ]
+    total[tt$geo] <- tt$valor
+    total[dicos] <- tot_mun[dicos, s]
+    ps <- if (s == "HM") pop_a[pop_a$ano == a, ] else pop_a[pop_a$ano == a & pop_a$sexo == s, ]
+    pm <- matrix(0, length(rot), length(IDADES), dimnames = list(rot, IDADES))
+    v <- tapply(ps$pop, list(factor(ps$geo, rot), factor(ps$idade, IDADES)), sum)
+    pm[!is.na(v)] <- v[!is.na(v)]
+    cmp <- completar_idades(registo, pm, total)
+
+    obit[[length(obit) + 1]] <- data.frame(ano = a, geo = rep(rot, length(IDADES)), sexo = s,
+                                           idade = rep(IDADES, each = length(rot)), obitos = as.vector(cmp$obitos))
+    esp[[length(esp) + 1]] <- data.frame(ano = a, geo = rot, sexo = s, esp = unname(cmp$esp))
+
+    # Unidades com linhas regionais: postas ao total completado dos seus
+    # municípios (as linhas regionais deixam de fora os óbitos sem idade).
+    xr <- x[x$geocod %in% names(regioes) & !is.na(x$banda), ]
+    for (u in unidades) {
+      comp <- compor_unidade(membros_de[[u]], regioes)
+      if (is.null(comp)) next
+      y <- xr[xr$geocod %in% comp$codigos, ]
+      linha <- tapply(y$valor, factor(y$banda, IDADES), sum, na.rm = TRUE)
+      linha[is.na(linha)] <- 0
+      soma_mun <- function(ds) if (length(ds)) colSums(cmp$obitos[ds, , drop = FALSE]) else 0
+      alvo <- sum(soma_mun(membros_de[[u]])) - sum(soma_mun(comp$mais)) + sum(soma_mun(comp$menos))
+      tem <- sum(linha)
+      if (is.finite(alvo) && tem > 0 && alvo > tem) linha <- linha * alvo / tem
+      linha <- linha + soma_mun(comp$mais) - soma_mun(comp$menos)
+      obit[[length(obit) + 1]] <- data.frame(ano = a, geo = u, sexo = s, idade = IDADES, obitos = as.numeric(linha))
+    }
+  }
+  list(obit = do.call(rbind, obit), esp = do.call(rbind, esp))
+}
+
 construir_obit <- function(raiz = ".", renovar_desde = Inf) {
   mun <- utils::read.csv(file.path(raiz, "inst", "geo", "mun.csv"), encoding = "UTF-8", colClasses = "character")
   uni <- utils::read.csv(file.path(raiz, "inst", "geo", "uni.csv"), encoding = "UTF-8", colClasses = "character")
@@ -321,72 +378,25 @@ construir_obit <- function(raiz = ".", renovar_desde = Inf) {
     r$geo <- geo_ine(r$geocod, dicos)
     r$banda <- ifelse(r$idade %in% c("Total", "Idade ignorada"), NA_integer_, pmin(idade_inf(r$idade) %/% 5L * 5L, 85L))
     r <- corrigir_freguesias(r, a, ind, dicos, renovar = a >= renovar_desde)
-    tot_mun <- totais_municipais(r, pop_t, a, dicos)
-    # Regiões: códigos de 1 a 3 caracteres que prefixam algum município.
-    cod_mun <- unique(r$geocod[!is.na(r$geo) & !r$geo %in% c("pt", "pt1")])
-    cod_reg <- unique(r$geocod[nchar(r$geocod) <= 3 & r$geocod != "PT"])
-    regioes <- lapply(stats::setNames(cod_reg, cod_reg), function(k) unique(substr(cod_mun[startsWith(cod_mun, k)], 4, 7)))
-    regioes <- regioes[lengths(regioes) > 0]
+    res <- completar_ano(r, a, pop_t[pop_t$ano == a, ], dicos, unidades, membros_de)
+    obit[[length(obit) + 1]] <- res$obit
+    esp[[length(esp) + 1]] <- res$esp
     p_inf <- plano_inf[plano_inf$ano == a, ]
     ri <- if (nrow(p_inf)) inf_bruto(p_inf$ind, a, renovar = a >= renovar_desde) else NULL
-
     for (s in c("HM", "H", "M")) {
-      x <- r[r$sexo == s, ]
-      matriz <- function(linhas, coluna = "valor") {
-        out <- matrix(0, length(linhas), length(IDADES), dimnames = list(linhas, IDADES))
-        y <- x[x$geo %in% linhas & !is.na(x$banda), ]
-        if (nrow(y)) {
-          v <- tapply(y[[coluna]], list(factor(y$geo, linhas), factor(y$banda, IDADES)), sum, na.rm = TRUE)
-          out[!is.na(v)] <- v[!is.na(v)]
-        }
-        out
-      }
-      registo <- matriz(rot)
-      total <- stats::setNames(rep(NA_real_, length(rot)), rot)
-      tt <- x[x$idade == "Total" & x$geo %in% rot, ]
-      total[tt$geo] <- tt$valor
-      total[dicos] <- tot_mun[dicos, s]
-      ps <- if (s == "HM") pop_t[pop_t$ano == a, ] else pop_t[pop_t$ano == a & pop_t$sexo == s, ]
-      pm <- matrix(0, length(rot), length(IDADES), dimnames = list(rot, IDADES))
-      v <- tapply(ps$pop, list(factor(ps$geo, rot), factor(ps$idade, IDADES)), sum)
-      pm[!is.na(v)] <- v[!is.na(v)]
-      cmp <- completar_idades(registo, pm, total)
-
-      obit[[length(obit) + 1]] <- data.frame(ano = a, geo = rep(rot, length(IDADES)), sexo = s,
-                                             idade = rep(IDADES, each = length(rot)), obitos = as.vector(cmp$obitos))
-      esp[[length(esp) + 1]] <- data.frame(ano = a, geo = rot, sexo = s, esp = unname(cmp$esp))
-
       # Óbitos com menos de 1 ano: o total publicado ou, sem ele, o grupo
       # "Menos de 1 ano" do próprio indicador.
       if (!is.null(ri)) {
         y <- ri[ri$sexo == s, ]
         y$geo <- geo_ine(y$geocod, dicos)
         y <- y[!is.na(y$geo), ]
-        vi <- tapply(ifelse(is.na(y$valor), 0, y$valor), y$geo, sum)
       } else {
-        y <- x[grepl("^Menos de 1", x$idade) & !is.na(x$geo), ]
-        vi <- tapply(ifelse(is.na(y$valor), 0, y$valor), y$geo, sum)
+        y <- r[r$sexo == s & grepl("^Menos de 1", r$idade) & !is.na(r$geo), ]
       }
+      vi <- tapply(ifelse(is.na(y$valor), 0, y$valor), y$geo, sum)
       vinf <- stats::setNames(rep(0, length(rot)), rot)
       vinf[intersect(names(vi), rot)] <- vi[intersect(names(vi), rot)]
       inf[[length(inf) + 1]] <- data.frame(ano = a, geo = rot, sexo = s, inf = unname(vinf))
-
-      # Unidades com linhas regionais: postas ao total completado dos seus
-      # municípios (as linhas regionais deixam de fora os óbitos sem idade).
-      xr <- x[x$geocod %in% names(regioes) & !is.na(x$banda), ]
-      for (u in unidades) {
-        comp <- compor_unidade(membros_de[[u]], regioes)
-        if (is.null(comp)) next
-        y <- xr[xr$geocod %in% comp$codigos, ]
-        linha <- tapply(y$valor, factor(y$banda, IDADES), sum, na.rm = TRUE)
-        linha[is.na(linha)] <- 0
-        soma_mun <- function(ds) if (length(ds)) colSums(cmp$obitos[ds, , drop = FALSE]) else 0
-        alvo <- sum(soma_mun(membros_de[[u]])) - sum(soma_mun(comp$mais)) + sum(soma_mun(comp$menos))
-        tem <- sum(linha)
-        if (is.finite(alvo) && tem > 0 && alvo > tem) linha <- linha * alvo / tem
-        linha <- linha + soma_mun(comp$mais) - soma_mun(comp$menos)
-        obit[[length(obit) + 1]] <- data.frame(ano = a, geo = u, sexo = s, idade = IDADES, obitos = as.numeric(linha))
-      }
     }
     message(a, " ", ind, " ", appendLF = FALSE)
   }
@@ -491,4 +501,58 @@ obit_calendario <- function(mun, anos, renovar_desde = Inf) {
     out[[length(out) + 1]] <- data.frame(ano = a, cod = "PT", idade = p$idade, obitos = p$obitos)
   }
   if (length(out) == 0) NULL else do.call(rbind, out)
+}
+
+# Óbitos por causa (a lista sucinta europeia de 65 causas do INE), tratados
+# como os de todas as causas (completar_ano). Escreve:
+#   obit_cNN.parquet        ano, geo, sexo (H/M), idade, obitos: um por causa NN
+#   obit_causa_esp.parquet  ano, geo, sexo, causa, esp
+#   causas.csv (inst/geo)   causa, nome: códigos e nomes do INE
+# Só as células com óbitos (as outras são zero); ambos os sexos é a soma.
+construir_obit_causa <- function(raiz = ".", renovar_desde = Inf, anos = NULL) {
+  mun <- utils::read.csv(file.path(raiz, "inst", "geo", "mun.csv"), encoding = "UTF-8", colClasses = "character")
+  uni <- utils::read.csv(file.path(raiz, "inst", "geo", "uni.csv"), encoding = "UTF-8", colClasses = "character")
+  pert <- utils::read.csv(file.path(raiz, "inst", "geo", "pert.csv"), encoding = "UTF-8", colClasses = "character")
+  pop_t <- as.data.frame(nanoparquet::read_parquet(file.path(raiz, "inst", "dados", "pop.parquet")))
+  dicos <- mun$dico
+  unidades <- uni$id[!uni$tipo %in% c("mun", "pais", "cont")]
+  membros_de <- split(pert$dico, pert$uni)
+  plano <- do.call(rbind, lapply(names(OBIT_EDICOES), function(i) {
+    a <- intersect(OBIT_EDICOES[[i]], ine_anos(i))
+    if (length(a)) data.frame(ano = a, ind = i) else NULL
+  }))
+  if (!is.null(anos)) plano <- plano[plano$ano %in% anos, ]
+  cats <- function(ind) {
+    m <- ine_meta(ind); d <- dims_obit(ind)
+    x <- m[m$dim_num == d$causa & m$categ_cod != d$todas, ]
+    data.frame(causa = x$categ_cod, nome = limpar(x$categ_dsg))
+  }
+  lista <- cats(plano$ind[nrow(plano)])
+  utils::write.csv(lista, file.path(raiz, "inst", "geo", "causas.csv"), row.names = FALSE, fileEncoding = "UTF-8")
+  obit <- esp <- list()
+  for (j in seq_len(nrow(plano))) {
+    a <- plano$ano[j]; ind <- plano$ind[j]
+    stopifnot(setequal(cats(ind)$causa, lista$causa))
+    pop_a <- pop_t[pop_t$ano == a, ]
+    for (k in lista$causa) {
+      r <- obit_bruto(ind, a, renovar = a >= renovar_desde, causa = k)
+      if (all(is.na(r$valor) | r$valor == 0)) next
+      r$geo <- geo_ine(r$geocod, dicos)
+      r$banda <- ifelse(r$idade %in% c("Total", "Idade ignorada"), NA_integer_, pmin(idade_inf(r$idade) %/% 5L * 5L, 85L))
+      res <- tryCatch(completar_ano(r, a, pop_a, dicos, unidades, membros_de, sexos = c("H", "M")),
+                      error = function(e) stop(a, " causa ", k, ": ", conditionMessage(e), call. = FALSE))
+      o <- res$obit[res$obit$obitos > 0, ]
+      if (nrow(o)) obit[[length(obit) + 1]] <- data.frame(o[c("ano", "geo", "sexo")], causa = k, o[c("idade", "obitos")])
+      e <- res$esp[res$esp$esp > 0, ]
+      if (nrow(e)) esp[[length(esp) + 1]] <- data.frame(e[c("ano", "geo", "sexo")], causa = k, esp = e$esp)
+    }
+    message(a, " ", ind, " ", appendLF = FALSE)
+  }
+  message("")
+  obit <- do.call(rbind, obit)
+  stopifnot(!anyNA(obit$obitos), !anyDuplicated(obit[c("ano", "geo", "sexo", "causa", "idade")]))
+  # Um ficheiro por causa: a aplicação lê só as que usa.
+  for (k in unique(obit$causa)) escrever_pq(obit[obit$causa == k, setdiff(names(obit), "causa")], paste0("obit_c", k), raiz)
+  escrever_pq(do.call(rbind, esp), "obit_causa_esp", raiz)
+  invisible(obit)
 }

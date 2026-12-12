@@ -37,11 +37,13 @@ tabela_descarga <- function(x, info, sinais = NULL, conf = 0.95, sexo = "HM") {
 
 notas_descarga <- function(info, escolhas, sexo = "HM") {
   q <- quebras_ind(info$id, escolhas$anos)
+  marcas <- if (info$id %in% IND_MARCAS) NOTAS_MARCA else character(0)
   data.frame(
     Campo = c("Indicador", "Unidade de medida", "Definição", "Fonte", "Local", "Comparadores", "Sexo",
               "ULS que partilham municípios", "Versão NUTS", "Nível de confiança",
               if (info$id %in% IND_MEDIA_POP) "População média de 2021",
-              if (nrow(q) > 0) paste("Quebra de série", q$ano), if (info$id %in% c("ev", "ev65")) "‡", "Gerado em"),
+              if (!is.null(escolhas$causa)) "Causa",
+              if (nrow(q) > 0) paste("Quebra de série", q$ano), names(marcas), "Gerado em"),
     Valor = c(info$nome, info$unidade, info$definicao, info$fonte, nome_uni(escolhas$principal),
               paste(nome_uni(escolhas$comparadores), collapse = "; "), unname(SEXOS[sexo]),
               names(MODOS_PARTILHA)[match(escolhas$modo, MODOS_PARTILHA)],
@@ -50,12 +52,13 @@ notas_descarga <- function(info, escolhas, sexo = "HM") {
                 b <- escolhas$base2020 %||% BASE_2020_PADRAO
                 paste0(names(BASES_2020)[match(b, BASES_2020)], ". ", TEXTO_BASES_2020[[b]])
               },
-              q$nota, if (info$id %in% c("ev", "ev65")) NOTA_MARCA_EV, format(Sys.time(), "%Y-%m-%d %H:%M")),
+              if (!is.null(escolhas$causa)) rotulo_causa(info$id, escolhas$causa),
+              q$nota, unname(marcas), format(Sys.time(), "%Y-%m-%d %H:%M")),
     stringsAsFactors = FALSE
   )
 }
 
-NOTA_MARCA_EV <- "Mais de 2% dos óbitos do triénio sem idade publicada por município: repartidos pela estrutura etária dos restantes."
+IND_MARCAS <- c("ev", "ev65", "tmp", "tmp75", "evitavel", "avpp")
 
 guardar_xlsx <- function(tab, notas, ficheiro) {
   wb <- openxlsx2::wb_workbook()

@@ -80,7 +80,8 @@ seccao_indicador <- function(id, e, pasta, mapa = FALSE, antes = character(0)) {
   if (info$estado != "pronto") {
     return(bloco_typst(c(linhas, paste0("*", md(ESTADOS[[info$estado]]), ".* ", md(info$definicao), " Fonte: ", md(info$fonte), "."))))
   }
-  sub <- if (length(sexos_ind(id)) > 1) SEXOS[["HM"]]
+  sub <- paste(c(rotulo_causa(id, NULL), if (length(sexos_ind(id)) > 1) SEXOS[["HM"]]), collapse = " · ")
+  if (!nzchar(sub)) sub <- NULL
   if (info$graf == "piramide") {
     x <- piramide(unis, e$anos, e$modo)
     ano <- max(x$ano[is.finite(x$v)])
@@ -100,7 +101,7 @@ seccao_indicador <- function(id, e, pasta, mapa = FALSE, antes = character(0)) {
       s[x$uni == e$referencia] <- NA_character_
     }
     tab <- tabela_recente(x, info, s)
-    notas <- c(if (any(nzchar(x$marca))) paste0("‡ ", NOTA_MARCA_EV), notas_sem_valor(x),
+    notas <- c(notas_marca(x), notas_sem_valor(x),
                if (!is.null(nota_base2020(id, e$base2020, e$anos))) "População média de 2021: ver notas metodológicas.")
   }
   f <- paste0(id, ".png")

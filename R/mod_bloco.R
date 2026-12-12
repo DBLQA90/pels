@@ -29,6 +29,7 @@ bloco_ui <- function(id, ind) {
   sexos <- sexos_ind(ind)
   controlos <- shiny::div(
     class = "d-flex gap-3 align-items-end flex-wrap",
+    if (!is.null(causas_ind(ind))) shiny::selectizeInput(ns("causa"), NULL, causas_ind(ind), selected = causa_padrao(ind), width = "420px"),
     if (length(sexos) > 1) shiny::radioButtons(ns("sexo"), NULL, stats::setNames(sexos, SEXOS[sexos]), inline = TRUE),
     if (info$graf == "piramide") shiny::selectInput(ns("ano_pir"), "Ano", choices = NULL, width = "120px")
   )
@@ -62,15 +63,16 @@ bloco_server <- function(id, ind, escolhas) {
       if (info$adim) c(e$principal, e$comparadores) else e$principal
     })
     sexo <- shiny::reactive(input$sexo %||% "HM")
+    causa <- shiny::reactive(if (!is.null(causas_ind(ind))) input$causa %||% causa_padrao(ind))
 
     dados_ind <- shiny::reactive({
       e <- escolhas()
       if (info$graf == "piramide") {
         piramide(unis(), e$anos, e$modo)
       } else {
-        calcular(ind, unis(), e$anos, e$modo, sexo(), conf = e$conf, base2020 = e$base2020 %||% BASE_2020_PADRAO)
+        calcular(ind, unis(), e$anos, e$modo, sexo(), conf = e$conf, base2020 = e$base2020 %||% BASE_2020_PADRAO, causa = causa())
       }
-    }) |> shiny::bindCache(ind, unis(), escolhas()$anos, escolhas()$modo, escolhas()$conf, escolhas()$base2020, sexo())
+    }) |> shiny::bindCache(ind, unis(), escolhas()$anos, escolhas()$modo, escolhas()$conf, escolhas()$base2020, sexo(), causa())
 
     if (info$graf == "piramide") {
       shiny::observe({
@@ -83,7 +85,7 @@ bloco_server <- function(id, ind, escolhas) {
 
     subtitulo <- shiny::reactive({
       e <- escolhas()
-      c_ <- if (length(sexos_ind(ind)) > 1) SEXOS[[sexo()]]
+      c_ <- c(rotulo_causa(ind, causa()), if (length(sexos_ind(ind)) > 1) SEXOS[[sexo()]])
       p <- if (any(unis() %in% uni_partilhadas())) paste0("ULS partilhadas: ", tolower(names(MODOS_PARTILHA)[match(e$modo, MODOS_PARTILHA)]))
       out <- paste(c(c_, p), collapse = " · ")
       if (nzchar(out)) out else NULL
@@ -106,6 +108,7 @@ bloco_server <- function(id, ind, escolhas) {
         x <- dados_ind()
         anos <- sort(unique(x$ano[is.finite(x$valor)]), decreasing = TRUE)
         sel <- shiny::isolate(input$ano_mapa)
+        if (length(anos) == 0) return(shiny::updateSelectInput(session, "ano_mapa", choices = character(0)))
         shiny::updateSelectInput(session, "ano_mapa", choices = stats::setNames(anos, rotulo_ano(anos, info$janela)),
                                  selected = if (!is.null(sel) && sel %in% anos) sel else anos[1])
       })
@@ -120,8 +123,8 @@ bloco_server <- function(id, ind, escolhas) {
       shiny::req(input$ano_mapa)
       e <- escolhas()
       calcular(ind, unis_mapa()$unis, as.integer(input$ano_mapa), e$modo, sexo(), conf = e$conf,
-               base2020 = e$base2020 %||% BASE_2020_PADRAO)
-    }) |> shiny::bindCache(ind, unis_mapa()$unis, input$ano_mapa, escolhas()$modo, sexo(), escolhas()$conf, escolhas()$base2020)
+               base2020 = e$base2020 %||% BASE_2020_PADRAO, causa = causa())
+    }) |> shiny::bindCache(ind, unis_mapa()$unis, input$ano_mapa, escolhas()$modo, sexo(), escolhas()$conf, escolhas()$base2020, causa())
 
     figura_mapa <- function(titulo) {
       e <- escolhas()
@@ -183,7 +186,7 @@ bloco_server <- function(id, ind, escolhas) {
           paste0("Na tabela, ▲ ▼ = face a ", nome_uni(e$referencia), ": acima, abaixo ou sem diferença significativa (IC ",
                  formatC(e$conf * 100, format = "fg"), "%)."),
         if (any(unis() %in% uni_partilhadas())) paste0("ULS partilhadas: ", names(MODOS_PARTILHA)[match(e$modo, MODOS_PARTILHA)], "."),
-        if (!is.null(x) && any(nzchar(x$marca %||% ""))) paste0("‡ ", NOTA_MARCA_EV),
+        notas_marca(x),
         notas_sem_valor(x),
         quebras_ind(ind, e$anos)$nota,
         nota_base2020(ind, e$base2020, e$anos)
@@ -203,7 +206,7 @@ bloco_server <- function(id, ind, escolhas) {
     tab_activa <- function() if (no_mapa()) tabela_mapa() else tabela()
     output$xlsx <- shiny::downloadHandler(
       filename = function() nome_ficheiro(paste0(ind, if (no_mapa()) "_mapa"), escolhas()$principal, "xlsx"),
-      content = function(file) guardar_xlsx(tab_activa(), notas_descarga(info, escolhas(), sexo()), file)
+      content = function(file) guardar_xlsx(tab_activa(), notas_descarga(info, c(escolhas(), list(causa = causa())), sexo()), file)
     )
     output$csv <- shiny::downloadHandler(
       filename = function() nome_ficheiro(paste0(ind, if (no_mapa()) "_mapa"), escolhas()$principal, "csv"),

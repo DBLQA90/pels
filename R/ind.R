@@ -66,7 +66,8 @@ ic_binomial <- function(sucessos, ensaios, conf = 0.95) {
   n <- round(ensaios)
   x <- pmin(round(sucessos), n)
   ok <- !is.na(x) & !is.na(n) & n > 0
-  li <- ls <- rep(NA_real_, length(x))
+  li <- ls <- x # mantém as dimensões (matriz unidades x anos)
+  li[] <- NA_real_; ls[] <- NA_real_
   li[ok] <- ifelse(x[ok] == 0, 0, stats::qbeta(a / 2, pmax(x[ok], 1e-12), n[ok] - x[ok] + 1))
   ls[ok] <- ifelse(x[ok] == n[ok], 1, stats::qbeta(1 - a / 2, x[ok] + 1, pmax(n[ok] - x[ok], 1e-12)))
   list(li = li * 100, ls = ls * 100)
@@ -104,7 +105,7 @@ media_anual <- function(m, base2020 = "anterior", rev2020 = NULL) {
 }
 
 # Indicadores que dividem pela população média do ano (os que a escolha muda).
-IND_MEDIA_POP <- c("tbn", "isf", "ev", "ev65")
+IND_MEDIA_POP <- c("tbn", "isf", "ev", "ev65", "tbm", "tmp", "tmp75", "evitavel", "avpp")
 
 TEXTO_BASES_2020 <- c(
   revista = paste("Na média de 2021, o 31/12/2020 está na base revista, deduzido da população média de 2021 que o INE publica;",
@@ -136,14 +137,38 @@ media_componente <- function(nome, unis, anos, modo, sexo, base2020) {
 
 # ---------------------------------------------------------------- indicadores
 # Devolve data.frame(uni, ano, valor, li, ls, num, den).
-calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95, base2020 = BASE_2020_PADRAO) {
+calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95, base2020 = BASE_2020_PADRAO, causa = NULL) {
   anos <- sort(unique(as.integer(anos)))
   base2020 <- match.arg(base2020, BASES_2020)
   if (id %in% c("ev", "ev65")) return(calcular_ev(unis, anos, modo, sexo, if (id == "ev65") 65L else 0L, conf, base2020))
+  if (id %in% c("tmp", "tmp75", "evitavel", "avpp", "mort_prop", "mort_prop75")) {
+    causa <- causa %||% causa_padrao(id)
+    out <- switch(id,
+                  tmp = taxa_padronizada(unis, anos, sexo, modo, causa, Inf, conf, base2020),
+                  tmp75 = , evitavel = taxa_padronizada(unis, anos, sexo, modo, causa, 75L, conf, base2020),
+                  avpp = avpp(unis, anos, sexo, modo, causa, base2020),
+                  mort_prop = mort_proporcional(unis, anos, modo, causa, Inf, conf),
+                  mort_prop75 = mort_proporcional(unis, anos, modo, causa, 75L, conf))
+    if (base2020 == "quebra" && id %in% c("tmp", "tmp75", "evitavel", "avpp")) {
+      q <- out$ano %in% (ANO_QUEBRA_POP + 0:2)
+      out$valor[q] <- NA_real_; out$li[q] <- NA_real_; out$ls[q] <- NA_real_; out$marca[q] <- ""
+      if (is.null(out$razao)) out$razao <- ""
+      out$razao[q] <- RAZAO_QUEBRA_POP
+    }
+    return(out[order(match(out$uni, unis), out$ano), , drop = FALSE])
+  }
   ext <- c(min(anos) - 1L, anos) # o ano anterior, para a população média
   comp <- function(nome, s = sexo) componente(nome, unis, ext, modo, s)
   media <- function(nome, s = sexo) media_componente(nome, unis, ext, modo, s, base2020)
   usa_media <- FALSE
+  # Motivo de cada valor em falta (unidades x anos); "" sem motivo.
+  motivo <- matrix("", length(unis), length(anos), dimnames = list(unis, as.character(anos)))
+  pares <- function(janela = 1L) {
+    p <- parte_de_par(unis)
+    if (!any(p)) return(NULL)
+    afetados <- anos[anos - janela + 1L <= ULTIMO_ANO_PARES]
+    if (length(afetados)) motivo[p, as.character(afetados)] <<- RAZAO_PARES
+  }
   num <- den <- li <- ls <- NULL
   val <- switch(
     id,
@@ -175,6 +200,60 @@ calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95,
       })
       Reduce(`+`, taxas) * 5
     },
+    obitos = {
+      v <- obitos_matriz(unis, ext, sexo, modo)$tot
+      ic <- ic_poisson(v, conf); li <- ic$li; ls <- ic$ls
+      pares()
+      v
+    },
+    tbm = {
+      num <- obitos_matriz(unis, ext, sexo, modo)$tot; den <- media("pop_total"); usa_media <- TRUE
+      ic <- ic_poisson(num, conf)
+      li <- razao(ic$li, den, 1000); ls <- razao(ic$ls, den, 1000)
+      pares()
+      razao(num, den, 1000)
+    },
+    mi = {
+      # Triénio terminado no ano: óbitos com menos de 1 ano / nados-vivos. Desde
+      # 1996, neonatais + pós-neonatais (por residência da mãe), que por
+      # município são mais completos do que o grupo "menos de 1 ano" dos óbitos
+      # por causa (2000: 651 contra 571, Portugal 662); antes, este.
+      tri <- seq.int(min(anos) - 2L, max(anos))
+      inf_ob <- obitos_matriz(unis, tri, "HM", modo)$inf
+      inf_peri <- componente_peri("ob_neo", unis, tri, modo) + componente_peri("ob_pos", unis, tri, modo)
+      inf <- somar_trienio(ifelse(is.na(inf_peri), inf_ob, inf_peri), anos)
+      nv <- somar_trienio(componente("nados", unis, tri, modo, "HM"), anos)
+      ic <- ic_poisson(inf, conf)
+      num <- inf; den <- nv
+      li <- razao(ic$li, nv, 1000); ls <- razao(ic$ls, nv, 1000)
+      pares(3L)
+      razao(inf, nv, 1000)
+    },
+    preterm = , baixo_peso = {
+      tri <- seq.int(min(anos) - 2L, max(anos))
+      med <- if (id == "preterm") c("nv_pre", "nv_gest") else c("nv_bp", "nv_peso")
+      num <- somar_trienio(componente_peri(med[1], unis, tri, modo), anos)
+      den <- somar_trienio(componente_peri(med[2], unis, tri, modo), anos)
+      ic <- ic_binomial(num, den, conf); li <- ic$li; ls <- ic$ls
+      pares(3L)
+      razao(num, den, 100)
+    },
+    mi_neo = , mi_neop = , mi_pos = , mf_tardia = , m_perinatal = {
+      # Triénio terminado no ano. Os fetos mortos tardios são os óbitos
+      # perinatais menos os neonatais precoces; nas taxas fetal e perinatal o
+      # denominador são os nascimentos (nados-vivos + fetos mortos tardios).
+      tri <- seq.int(min(anos) - 2L, max(anos))
+      t3 <- function(med) somar_trienio(componente_peri(med, unis, tri, modo), anos)
+      nv <- somar_trienio(componente("nados", unis, tri, modo, "HM"), anos)
+      fetos <- function() t3("ob_peri") - t3("ob_neop")
+      num <- switch(id, mi_neo = t3("ob_neo"), mi_neop = t3("ob_neop"), mi_pos = t3("ob_pos"),
+                    mf_tardia = fetos(), m_perinatal = t3("ob_peri"))
+      den <- if (id %in% c("mf_tardia", "m_perinatal")) nv + fetos() else nv
+      ic <- ic_poisson(num, conf)
+      li <- razao(ic$li, den, 1000); ls <- razao(ic$ls, den, 1000)
+      pares(3L)
+      razao(num, den, 1000)
+    },
     pop_censo = componente("censo_pop", unis, sort(unique(c(anos, anos - 10L))), modo)[, as.character(anos), drop = FALSE],
     var_censo = {
       m <- componente("censo_pop", unis, sort(unique(c(anos, anos - 10L))), modo)
@@ -188,15 +267,20 @@ calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95,
   )
   manter <- as.character(anos)
   pega <- function(m) if (is.null(m)) NA_real_ else as.vector(m[, manter, drop = FALSE])
+  if (any(nzchar(motivo))) {
+    for (m in c("val", "li", "ls")) {
+      x <- get(m)
+      if (!is.null(x)) { x[, manter][nzchar(motivo)] <- NA_real_; assign(m, x) }
+    }
+  }
   out <- data.frame(
     uni = rep(unis, times = length(anos)),
     ano = rep(anos, each = length(unis)),
     valor = pega(val), li = pega(li), ls = pega(ls), num = pega(num), den = pega(den), marca = "",
     stringsAsFactors = FALSE
   )
-  if (usa_media && base2020 == "quebra") {
-    out$razao <- ifelse(out$ano == ANO_QUEBRA_POP & is.na(out$valor), RAZAO_QUEBRA_POP, "")
-  }
+  if (usa_media && base2020 == "quebra") motivo[, as.character(intersect(anos, ANO_QUEBRA_POP))] <- RAZAO_QUEBRA_POP
+  if (any(nzchar(motivo))) out$razao <- as.vector(motivo)
   out[order(match(out$uni, unis), out$ano), , drop = FALSE]
 }
 

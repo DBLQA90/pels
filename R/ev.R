@@ -56,15 +56,22 @@ tabua_abreviada <- function(obitos, pop, larguras, a) {
 }
 
 # Óbitos de um ano por grupo etário (matriz unidades x grupos), óbitos
-# espalhados e óbitos com menos de 1 ano, por unidade.
-obitos_ano <- function(unis, ano, sexo, modo) {
-  d <- dados("obit")
-  d <- d[d$ano == ano & d$sexo == sexo, , drop = FALSE]
+# espalhados e óbitos com menos de 1 ano, por unidade. Com `causa`, os de uma
+# causa da lista sucinta (mort.R); sem óbitos com menos de 1 ano.
+obitos_ano <- function(unis, ano, sexo, modo, causa = NULL) {
+  if (is.null(causa)) {
+    d <- dados("obit")
+    d <- d[d$ano == ano & d$sexo == sexo, , drop = FALSE]
+  } else {
+    d <- linhas_causa(causa, ano, sexo)
+  }
   mun <- geo_mun()$dico
   bandas <- as.character(EV_IDADES)
   V <- matrix(0, length(mun), length(bandas), dimnames = list(mun, bandas))
   dm <- d[d$geo %in% mun, , drop = FALSE]
-  tem_mun <- nrow(dm) > 0
+  # Nas causas só se guardam as células com óbitos: o ano existe se a causa
+  # foi publicada nesse ano, mesmo sem óbitos.
+  tem_mun <- if (is.null(causa)) nrow(dm) > 0 else ano %in% anos_causa()
   if (tem_mun) V[cbind(match(dm$geo, mun), match(as.character(dm$idade), bandas))] <- dm$obitos
   tot <- rowSums(V)
 
@@ -79,13 +86,13 @@ obitos_ano <- function(unis, ano, sexo, modo) {
     escala <- ifelse(implicito > 0, alvo * rep(tot, each = length(unis)) / implicito, 1)
     for (j in seq_along(bandas)) out[, j] <- (Wb[[j]] * escala) %*% V[, j]
   }
-  esp_t <- dados("obit_esp")
+  esp_t <- if (is.null(causa)) dados("obit_esp") else esp_causa(causa, sexo)
   esp_t <- esp_t[esp_t$ano == ano & esp_t$sexo == sexo, , drop = FALSE]
   e_m <- stats::setNames(numeric(length(mun)), mun)
   em <- esp_t[esp_t$geo %in% mun, , drop = FALSE]
   e_m[em$geo] <- em$esp
   esp <- as.numeric(pesos_matriz(unis, "obit", ano, modo) %*% e_m)
-  inf_t <- dados("obit_inf")
+  inf_t <- if (is.null(causa)) dados("obit_inf") else data.frame(ano = integer(0), geo = character(0), sexo = character(0), inf = numeric(0))
   inf_t <- inf_t[inf_t$ano == ano & inf_t$sexo == sexo, , drop = FALSE]
   i_m <- stats::setNames(numeric(length(mun)), mun)
   im <- inf_t[inf_t$geo %in% mun, , drop = FALSE]
