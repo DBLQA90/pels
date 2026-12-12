@@ -1,6 +1,6 @@
 # Barra do lado esquerdo: local, comparadores, indicadores da página aberta,
-# período, modos e metodologia. Devolve um reactive com as escolhas, que todas
-# as páginas lêem.
+# período e metodologia. Devolve um reactive com as escolhas, que todas
+# as páginas leem.
 
 TIPOS_PRINCIPAL <- c(
   "Município" = "mun", "ULS" = "uls", "NUTS III" = "n3", "NUTS II" = "n2",
@@ -87,13 +87,6 @@ barra_ui <- function(id) {
         shiny::sliderInput(ns("anos"), NULL, min = 1991, max = 2025, value = c(2001, 2025), step = 1, sep = "")
       ),
       bslib::accordion_panel(
-        "Modos", icon = shiny::icon("layer-group"),
-        shiny::checkboxGroupInput(ns("modos"), NULL,
-                                  c("Observado" = "obs", "Previsão" = "prev", "Planeamento" = "plan", "Mapa" = "mapa"),
-                                  selected = "obs"),
-        shiny::helpText("Mapa: um separador nos indicadores que não dependem do tamanho da unidade. Previsão e planeamento entram com o capítulo da mortalidade.")
-      ),
-      bslib::accordion_panel(
         "Metodologia", icon = shiny::icon("flask"),
         shiny::radioButtons(ns("versao"), "Versão NUTS", c("2024" = "24", "2013" = "13"), inline = TRUE),
         shiny::selectInput(ns("conf"), "Nível de confiança", c("90%" = "0.90", "95%" = "0.95", "99%" = "0.99"), selected = "0.95")
@@ -102,6 +95,7 @@ barra_ui <- function(id) {
     shiny::tags$hr(),
     if (pdf_disponivel()) {
       shiny::tagList(
+        shiny::checkboxInput(ns("pdf_mapas"), "Incluir mapas", value = TRUE),
         shiny::downloadButton(ns("pdf"), "Perfil em PDF", icon = shiny::icon("file-pdf"), class = "btn-outline-secondary w-100"),
         shiny::helpText("Os capítulos e indicadores escolhidos, com o local, os comparadores e o período desta barra. Demora cerca de meio minuto por capítulo.")
       )
@@ -191,7 +185,6 @@ barra_server <- function(id) {
         versao = input$versao,
         anos = seq.int(input$anos[[1]], input$anos[[2]]),
         conf = as.numeric(input$conf),
-        modos = input$modos,
         cores = cores(),
         ind = function(cap) input[[paste0("ind_", cap)]]
       )
@@ -203,7 +196,7 @@ barra_server <- function(id) {
         e <- escolhas()
         ids <- unlist(lapply(capitulos()$cap, function(k) input[[paste0("ind_", k)]]), use.names = FALSE)
         shiny::withProgress(message = "A gerar o PDF", value = 0, {
-          perfil_pdf(e, ids, file, progresso = function(i, n, nome) shiny::setProgress(i / (n + 1), detail = nome))
+          perfil_pdf(e, ids, file, mapas = isTRUE(input$pdf_mapas), progresso = function(i, n, nome) shiny::setProgress(i / (n + 1), detail = nome))
           shiny::setProgress(1, detail = "A compor as páginas")
         })
       }

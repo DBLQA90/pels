@@ -140,7 +140,7 @@ seccao_indicador <- function(id, e, pasta, mapa = FALSE, antes = character(0)) {
 }
 
 # Escreve o .qmd e as figuras em `pasta`; devolve o caminho do .qmd.
-escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL) {
+escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL, mapas = TRUE) {
   dir.create(pasta, showWarnings = FALSE, recursive = TRUE)
   caps <- capitulos()
   # Só os indicadores já calculados: os outros estão na ficha técnica.
@@ -195,7 +195,7 @@ escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL
       for (id in x$id[x$sec == s]) {
         i <- i + 1L
         progresso(i, n, ind_info(id)$nome)
-        corpo <- c(corpo, seccao_indicador(id, e, pasta, mapa = "mapa" %in% e$modos, antes = antes))
+        corpo <- c(corpo, seccao_indicador(id, e, pasta, mapa = mapas, antes = antes))
         antes <- character(0)
       }
     }
@@ -218,13 +218,14 @@ escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL
 #' Gera o perfil em PDF.
 #'
 #' `e` é a lista de escolhas da barra lateral (principal, comparadores,
-#' referencia, modo, versao, anos, conf, modos, cores) e `ids` os indicadores.
-perfil_pdf <- function(e, ids, ficheiro, progresso = function(i, n, nome) NULL) {
+#' referencia, modo, versao, anos, conf, cores), `ids` os indicadores e `mapas`
+#' se os indicadores adimensionais levam o mapa ao lado da tabela.
+perfil_pdf <- function(e, ids, ficheiro, mapas = TRUE, progresso = function(i, n, nome) NULL) {
   q <- quarto_bin()
   if (is.null(q)) stop("Não encontrei o Quarto. Instale-o (quarto.org) ou indique o caminho em QUARTO_PATH.", call. = FALSE)
   pasta <- tempfile("perfil_")
   on.exit(unlink(pasta, recursive = TRUE), add = TRUE)
-  qmd <- escrever_perfil(e, ids, pasta, progresso)
+  qmd <- escrever_perfil(e, ids, pasta, progresso, mapas)
   # Caminho absoluto, sem setwd: numa app partilhada, mudar a pasta de
   # trabalho mexe com todas as sessões.
   saida <- suppressWarnings(system2(q, c("render", shQuote(normalizePath(qmd)), "--to", "typst", "--quiet"),

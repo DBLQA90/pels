@@ -1,0 +1,49 @@
+"cod","freguesia","dico","uni","inteiro"
+"110601","Ajuda","1106","u21",TRUE
+"110602","Alcântara","1106","u21",TRUE
+"110658","Belém","1106","u21",TRUE
+"110608","Benfica","1106","u32",TRUE
+"110610","Campolide","1106","u32",TRUE
+"110611","Carnide","1106","u32",TRUE
+"110618","Lumiar","1106","u32",TRUE
+"110639","São Domingos de Benfica","1106","u32",TRUE
+"110654","Alvalade","1106","u32",TRUE
+"110657","Avenidas Novas","1106","u32",TRUE
+"110664","Santa Clara","1106","u32",TRUE
+"110607","Beato","1106","u35",TRUE
+"110621","Marvila","1106","u35",TRUE
+"110633","Olivais","1106","u35",TRUE
+"110655","Areeiro","1106","u35",TRUE
+"110656","Arroios","1106","u35",TRUE
+"110659","Campo de Ourique","1106","u35",TRUE
+"110660","Estrela","1106","u35",TRUE
+"110661","Misericórdia","1106","u35",TRUE
+"110662","Parque das Nações","1106","u35",TRUE
+"110663","Penha de França","1106","u35",TRUE
+"110665","Santa Maria Maior","1106","u35",TRUE
+"110666","Santo António","1106","u35",TRUE
+"110667","São Vicente","1106","u35",TRUE
+"110702","Bucelas","1107","u23",TRUE
+"110705","Fanhões","1107","u23",TRUE
+"110707","Loures","1107","u23",TRUE
+"110708","Lousa","1107","u23",TRUE
+"110729","União das freguesias de Santo Antão e São Julião do Tojal","1107","u23",TRUE
+"110730","União das freguesias de Santo António dos Cavaleiros e Frielas","1107","u23",TRUE
+"110726","União das freguesias de Moscavide e Portela","1107","u35",TRUE
+"110727","União das freguesias de Sacavém e Prior Velho","1107","u35",TRUE
+"110728","União das freguesias de Santa Iria de Azoia, São João da Talha e Bobadela","1107","u35",TRUE
+"110731","União das freguesias de Camarate, Unhos e Apelação","1107","u35",TRUE
+"130408","Rio Tinto","1304","u33",TRUE
+"130412","Baguim do Monte (Rio Tinto)","1304","u33",TRUE
+"130413","União das freguesias de Fânzeres e São Pedro da Cova","1304","u33",TRUE
+"130414","União das freguesias de Foz do Sousa e Covelo","1304","u33",TRUE
+"130415","União das freguesias de Gondomar (São Cosme), Valbom e Jovim","1304","u33",TRUE
+"130416","União das freguesias de Melres e Medas","1304","u33",TRUE
+"130405","Lomba","1304","u38",FALSE
+"131211","Ramalde","1312","u33",TRUE
+"131216","União das freguesias de Aldoar, Foz do Douro e Nevogilde","1312","u33",TRUE
+"131217","União das freguesias de Cedofeita, Santo Ildefonso, Sé, Miragaia, São Nicolau e Vitória","1312","u33",TRUE
+"131218","União das freguesias de Lordelo do Ouro e Massarelos","1312","u33",TRUE
+"131202","Bonfim","1312","u34",TRUE
+"131203","Campanhã","1312","u34",TRUE
+"131210","Paranhos","1312","u34",TRUE

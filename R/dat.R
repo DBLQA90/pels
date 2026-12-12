@@ -1,8 +1,16 @@
 # Leitura do armazém e dos ficheiros de referência.
 #
-# O armazém (inst/dados/*.parquet) e a geografia (inst/geo/*.csv) vêm com o
-# pacote. PELS_DADOS aponta para outra pasta de dados, p. ex. num servidor que
-# os actualiza sem reinstalar a app. Cada ficheiro é lido uma vez por sessão.
+# O armazém (as tabelas parquet de inst/dados) não está no git: constrói-se com
+# o pipeline (pipe/tudo.R) e publica-se como anexo de uma versão (release) do
+# GitHub (pipe/publicar.R), que inst/dados.dcf identifica. A pasta usada é, por
+# esta ordem:
+#   1. PELS_DADOS, se estiver definida (p. ex. num servidor que atualiza os dados
+#      sem reinstalar a app);
+#   2. inst/dados, se tiver o armazém (quem correu o pipeline);
+#   3. a cache do utilizador, onde a versão indicada em inst/dados.dcf é
+#      descarregada na primeira utilização.
+# A geografia (inst/geo) vem com o pacote. Cada ficheiro é lido uma vez por
+# sessão.
 
 .cache <- new.env(parent = emptyenv())
 
@@ -12,9 +20,55 @@ pasta_inst <- function(...) {
   p
 }
 
+tem_armazem <- function(p) nzchar(p) && file.exists(file.path(p, "pop.parquet"))
+
 pasta_dados <- function() {
-  p <- Sys.getenv("PELS_DADOS")
-  if (nzchar(p)) normalizePath(p, mustWork = TRUE) else pasta_inst("dados")
+  em_cache("pasta_dados", function() {
+    p <- Sys.getenv("PELS_DADOS")
+    if (nzchar(p)) return(normalizePath(p, mustWork = TRUE))
+    p <- system.file("dados", package = "pels")
+    if (tem_armazem(p)) return(p)
+    v <- versao_dados()
+    p <- file.path(tools::R_user_dir("pels", "data"), v$tag)
+    if (!tem_armazem(p)) obter_dados(v, p)
+    p
+  })
+}
+
+versao_dados <- function() {
+  f <- system.file("dados.dcf", package = "pels")
+  if (!nzchar(f)) stop("Sem armazém de dados: corra o pipeline (pipe/tudo.R) ou indique PELS_DADOS.", call. = FALSE)
+  as.list(read.dcf(f)[1, ])
+}
+
+# Descarrega o armazém da versão `v` (tag, repo, id do anexo, md5) para `pasta`.
+# Com GITHUB_PAT ou GITHUB_TOKEN usa a API, que serve também o repositório
+# privado; sem token, o endereço público do anexo.
+obter_dados <- function(v, pasta) {
+  zip <- tempfile(fileext = ".zip")
+  on.exit(unlink(zip), add = TRUE)
+  token <- Sys.getenv("GITHUB_PAT", Sys.getenv("GITHUB_TOKEN"))
+  message("A descarregar os dados (", v$tag, ")...")
+  ok <- tryCatch({
+    if (nzchar(token)) {
+      utils::download.file(sprintf("https://api.github.com/repos/%s/releases/assets/%s", v$repo, v$id), zip,
+                           mode = "wb", quiet = TRUE,
+                           headers = c(Authorization = paste("Bearer", token), Accept = "application/octet-stream"))
+    } else {
+      utils::download.file(sprintf("https://github.com/%s/releases/download/%s/dados.zip", v$repo, v$tag), zip,
+                           mode = "wb", quiet = TRUE)
+    }
+    TRUE
+  }, error = function(e) FALSE, warning = function(w) FALSE)
+  if (!ok || !file.exists(zip)) {
+    stop("Não consegui descarregar os dados (", v$tag, "). Com o repositório privado é preciso um token do GitHub ",
+         "em GITHUB_PAT; em alternativa, indique uma pasta com o armazém em PELS_DADOS.", call. = FALSE)
+  }
+  if (!identical(unname(tools::md5sum(zip)), v$md5)) stop("Os dados descarregados não conferem (md5).", call. = FALSE)
+  dir.create(pasta, recursive = TRUE, showWarnings = FALSE)
+  utils::unzip(zip, exdir = pasta, junkpaths = TRUE)
+  if (!tem_armazem(pasta)) stop("O anexo ", v$tag, " não tem o armazém.", call. = FALSE)
+  invisible(pasta)
 }
 
 em_cache <- function(chave, f) {

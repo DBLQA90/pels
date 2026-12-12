@@ -3,7 +3,7 @@
 #
 # Método e variância de PHEindicatormethods::phe_life_expectancy(), com o
 # primeiro grupo 0-4 anos (não há grupo 0 com população correspondente): a
-# fracção do intervalo vivida por quem nele morre (a) vem da parte desses óbitos
+# fração do intervalo vivida por quem nele morre (a) vem da parte desses óbitos
 # com menos de 1 ano (0,1 do ano vivido) e de 1-4 anos (2,5 anos).
 # Suprime-se quando:
 #   - a população é de 5000 ou menos, há grupos sem população ou mais óbitos do

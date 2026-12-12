@@ -2,7 +2,7 @@
 # disponíveis, na ficha técnica e nas notas das exportações.
 #
 #   estado  pronto  calculado no pels
-#           migrar  existe na app actual, por trazer
+#           migrar  existe na aplicação de mortalidade, por trazer
 #           falta   sem fonte ainda
 #   adim    1 se não depende do tamanho da unidade (taxa, proporção, índice):
 #           só esses levam comparadores e mapa
@@ -38,7 +38,7 @@ ind_do_cap <- function(cap) {
   x[order(sec_ordem, x$ordem), , drop = FALSE]
 }
 
-ESTADOS <- c(pronto = "Disponível", migrar = "Em migração da app actual", falta = "Sem fonte de dados por agora")
+ESTADOS <- c(pronto = "Disponível", migrar = "Em migração da aplicação de mortalidade", falta = "Sem fonte de dados por agora")
 
 # Modos que um indicador admite.
 modos_ind <- function(id) {

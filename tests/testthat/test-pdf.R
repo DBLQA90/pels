@@ -2,7 +2,7 @@
 
 escolhas_teste <- function() {
   list(principal = "u05", comparadores = c("n2_24_11", "pt"), referencia = "n2_24_11", modo = "inteiro",
-       versao = "24", anos = 2015:2025, conf = 0.95, modos = c("obs", "mapa"),
+       versao = "24", anos = 2015:2025, conf = 0.95,
        cores = c(u05 = CORES[1], n2_24_11 = CORES[2], pt = CORES[3]))
 }
 
@@ -16,6 +16,14 @@ test_that("o perfil escreve-se em markdown com as figuras", {
   expect_true(file.exists(file.path(pasta, "tbn_mapa.png")))
   expect_false(file.exists(file.path(pasta, "pop_mapa.png")))
   expect_true(any(grepl("IC|significativamente", txt)))
+})
+
+test_that("sem mapas, o perfil não os desenha", {
+  pasta <- tempfile("perfil_")
+  on.exit(unlink(pasta, recursive = TRUE))
+  escrever_perfil(escolhas_teste(), "tbn", pasta, mapas = FALSE)
+  expect_true(file.exists(file.path(pasta, "tbn.png")))
+  expect_false(file.exists(file.path(pasta, "tbn_mapa.png")))
 })
 
 test_that("o perfil gera um PDF", {

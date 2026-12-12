@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
 
+# O armazém de dados está num anexo de uma versão (release) do repositório: a
+# app descarrega-o com o token do próprio workflow (inst/dados.dcf, R/dat.R).
+permissions:
+  contents: read
+
 jobs:
   testes:
     strategy:
@@ -24,6 +29,7 @@ jobs:
       - name: Testes
         env:
           NOT_CRAN: "true"
+          GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
         run: Rscript -e "pkgload::load_all(quiet = TRUE); testthat::test_dir('tests/testthat', reporter = 'summary', stop_on_failure = TRUE)"
 
   zip-windows:
@@ -46,5 +52,7 @@ jobs:
         shell: pwsh
         # O contexto env não tem as variáveis do sistema (USERPROFILE): usa-se runner.temp.
         working-directory: ${{ runner.temp }}\Downloads\pels-main
+        env:
+          GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
         run: |
           Rscript -e "pkgload::load_all('.', quiet = TRUE); ui <- pels_ui(); x <- calcular('isf', c('u01', 'pt'), 2024); stopifnot(all(is.finite(x[['valor']]))); cat('ok', format(x[['valor']]), '\n')"

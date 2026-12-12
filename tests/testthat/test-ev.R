@@ -1,5 +1,6 @@
-# Esperança de vida igual à app actual (ref/ev.csv, gerado por pipe/oraculo.R):
-# à nascença e aos 65, por sexo, nos dois modos de partilha e nas duas versões NUTS.
+# Esperança de vida igual ao instantâneo ref/ev.csv (refeito com
+# pipe/instantaneo.R): à nascença e aos 65, por sexo, nos dois modos de partilha
+# e nas duas versões NUTS.
 
 ref <- utils::read.csv(test_path("ref", "ev.csv"), encoding = "UTF-8", stringsAsFactors = FALSE)
 ref$marca[is.na(ref$marca)] <- ""
@@ -15,7 +16,7 @@ id_de <- function(area, versao) {
 
 for (caso in split(ref, list(ref$versao, ref$modo), drop = TRUE)) {
   versao <- substr(as.character(caso$versao[[1]]), 3, 4); modo <- caso$modo[[1]]
-  test_that(paste("esperança de vida igual à app actual:", versao, modo), {
+  test_that(paste("esperança de vida igual ao instantâneo:", versao, modo), {
     caso$uni <- id_de(caso$area, versao)
     expect_false(anyNA(caso$uni))
     for (g in split(caso, list(caso$id, caso$sexo), drop = TRUE)) {
@@ -30,7 +31,7 @@ for (caso in split(ref, list(ref$versao, ref$modo), drop = TRUE)) {
   })
 }
 
-test_that("sem valores onde a app actual não tem", {
+test_that("sem valores onde o instantâneo não tem", {
   x <- calcular("ev", c("u01", "pt"), 1993:2025)
   r <- ref[ref$area %in% c("Portugal") & ref$id == "ev" & ref$sexo == "HM" & ref$modo == "inteiro" & ref$versao == 2024, ]
   expect_setequal(x$ano[x$uni == "pt" & is.finite(x$valor)], r$ano)

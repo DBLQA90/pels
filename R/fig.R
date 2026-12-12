@@ -4,7 +4,7 @@
 # área do gráfico, por cima, para não se sobrepor às linhas.
 
 # Paleta categórica validada (ver docs/desenho.md, secção 8): a ordem é fixa e
-# cada unidade guarda a sua cor enquanto estiver seleccionada.
+# cada unidade guarda a sua cor enquanto estiver selecionada.
 CORES <- c("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647")
 TINTA <- "#191919"
 TINTA_2 <- "#666666"

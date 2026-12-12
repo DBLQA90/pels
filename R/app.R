@@ -73,8 +73,8 @@ pels_ui <- function() {
       bslib::nav_panel("Ligações", value = "ligacoes", shiny::div(class = "container-fluid", shiny::tags$h2("Ligações"), ligacoes_ui())),
       bslib::nav_panel("Explorar", value = "explorar", shiny::div(
         class = "container-fluid", shiny::tags$h2("Explorar"),
-        shiny::tags$p("As ferramentas avançadas da aplicação actual (previsão avançada, diagnóstico, funil, mortalidade semanal) ",
-                      "ficam aqui enquanto não se decide onde as pôr. Por agora, continuam na aplicação actual.")))
+        shiny::tags$p("As ferramentas avançadas da aplicação de mortalidade (previsão avançada, diagnóstico, funil, mortalidade semanal) ",
+                      "ficam aqui enquanto não se decide onde as pôr. Por agora, continuam nessa aplicação.")))
     )
   )
 }

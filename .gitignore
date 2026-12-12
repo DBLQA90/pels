@@ -9,3 +9,6 @@ renv/staging/
 *.xls
 *.xlsm
 *.ods
+# O armazém de dados não entra no git: publica-se como anexo de uma versão
+# (pipe/publicar.R) e a app descarrega-o (R/dat.R, inst/dados.dcf).
+inst/dados/

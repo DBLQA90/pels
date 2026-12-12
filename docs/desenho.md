@@ -7,13 +7,13 @@ Rascunho de 2026-12-12. Serve para discutir antes de escrever código.
 - **PeLS 2020** (ARS Norte, https://dspn-observatorio.github.io/2020/A06_Braga/). É um livro de Excel exportado para
   HTML, com gráficos em imagem. Dele tiramos a estrutura editorial: as quatro perguntas, o quadro resumo, a ficha
   técnica e as ligações. Compara ACES, ARS e Continente.
-- **Indicadores de Apoio ao PLS v26** (PNS 2030, `Indicadores_Apoio_PLS_v26.xlsx`). É a versão actual e nacional
+- **Indicadores de Apoio ao PLS v26** (PNS 2030, `Indicadores_Apoio_PLS_v26.xlsx`). É a versão atual e nacional
   do mesmo modelo, já organizada por ULS e município, com os indicadores I1–I65 arrumados pelas mesmas perguntas.
-  O I57 (mortalidade padronizada por causa) remete para "ferramenta separada", que é a app actual.
+  O I57 (mortalidade padronizada por causa) remete para "ferramenta separada", que é a aplicação de mortalidade.
   **É a lista de base.** O PeLS 2020 acrescenta alguns indicadores que o v26 deixou cair (crime, abandono escolar,
   VIH, tuberculose).
 - O inventário indicador a indicador está em `inventario.csv`. Resumo: **das 47 linhas, 33 já existem na app
-  actual, 3 existem em parte e 11 faltam.** Dos que faltam:
+  atual, 3 existem em parte e 11 faltam.** Dos que faltam:
   - 7 vêm do INE ou do IEFP e são fáceis de obter (desemprego IEFP, subsídios de desemprego, água, drenagem, água
     segura, crime, abandono escolar);
   - 2 vêm do INSA e da DGS (VIH, tuberculose);
@@ -22,7 +22,7 @@ Rascunho de 2026-12-12. Serve para discutir antes de escrever código.
 ## 2. Decisões do responsável (2026-12-12)
 
 1. A estrutura geral é a dos perfis.
-2. Há uma unidade principal, escolhida com a mesma lógica da app actual. Nas ULS que partilham municípios, o
+2. Há uma unidade principal, escolhida com a mesma lógica da aplicação de mortalidade. Nas ULS que partilham municípios, o
    utilizador escolhe entre o município inteiro e a ponderação por freguesias, quando se aplica.
 3. Os comparadores são escolha do utilizador: vários, de nível local, regional ou nacional, ou nenhum.
 4. Quando se aplica, o utilizador escolhe entre só o observado ou também a previsão, o planeamento e os mapas.
@@ -31,7 +31,7 @@ Rascunho de 2026-12-12. Serve para discutir antes de escrever código.
 5. O repositório é novo. Os nomes têm de ser curtos desde o início, por causa do problema dos caminhos longos no
    Windows (f4f05f8).
 6. Há um PDF semelhante ao PeLS. Tabelas e imagens (gráficos e mapas) podem ser descarregadas. O que é
-   interactivo no ecrã tem de sair bem quando descarregado, sem sobreposições.
+   interativo no ecrã tem de sair bem quando descarregado, sem sobreposições.
 7. O alojamento fica no GitHub a curto prazo e talvez no site da DGS a longo prazo.
 
 ## 3. Navegação
@@ -53,7 +53,9 @@ Início · Quem somos? · Como vivemos? · Que escolhas fazemos? · Que saúde t
 
   Um dos comparadores pode ser a referência da significância.
 - **Indicadores:** os da página aberta, para mostrar ou esconder.
-- **Período e modos:** observado, previsão, planeamento e mapa. Os modos que não se aplicam ficam desactivados.
+- **Período.** Não há um painel de modos (decisão de 12/12/2026): cada indicador mostra os separadores que admite
+  (Gráfico, Tabela, Mapa nos adimensionais; Previsão e Planeamento quando a mortalidade os trouxer). O PDF tem a
+  opção "Incluir mapas".
 - **Metodologia:** versão NUTS, população padrão, nível de confiança, dados corrigidos ou originais.
 
 Cada página é uma sequência de **blocos de indicador**. Cada bloco tem um gráfico, uma tabela, uma nota curta, a
@@ -65,7 +67,7 @@ fonte e os botões de descarga.
   de mapa.
 - **Base de cálculo:** o armazém guarda **componentes** (numeradores e denominadores por sexo e idade) ao nível mais
   fino, ou seja, município e, para as ULS partilhadas, freguesia ou ponderação. Qualquer unidade ou conjunto de
-  comparadores é uma soma de componentes, que é o que a app actual já faz. Assim qualquer escolha do utilizador é
+  comparadores é uma soma de componentes, que é o que a aplicação de mortalidade já faz. Assim qualquer escolha do utilizador é
   rápida, sem pré-calcular todas as combinações.
 - **Áreas-padrão pré-calculadas:** todas as ULS, NUTS, o Continente e Portugal. Servem o quadro resumo (pior e
   melhor ULS do Continente), os mapas e o PDF em lote.
@@ -99,7 +101,7 @@ todos daqui.
 Hoje só os indicadores de mortalidade têm `prev` diferente de `nenhuma`. Pôr outro indicador em previsão é mudar o
 catálogo e validar com o retroteste.
 
-## 6. Arquitectura
+## 6. Arquitetura
 
 ```
 pels/                       ← o ZIP do GitHub abre como pels-main/
@@ -108,7 +110,7 @@ pels/                       ← o ZIP do GitHub abre como pels-main/
        dat_*.R   leitura do armazém
        ind_*.R   cálculo de indicadores, IC, significância
        prv_*.R   previsão (mean6, INLA, retroteste)
-       fig_*.R   gráficos e mapas (um só objecto para o ecrã e o ficheiro)
+       fig_*.R   gráficos e mapas (um só objeto para o ecrã e o ficheiro)
        tab_*.R   tabelas
        mod_*.R   módulos Shiny (barra de escolhas, bloco, página, resumo)
        exp_*.R   exportações (xlsx, csv, png/svg, pdf)
@@ -125,11 +127,11 @@ pels/                       ← o ZIP do GitHub abre como pels-main/
   - Os módulos só mostram.
   - A app nunca escreve na sua pasta (cache em `tempdir`), o que já a prepara para um servidor com vários
     utilizadores.
-- **O que se aproveita da app actual:**
+- **O que se aproveita da aplicação de mortalidade:**
   - métodos: padronização, esperança de vida, mortalidade infantil, tendência, suavização de Bayes empírica, INLA,
     mean6;
   - lookups NUTS, ULS e freguesias, fronteiras;
-  - correcções de fonte;
+  - correções de fonte;
   - `tools/fetch_*`;
   - os testes.
 
@@ -147,7 +149,7 @@ pels/                       ← o ZIP do GitHub abre como pels-main/
 
 ## 8. Exportação
 
-- **Gráficos:** ggplot2 + ggiraph. O mesmo objecto é interactivo no ecrã (tooltips, clique) e vai para
+- **Gráficos:** ggplot2 + ggiraph. O mesmo objeto é interativo no ecrã (tooltips, clique) e vai para
   PNG/SVG/PDF com `ggsave` a dimensões fixas. Assim o descarregado é o que se vê, e não uma conversão do plotly.
   - O texto é dimensionado para o tamanho de exportação: rótulos longos quebrados, legendas fora da área do
     gráfico.
@@ -155,7 +157,7 @@ pels/                       ← o ZIP do GitHub abre como pels-main/
     apanhar sobreposições.
 - **Mapas:** polígonos pré-construídos (sf só na construção, como hoje), com `geom_polygon_interactive`.
 - **Tabelas:** reactable no ecrã. Descarga em xlsx (openxlsx2) com uma folha "Notas" (definição, fonte, data de
-  extracção, marcas ‡ ≈ p), ou em csv.
+  extração, marcas ‡ ≈ p), ou em csv.
 - **PDF:** Quarto + Typst, parametrizado pelas mesmas escolhas da barra de topo e pelas mesmas funções da app.
   Não precisa de LaTeX, o que conta no Windows.
   - Na app, há um botão "Imprimir perfil".
@@ -175,7 +177,7 @@ pels/                       ← o ZIP do GitHub abre como pels-main/
 1. **Desenho e inventário** (este documento): validar.
 2. **Esqueleto:**
    - pacote e catálogo;
-   - armazém do capítulo "Quem somos?", alimentado no início pelos snapshots da app actual;
+   - armazém do capítulo "Quem somos?", construído pela pipeline própria (pipe/tudo.R, direto da API do INE); no início vinha dos snapshots da aplicação de mortalidade;
    - CI Linux + Windows com o teste de caminhos.
 3. **"Quem somos?" do princípio ao fim:**
    - barra de escolhas (unidade, freguesias, comparadores);
@@ -185,15 +187,15 @@ pels/                       ← o ZIP do GitHub abre como pels-main/
 4. **"Que saúde temos?"**, a mortalidade: é onde há mais a reaproveitar. Inclui os modos previsão e mapa.
 5. **"Como vivemos?" e "Que escolhas fazemos?"**, com as fontes novas (IEFP, subsídios de desemprego, água). Depois
    o quadro resumo, os destaques e a ficha técnica.
-6. **Paridade com a app actual**, e a seguir a troca.
+6. **Paridade com a aplicação de mortalidade**, e a seguir a troca.
 
 ## 11. Respostas do responsável (2026-12-12)
 
-1. **Planeamento:** o utilizador decide. Ficam disponíveis as metas com a trajectória prevista e a comparação
+1. **Planeamento:** o utilizador decide. Ficam disponíveis as metas com a trajetória prevista e a comparação
    entre ULS com funil.
 2. **Comparador regional:** NUTS II e regiões-plano, as duas. As regiões de saúde (antigas ARS) ficam também
-   disponíveis, como na app actual.
+   disponíveis, como na aplicação de mortalidade.
 3. **ICPC-2 nos CSP:** as secções ficam vazias enquanto não houver dados em linha. Talvez se ocultem em breve.
 4. **Indicadores que só estão no PeLS 2020:** entram. O catálogo vai evoluir por iterações.
-5. **"Explorar":** sim, por agora, com as ferramentas avançadas da app actual. Mais tarde decide-se onde as pôr.
+5. **"Explorar":** sim, por agora, com as ferramentas avançadas da aplicação de mortalidade. Mais tarde decide-se onde as pôr.
 6. **Repositório:** `pels`, na conta pessoal do GitHub, por agora.

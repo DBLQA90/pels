@@ -64,7 +64,7 @@ test_that("mapas em todos os níveis", {
   expect_null(contorno_principal("pt"))
 })
 
-test_that("correcções da revisão de 2026-12-12", {
+test_that("correções da revisão de 2026-12-12", {
   # A pirâmide não tem mapa (não há um valor por unidade).
   expect_false(tem_mapa("piramide"))
   expect_true(tem_mapa("tbn"))

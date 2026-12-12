@@ -1,6 +1,7 @@
-# Os indicadores do capítulo "Quem somos?" têm de coincidir com a app actual
-# (tests/testthat/ref/cap_a.csv, gerado por pipe/oraculo.R), nos dois modos de
-# partilha das ULS e nas duas versões NUTS.
+# Os indicadores do capítulo "Quem somos?" não mudam sem se dar por isso: têm de
+# coincidir com o instantâneo tests/testthat/ref/cap_a.csv, nos dois modos de
+# partilha das ULS e nas duas versões NUTS. Depois de uma mudança deliberada nos
+# dados ou no método, refaz-se com pipe/instantaneo.R e revê-se o diff.
 
 ref <- utils::read.csv(test_path("ref", "cap_a.csv"), encoding = "UTF-8", stringsAsFactors = FALSE)
 
@@ -15,7 +16,7 @@ id_de <- function(area, versao) {
 
 for (caso in split(ref, list(ref$versao, ref$modo), drop = TRUE)) {
   versao <- substr(as.character(caso$versao[[1]]), 3, 4); modo <- caso$modo[[1]]
-  test_that(paste("capítulo A igual à app actual:", versao, modo), {
+  test_that(paste("capítulo A igual ao instantâneo:", versao, modo), {
     caso$uni <- id_de(caso$area, versao)
     expect_false(anyNA(caso$uni), label = paste("sem id:", paste(unique(caso$area[is.na(caso$uni)]), collapse = ", ")))
     for (id in unique(caso$id)) {

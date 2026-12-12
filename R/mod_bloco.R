@@ -100,16 +100,8 @@ bloco_server <- function(id, ind, escolhas) {
              fig_linha(x, info, e$principal, e$cores, titulo, e$conf, q, sub))
     }
 
-    # Mapa: só para indicadores adimensionais, e só quando o modo está ligado.
+    # Mapa: só para indicadores adimensionais (o separador existe só nesses).
     if (tem_mapa(ind)) {
-      shiny::observe({
-        if ("mapa" %in% escolhas()$modos) {
-          bslib::nav_show("vista", "mapa")
-        } else {
-          if (identical(shiny::isolate(input$vista), "mapa")) bslib::nav_select("vista", "graf")
-          bslib::nav_hide("vista", "mapa")
-        }
-      })
       shiny::observe({
         x <- dados_ind()
         anos <- sort(unique(x$ano[is.finite(x$valor)]), decreasing = TRUE)

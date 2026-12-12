@@ -64,7 +64,7 @@ guardar_xlsx <- function(tab, notas, ficheiro) {
 }
 
 guardar_csv <- function(tab, ficheiro) {
-  # Ponto e vírgula e vírgula decimal: abre directamente no Excel português.
+  # Ponto e vírgula e vírgula decimal: abre diretamente no Excel português.
   # Com marca BOM: sem ela o Excel lê o UTF-8 como Windows-1252 e estraga os acentos.
   con <- file(ficheiro, open = "w", encoding = "UTF-8")
   on.exit(close(con))
