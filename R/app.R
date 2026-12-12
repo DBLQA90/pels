@@ -1,26 +1,39 @@
 # A aplicação: barra de cima com a estrutura do Perfil Local de Saúde, barra
 # do lado esquerdo com as escolhas.
 
+# Âncoras: cada secção e cada bloco de indicador têm um id, para os menus da
+# barra de cima e as ligações do resumo levarem lá (pelsIr, em JS_PELS).
+id_secao <- function(cap, sec) paste0("sec-", cap, "-", match(sec, unique(ind_do_cap(cap)$sec)))
+id_bloco <- function(ind) paste0("ind-", ind)
+ir_js <- function(cap, alvo) sprintf("return pelsIr('%s','%s');", cap, alvo)
+ligacao_ir <- function(texto, cap, alvo, ...) shiny::tags$a(href = "#", onclick = ir_js(cap, alvo), texto, ...)
+
 pagina_capitulo <- function(cap) {
   x <- ind_do_cap(cap)
   info <- capitulos()[capitulos()$cap == cap, ]
-  secoes <- lapply(unique(x$sec), function(s) {
+  secs <- unique(x$sec)
+  secoes <- lapply(secs, function(s) {
     xs <- x[x$sec == s, , drop = FALSE]
     blocos <- lapply(xs$id, function(i) {
       shiny::conditionalPanel(
         sprintf("(input['barra-ind_%s'] || []).indexOf('%s') > -1", cap, i),
+        id = id_bloco(i), class = "pels-ancora",
         bloco_ui(paste0("b_", i), i)
       )
     })
-    shiny::tagList(shiny::tags$h4(class = "mt-4 mb-3", s), bslib::layout_column_wrap(width = "460px", heights_equal = "row", !!!blocos))
+    shiny::tagList(shiny::tags$h4(class = "mt-4 mb-3 pels-ancora", id = id_secao(cap, s), s),
+                   bslib::layout_column_wrap(width = "460px", heights_equal = "row", !!!blocos))
   })
-  bslib::nav_panel(
-    info$nome, value = cap,
+  pagina <- bslib::nav_panel(
+    "Todo o capítulo", value = cap,
     shiny::div(class = "container-fluid",
                shiny::tags$h2(info$nome, shiny::tags$small(class = "text-muted ms-2 fs-5", info$pergunta)),
                shiny::uiOutput(paste0("titulo_", cap)),
                secoes)
   )
+  # Na barra de cima, o capítulo é um menu com as suas secções.
+  itens <- lapply(secs, function(s) bslib::nav_item(ligacao_ir(s, cap, id_secao(cap, s), class = "dropdown-item")))
+  bslib::nav_menu(info$nome, value = paste0("menu_", cap), pagina, "----", !!!itens)
 }
 
 pagina_inicio <- function() {
@@ -30,7 +43,7 @@ pagina_inicio <- function() {
     k <- caps$cap[i]
     n <- table(factor(cat_$estado[cat_$cap == k], levels = names(ESTADOS)))
     bslib::card(
-      bslib::card_header(caps$nome[i]),
+      bslib::card_header(ligacao_ir(caps$nome[i], k, "topo")),
       bslib::card_body(shiny::tags$p(caps$pergunta[i]),
                        shiny::tags$small(class = "text-muted",
                                          paste0(n[["pronto"]], " disponíveis, ", n[["migrar"]], " em migração, ", n[["falta"]], " sem fonte")))
@@ -53,6 +66,45 @@ pagina_simples <- function(titulo, valor, ...) {
   bslib::nav_panel(titulo, value = valor, shiny::div(class = "container-fluid", shiny::tags$h2(titulo), ...))
 }
 
+# Carregamento visível (rodas nas saídas que estão a calcular e uma barra no
+# topo), a função que leva a uma secção ou a um indicador e o estilo do popover
+# das definições.
+JS_PELS <- "
+window.pelsIr = function(cap, alvo) {
+  var a = document.querySelector('#nav a[data-value=\"' + cap + '\"]');
+  if (!a) return false;
+  // Um indicador desmarcado na barra lateral volta a ser mostrado.
+  if (alvo.indexOf('ind-') === 0) {
+    var cx = document.querySelector('input[name=\"barra-ind_' + cap + '\"][value=\"' + alvo.slice(4) + '\"]');
+    if (cx && !cx.checked) cx.click();
+  }
+  var ir = function() {
+    var el = document.getElementById(alvo);
+    if (el && el.offsetParent !== null) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+    else window.scrollTo({top: 0, behavior: 'smooth'});
+  };
+  if (a.classList.contains('active')) { ir(); return false; }
+  a.addEventListener('shown.bs.tab', function() { setTimeout(ir, 200); }, {once: true});
+  bootstrap.Tab.getOrCreateInstance(a).show();
+  return false;
+};
+"
+
+CSS_PELS <- "
+.pels-ancora { scroll-margin-top: 1rem; }
+.pels-definicoes { --bs-popover-max-width: 420px; }
+.pels-definicoes .popover-body { max-height: 75vh; overflow-y: auto; }
+"
+
+cabecalho_pels <- function() {
+  shiny::tagList(
+    shiny::useBusyIndicators(spinners = TRUE, pulse = TRUE),
+    shiny::busyIndicatorOptions(spinner_type = "ring", spinner_color = CORES[[1]], spinner_size = "28px",
+                                pulse_background = CORES[[1]]),
+    shiny::tags$head(shiny::tags$script(shiny::HTML(JS_PELS)), shiny::tags$style(shiny::HTML(CSS_PELS)))
+  )
+}
+
 pels_ui <- function() {
   caps <- capitulos()
   bslib::page_navbar(
@@ -63,6 +115,7 @@ pels_ui <- function() {
                             base_font = bslib::font_collection("system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif")),
     sidebar = barra_ui("barra"),
     fillable = FALSE,
+    header = cabecalho_pels(),
     pagina_inicio(),
     !!!lapply(caps$cap, pagina_capitulo),
     pagina_simples("Resumo do perfil", "resumo",
@@ -72,6 +125,8 @@ pels_ui <- function() {
                    shiny::tags$h4(class = "mt-4 mb-2", "Quadro resumo"),
                    shiny::uiOutput("resumo_legenda"),
                    shiny::uiOutput("resumo_quadro")),
+    bslib::nav_spacer(),
+    bslib::nav_item(definicoes_ui("barra")),
     bslib::nav_menu(
       "Mais", align = "right",
       bslib::nav_panel("Ficha técnica", value = "ficha", ficha_ui()),

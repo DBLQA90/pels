@@ -80,9 +80,15 @@ bloco_server <- function(id, ind, escolhas) {
       }
     }) |> shiny::bindCache(ind, unis(), escolhas()$anos, escolhas()$modo, escolhas()$conf, escolhas()$base2020, sexo(), causa())
 
+    # Para os observadores: um erro num observador fecha a sessão inteira; numa
+    # saída, só mostra a mensagem nesse bloco.
+    dados_seguros <- function() tryCatch(dados_ind(), error = function(err) NULL)
+
     if (info$graf == "piramide") {
       shiny::observe({
-        anos <- sort(unique(dados_ind()$ano[is.finite(dados_ind()$v)]), decreasing = TRUE)
+        x <- dados_seguros()
+        shiny::req(x)
+        anos <- sort(unique(x$ano[is.finite(x$v)]), decreasing = TRUE)
         sel <- shiny::isolate(input$ano_pir)
         shiny::updateSelectInput(session, "ano_pir", choices = anos,
                                  selected = if (!is.null(sel) && sel %in% anos) sel else anos[1])
@@ -110,8 +116,11 @@ bloco_server <- function(id, ind, escolhas) {
 
     # Mapa: só para indicadores adimensionais (o separador existe só nesses).
     if (tem_mapa(ind)) {
+      # Só com o mapa ou as ULS abertos: os blocos fechados não calculam nada.
       shiny::observe({
-        x <- dados_ind()
+        shiny::req(input$vista %in% c("mapa", "uls"))
+        x <- dados_seguros()
+        shiny::req(x)
         anos <- sort(unique(x$ano[is.finite(x$valor)]), decreasing = TRUE)
         sel <- shiny::isolate(input$ano_mapa)
         if (length(anos) == 0) return(shiny::updateSelectInput(session, "ano_mapa", choices = character(0)))

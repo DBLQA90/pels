@@ -84,21 +84,9 @@ barra_ui <- function(id) {
       bslib::accordion_panel(
         "Período", icon = shiny::icon("calendar"),
         shiny::sliderInput(ns("anos"), NULL, min = 1991, max = 2025, value = c(2001, 2025), step = 1, sep = "")
-      ),
-      bslib::accordion_panel(
-        "Metodologia", icon = shiny::icon("flask"),
-        shiny::radioButtons(ns("versao"), "Versão NUTS", c("2024" = "24", "2013" = "13"), inline = TRUE),
-        shiny::selectInput(ns("conf"), "Nível de confiança", c("90%" = "0.90", "95%" = "0.95", "99%" = "0.99"), selected = "0.95"),
-        shiny::radioButtons(ns("base2020"), "População média de 2021", BASES_2020, selected = BASE_2020_PADRAO),
-        shiny::helpText(
-          "As estimativas de população do INE mudam de série em 2021 (revistas com os Censos 2021). ",
-          "As taxas de 2021 dividem pela média do 31/12/2020 e do 31/12/2021, e o 2020 só existe na série anterior.",
-          shiny::tags$br(), shiny::tags$b("Revista: "), "o 2020 na base revista, como o INE; as taxas de 2021 coincidem com as publicadas.",
-          shiny::tags$br(), shiny::tags$b("Série anterior: "), "o 2020 antigo; 2021 mistura as duas séries.",
-          shiny::tags$br(), shiny::tags$b("Sem valores em 2021: "), "2021 fica em branco (na esperança de vida, os triénios com 2021)."
-        )
       )
     ),
+    shiny::uiOutput(ns("resumo_definicoes")),
     shiny::tags$hr(),
     if (pdf_disponivel()) {
       shiny::tagList(
@@ -113,6 +101,31 @@ barra_ui <- function(id) {
         shiny::helpText("Para gerar o PDF é preciso o Quarto (vem com o RStudio; ou quarto.org).")
       )
     }
+  )
+}
+
+# Definições (versão NUTS, nível de confiança, base de 2021): num botão da
+# barra de cima. O conteúdo do popover fica no documento, escondido, por isso
+# os valores existem desde o arranque.
+DEFINICOES_PADRAO <- list(versao = "24", conf = "0.95")
+
+definicoes_ui <- function(id) {
+  ns <- shiny::NS(id)
+  bslib::popover(
+    shiny::tags$a(href = "#", class = "nav-link", shiny::icon("gear"), " Definições"),
+    title = "Definições",
+    id = ns("definicoes"), placement = "bottom", options = list(customClass = "pels-definicoes"),
+    shiny::radioButtons(ns("versao"), "Versão NUTS", c("2024" = "24", "2013" = "13"), selected = DEFINICOES_PADRAO$versao, inline = TRUE),
+    shiny::selectInput(ns("conf"), "Nível de confiança", c("90%" = "0.90", "95%" = "0.95", "99%" = "0.99"), selected = DEFINICOES_PADRAO$conf),
+    shiny::radioButtons(ns("base2020"), "População média de 2021", BASES_2020, selected = BASE_2020_PADRAO),
+    shiny::helpText(
+      "As estimativas de população do INE mudam de série em 2021 (revistas com os Censos 2021). ",
+      "As taxas de 2021 dividem pela média do 31/12/2020 e do 31/12/2021, e o 2020 só existe na série anterior.",
+      shiny::tags$br(), shiny::tags$b("Revista: "), "o 2020 na base revista, como o INE; as taxas de 2021 coincidem com as publicadas.",
+      shiny::tags$br(), shiny::tags$b("Série anterior: "), "o 2020 antigo; 2021 mistura as duas séries.",
+      shiny::tags$br(), shiny::tags$b("Sem valores em 2021: "), "2021 fica em branco (na esperança de vida, os triénios com 2021)."
+    ),
+    shiny::actionLink(ns("repor_definicoes"), "Repor as predefinições")
   )
 }
 
@@ -203,6 +216,20 @@ barra_server <- function(id) {
       out <- stats::setNames(CORES[1], input$principal)
       for (i in seq_along(v)) if (!is.na(v[i]) && v[i] != input$principal) out[v[i]] <- CORES[min(i + 1, length(CORES))]
       out
+    })
+
+    shiny::observe({
+      shiny::updateRadioButtons(session, "versao", selected = DEFINICOES_PADRAO$versao)
+      shiny::updateSelectInput(session, "conf", selected = DEFINICOES_PADRAO$conf)
+      shiny::updateRadioButtons(session, "base2020", selected = BASE_2020_PADRAO)
+    }) |> shiny::bindEvent(input$repor_definicoes)
+    # Uma linha na barra lateral com as definições em uso.
+    output$resumo_definicoes <- shiny::renderUI({
+      shiny::tags$p(class = "small text-muted mt-2 mb-0", shiny::icon("gear"), " ",
+                    "NUTS ", if (identical(input$versao, "13")) "2013" else "2024", " · IC ",
+                    round(as.numeric(input$conf %||% DEFINICOES_PADRAO$conf) * 100), "% · 2021: ",
+                    minuscula(names(BASES_2020)[match(input$base2020 %||% BASE_2020_PADRAO, BASES_2020)]),
+                    " (em Definições, em cima)")
     })
 
     escolhas <- shiny::reactive({

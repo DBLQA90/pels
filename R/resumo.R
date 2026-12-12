@@ -159,7 +159,9 @@ tabela_resumo <- function(q, e) {
   nome_ref <- if (!is.na(e$referencia)) nome_uni(e$referencia)
   t <- data.frame(
     `Capítulo` = caps$nome[match(q$cap, caps$cap)],
-    Indicador = paste0(htmltools::htmlEscape(q$nome),
+    # O nome leva ao bloco do indicador no seu capítulo.
+    Indicador = paste0("<a href='#' title='Abrir o indicador' onclick=\"", ir_js(q$cap, id_bloco(q$id)), "\">",
+                       htmltools::htmlEscape(q$nome), "</a>",
                        ifelse(is.na(q$escolha), "", paste0(" <span class='text-muted'>(", htmltools::htmlEscape(tolower(q$escolha)), ")</span>")),
                        "<br><small class='text-muted'>", htmltools::htmlEscape(q$unidade), "</small>"),
     `Período` = q$periodo,
