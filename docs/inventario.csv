@@ -1,0 +1,48 @@
+cap,id,pls,indicador,desagregacao,periodo,fonte,geo_min,estado,app_actual,nota
+A,pop,I1,População residente (estimativa),sexo; grupos 0-14/15-64/65+,1991-2025 anual,INE,município,tem,pop_total; pct_0_14; pct_65_plus,
+A,pop_censo,I2,Evolução da população residente (Censos),"-",1991/2001/2011/2021,INE,município,tem,census_population; census_population_change,
+A,piramide,I3,Pirâmide etária,sexo x grupo quinquenal,1991-2025,INE,município,tem,separador Pirâmide etária,PeLS compara 1991 vs actual e local vs região
+A,ind_env,I4,Índice de envelhecimento,"-",1991-2025 anual,INE,município,tem,ageing_index,
+A,ind_dep_jov,I5,Índice de dependência de jovens,"-",1991-2025 anual,INE,município,tem,youth_dependency,
+A,ind_dep_ido,I6,Índice de dependência de idosos,"-",1991-2025 anual,INE,município,tem,old_dependency,
+A,nados,I7,Nados-vivos,"-",1995-2025 anual,INE,município,tem,births,
+A,tbn,I8,Taxa bruta de natalidade,"-",1995-2025 anual,INE,município,tem,birth_rate,
+A,isf,I9,Índice sintético de fecundidade,"-",1995-2025 anual,INE,município,tem,fertility_index,
+A,ev,I10,Esperança de vida à nascença (e aos 65),sexo,triénios,INE (tábuas abreviadas próprias),município,tem,life_expectancy*,PeLS avisa que difere do INE (tábuas completas)
+B,desemp_iefp,I11,Desempregados inscritos no IEFP por 1000 hab. 15+,sexo; mensal; variação homóloga,2004-actual mensal,IEFP,município,falta,,Estatísticas mensais por concelho do IEFP; série nova a construir
+B,emp_sector,I12,População empregada por sector de actividade (Censos),primário/secundário/terciário,2011/2021,INE (Censos),município,parcial,pct_employees_*,A app usa trabalhadores por conta de outrem (Quadros de Pessoal); o PLS usa população empregada dos Censos
+B,rsi,I13-I14,Beneficiários do RSI (n.º e por 1000 hab. 15+),"-",2007-2025,INE,município,tem,rsi_beneficiaries; rsi_rate,
+B,pens,I15-I17,Pensionistas da SS (n.º e por 1000 hab. 15+) e valor médio,"-",2004-2025,INE,município,tem,pensioners; pensioners_rate; pension_mean,quebra de série 2017
+B,sub_desemp,I18-I19,Beneficiários de subsídios de desemprego (n.º e por 1000 hab. 15+),"-",2009-actual,INE / MSESS,município,falta,,indicador INE municipal; a localizar no catálogo
+B,escolaridade,I24,População por nível de escolaridade mais elevado completo,nível; idade mínima,1991-2021 (Censos),INE,município,tem,pct_education_*,
+B,analfab,I26,Taxa de analfabetismo,"-",1991-2021 (Censos),INE,município,tem,illiteracy_rate,
+B,abandono,—,Taxa de abandono escolar (Censos),"-",2001/2011,INE,município,falta,,só no PeLS 2020; já não está no PLS v26
+B,ganho,I27,Ganho médio mensal dos TCO,"-",2011-2024,INE,município,tem,earnings_mean,
+B,poder_compra,I28,Poder de compra per capita,"-",1993-2023 (bienal),INE,município,tem,purchasing_power,
+B,agua,I61,Alojamentos servidos por abastecimento de água (%),"-",anual,INE,município,falta,,
+B,esgoto,I62,Alojamentos servidos por drenagem de águas residuais (%),"-",anual,INE,município,falta,,
+B,agua_segura,I63,Água segura (%),"-",anual,INE (ERSAR),município,falta,,
+B,residuos,I64,Resíduos urbanos recolhidos por habitante,"-",1995-2024,INE,município,tem,waste_per_capita,
+B,residuos_sel,I65,Resíduos recolhidos selectivamente por habitante,"-",1995-2024,INE,município,tem,waste_selective_per_capita,
+B,crime,—,Taxa de criminalidade (total; integridade física; alcoolemia > 1.2 g/l),"-",anual,INE (DGPJ),município,falta,,só no PeLS 2020; já não está no PLS v26
+C,nasc_menor20,I32,Nascimentos em mães com menos de 20 anos (%),"-",triénios desde 1995-97,INE,município,tem,teen_births_pct,
+C,nasc_35mais,I33,Nascimentos em mães com 35 e mais anos (%),"-",triénios desde 1995-97,INE,município,tem,older_births_pct,
+C,det_csp,I34,Determinantes nos CSP: % inscritos com diagnóstico activo (tabaco; álcool; drogas; excesso de peso),sexo,Dezembro de cada ano,SIM@SNS (ICPC-2),ULS,falta,,não há fonte aberta (BI-CSP só embeds Power BI): é preciso acesso SPMS/DGS
+D,preterm,I35,Nascimentos pré-termo (%),"-",triénios,INE,município,tem,preterm_pct,
+D,baixo_peso,I36,Baixo peso à nascença (%),"-",triénios,INE,município,tem,low_birth_weight_pct,
+D,obitos,I37,Óbitos,"-",1996-2025 anual,INE,município,tem,deaths,
+D,tbm,I38,Taxa bruta de mortalidade,"-",anual,INE,município,tem,death_rate,
+D,mi,I39-I44,Mortalidade infantil e componentes (infantil; neonatal; neonatal precoce; pós-neonatal; fetal tardia; perinatal),"-",triénios,INE,município,tem,infant_rate … perinatal_rate,
+D,mort_prop,I45,Mortalidade proporcional por grandes grupos de causas (todas as idades),"-",triénios,INE,município,tem,separador Mortalidade proporcional,
+D,mort_prop75,I46,Mortalidade proporcional por grandes grupos (< 75 anos),"-",triénios,INE,município,tem,separador Mortalidade proporcional,
+D,mort_prop_idade,—,Mortalidade proporcional por grupo etário,grupo etário x grande grupo,triénios,INE,município,parcial,,gráfico do PeLS 2020 (D02); falta a vista por idade
+D,tmp75,—,Taxa de mortalidade padronizada < 75 anos por causa (45 causas da lista europeia sucinta),sexo; significância vs comparador,triénios,INE,município,tem,planning_under75; dsr_premature,PeLS usa população padrão europeia 2013
+D,tmp,I57,Taxa de mortalidade padronizada por causa (todas as idades),sexo; idade,triénios 1992-2024,INE,município,tem,núcleo da app actual,"o PLS v26 remete para ""ferramenta separada"" (a app actual)"
+D,avpp,—,Anos potenciais de vida perdidos (< 70),"-",triénios,INE,município,tem,ypll_rate,definido na ficha técnica do PeLS
+D,evitavel,—,Mortalidade evitável (prevenção; tratamento),"-",triénios,INE,município,tem,dsr_preventable; dsr_treatable,extra ao PeLS
+D,morb_csp,I49,Morbilidade nos CSP: % inscritos com diagnóstico activo (21 diagnósticos ICPC-2),sexo,Dezembro de cada ano,SIM@SNS (ICPC-2),ULS,falta,,mesma fonte que I34
+D,vih,—,Incidência de VIH e sida,"-",anual,INSA,ULS?,falta,,só no PeLS 2020; já não está no PLS v26
+D,tb,—,Incidência e notificação de tuberculose,"-",anual,DGS (SVIG-TB),ULS?,falta,,só no PeLS 2020; já não está no PLS v26
+X,sns_csp,—,Indicadores de desempenho dos CSP (sem médico de família; rastreios; diabetes; hipertensão; recém-nascidos),"-",mensal desde 2024,Portal da Transparência SNS,ULS,tem,planning_sns,extra ao PeLS
+X,obitos_sem,—,Óbitos semanais,"-",semanal,INE,NUTS II,tem,planning_weekly,extra ao PeLS
+E,resumo,—,Quadro resumo (valor local; comparadores; pior e melhor ULS do Continente),"-",último período,derivado,ULS,parcial,separador Resumo do local,"falta o pior/melhor de todas as ULS, que pede o cálculo de todas"

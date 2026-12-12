@@ -1,0 +1,2 @@
+# Gerado à mão: o pacote usa pacote::função em todo o lado.
+exportPattern("^[a-z][a-z_0-9]*$")

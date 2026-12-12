@@ -1,0 +1,11 @@
+.Rproj.user/
+.Rhistory
+.RData
+*.Rproj
+renv/library/
+renv/staging/
+# Folhas de cálculo preenchidas a pedido nunca vão para o GitHub.
+*.xlsx
+*.xls
+*.xlsm
+*.ods

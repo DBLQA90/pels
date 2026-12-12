@@ -1,0 +1,6 @@
+^pipe$
+^docs$
+^app\.R$
+^\.github$
+^LICENSE$
+^README\.md$

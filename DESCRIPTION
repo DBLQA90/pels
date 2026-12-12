@@ -1,0 +1,33 @@
+Package: pels
+Title: Perfil Local de Saúde Dinâmico
+Version: 0.0.1
+Authors@R: person("Diogo", "Queiroz Almeida", role = c("aut", "cre"))
+Description: Perfis locais de saúde para municípios, ULS e regiões de Portugal,
+    com a estrutura dos Perfis Locais de Saúde e a lógica dinâmica de uma
+    aplicação Shiny.
+License: file LICENSE
+Encoding: UTF-8
+Language: pt
+Depends: R (>= 4.3)
+Imports:
+    bslib (>= 0.9),
+    ggiraph,
+    ragg,
+    svglite,
+    ggplot2,
+    nanoparquet,
+    openxlsx2,
+    reactable,
+    shiny (>= 1.10),
+    stats,
+    utils
+Suggests:
+    dplyr,
+    glue,
+    purrr,
+    testthat (>= 3.0.0),
+    tibble,
+    tidyr,
+    vdiffr,
+    pkgload
+Config/testthat/edition: 3

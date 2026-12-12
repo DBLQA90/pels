@@ -1,0 +1,46 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testes:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::testthat, any::pkgload
+      - name: Testes
+        run: Rscript -e "pkgload::load_all(quiet = TRUE); testthat::test_dir('tests/testthat', reporter = 'summary', stop_on_failure = TRUE)"
+
+  zip-windows:
+    # O que um utilizador faz: descarregar o ZIP do GitHub, extrair no Windows e abrir a app.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::pkgload
+      - name: ZIP como o do GitHub
+        shell: pwsh
+        run: |
+          git archive --format=zip --prefix=pels-main/ -o "$env:RUNNER_TEMP\pels-main.zip" HEAD
+          Expand-Archive "$env:RUNNER_TEMP\pels-main.zip" -DestinationPath "$env:USERPROFILE\Downloads"
+      - name: Abrir a app a partir do ZIP
+        shell: pwsh
+        working-directory: ${{ env.USERPROFILE }}\Downloads\pels-main
+        run: |
+          Rscript -e "pkgload::load_all('.', quiet = TRUE); ui <- pels_ui(); x <- calcular('isf', c('u01', 'pt'), 2024); stopifnot(all(is.finite(x[['valor']]))); cat('ok', format(x[['valor']]), '\n')"

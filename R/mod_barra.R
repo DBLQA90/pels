@@ -1,0 +1,191 @@
+# Barra do lado esquerdo: local, comparadores, indicadores da página aberta,
+# período, modos e metodologia. Devolve um reactive com as escolhas, que todas
+# as páginas lêem.
+
+TIPOS_PRINCIPAL <- c(
+  "Município" = "mun", "ULS" = "uls", "NUTS III" = "n3", "NUTS II" = "n2",
+  "Região-plano" = "rp", "Região de saúde (antiga ARS)" = "ars", "Continente" = "cont", "Portugal" = "pais"
+)
+
+tipos_de <- function(tipo, versao) {
+  switch(tipo,
+         uls = c("uls", "ulsp", "ulsg"),
+         n3 = paste0("n3_", versao), n2 = paste0("n2_", versao),
+         tipo)
+}
+
+opcoes_unidades <- function(tipos) {
+  u <- geo_uni()
+  u <- u[u$tipo %in% tipos, , drop = FALSE]
+  if (length(unique(u$tipo)) == 1) {
+    u <- u[order(u$nome), , drop = FALSE]
+    return(stats::setNames(u$id, u$nome))
+  }
+  escolhas_unidades(tipos)
+}
+
+opcoes_comparadores <- function(versao) {
+  grupo <- function(rotulo, tipos) {
+    u <- geo_uni()
+    u <- u[u$tipo %in% tipos, , drop = FALSE]
+    u <- u[order(match(u$tipo, tipos), u$nome), , drop = FALSE]
+    stats::setNames(list(stats::setNames(u$id, u$nome)), rotulo)
+  }
+  c(
+    grupo("Nacionais", c("pais", "cont")),
+    grupo("Regionais: NUTS II", paste0("n2_", versao)),
+    grupo("Regionais: regiões-plano", "rp"),
+    grupo("Regionais: regiões de saúde", "ars"),
+    grupo("Regionais: NUTS III", paste0("n3_", versao)),
+    grupo("Locais: ULS", c("uls", "ulsp", "ulsg")),
+    grupo("Locais: municípios", "mun")
+  )
+}
+
+barra_ui <- function(id) {
+  ns <- shiny::NS(id)
+  caps <- capitulos()
+  ind_por_cap <- lapply(caps$cap, function(k) {
+    x <- ind_do_cap(k)
+    shiny::conditionalPanel(
+      sprintf("input.nav == '%s'", k),
+      shiny::checkboxGroupInput(
+        ns(paste0("ind_", k)), NULL,
+        choices = stats::setNames(x$id, paste0(x$nome, ifelse(x$estado == "pronto", "", " ·"))),
+        selected = x$id
+      ),
+      shiny::helpText("· ainda não disponível nesta versão."),
+      ns = function(x) x
+    )
+  })
+  bslib::sidebar(
+    width = 330, open = "desktop",
+    bslib::accordion(
+      id = ns("acc"), open = c("Local", "Comparadores", "Indicadores"), multiple = TRUE,
+      bslib::accordion_panel(
+        "Local", icon = shiny::icon("location-dot"),
+        shiny::selectInput(ns("tipo"), "Tipo de unidade", TIPOS_PRINCIPAL, selected = "uls"),
+        shiny::selectizeInput(ns("principal"), "Unidade", choices = NULL),
+        shiny::uiOutput(ns("partilha"))
+      ),
+      bslib::accordion_panel(
+        "Comparadores", icon = shiny::icon("code-compare"),
+        shiny::selectizeInput(ns("comparadores"), NULL, choices = NULL, multiple = TRUE,
+                              options = list(maxItems = length(CORES) - 1, placeholder = "Nenhum")),
+        shiny::actionLink(ns("sugeridos"), "Repor sugeridos (NUTS II e Portugal)"),
+        shiny::selectInput(ns("referencia"), "Referência para a significância", c("Nenhuma" = "")),
+        shiny::helpText("Os comparadores aparecem nos indicadores que não dependem do tamanho da unidade (taxas, proporções, índices).")
+      ),
+      bslib::accordion_panel(
+        "Indicadores", icon = shiny::icon("list-check"),
+        shiny::conditionalPanel("['A','B','C','D'].indexOf(input.nav) < 0",
+                                shiny::helpText("Abra um capítulo (Quem somos?, Como vivemos?...) para escolher os indicadores.")),
+        ind_por_cap
+      ),
+      bslib::accordion_panel(
+        "Período", icon = shiny::icon("calendar"),
+        shiny::sliderInput(ns("anos"), NULL, min = 1991, max = 2025, value = c(2001, 2025), step = 1, sep = "")
+      ),
+      bslib::accordion_panel(
+        "Modos", icon = shiny::icon("layer-group"),
+        shiny::checkboxGroupInput(ns("modos"), NULL,
+                                  c("Observado" = "obs", "Previsão" = "prev", "Planeamento" = "plan", "Mapa" = "mapa"),
+                                  selected = "obs"),
+        shiny::helpText("Previsão, planeamento e mapa entram com a mortalidade. Cada indicador mostra só os modos que admite.")
+      ),
+      bslib::accordion_panel(
+        "Metodologia", icon = shiny::icon("flask"),
+        shiny::radioButtons(ns("versao"), "Versão NUTS", c("2024" = "24", "2013" = "13"), inline = TRUE),
+        shiny::selectInput(ns("conf"), "Nível de confiança", c("90%" = "0.90", "95%" = "0.95", "99%" = "0.99"), selected = "0.95")
+      )
+    ),
+    shiny::tags$hr(),
+    shiny::actionButton(ns("pdf"), "Imprimir perfil (PDF)", icon = shiny::icon("file-pdf"), class = "btn-outline-secondary w-100", disabled = NA),
+    shiny::helpText("O PDF entra na próxima fase.")
+  )
+}
+
+barra_server <- function(id) {
+  shiny::moduleServer(id, function(input, output, session) {
+    # Unidades do tipo escolhido.
+    shiny::observe({
+      tipos <- tipos_de(input$tipo, input$versao)
+      ops <- opcoes_unidades(tipos)
+      sel <- shiny::isolate(input$principal)
+      ids <- unlist(ops, use.names = FALSE)
+      padrao <- if (input$tipo == "uls" && "ULS Braga" %in% nome_uni(ids)) ids[nome_uni(ids) == "ULS Braga"][1] else ids[[1]]
+      shiny::updateSelectizeInput(session, "principal", choices = ops,
+                                  selected = if (!is.null(sel) && sel %in% ids) sel else padrao, server = FALSE)
+    }) |> shiny::bindEvent(input$tipo, input$versao)
+
+    ops_comp <- shiny::reactive(opcoes_comparadores(input$versao))
+    repor <- function() {
+      shiny::req(input$principal)
+      shiny::updateSelectizeInput(session, "comparadores", choices = ops_comp(),
+                                  selected = comparadores_padrao(input$principal, input$versao), server = TRUE)
+    }
+    shiny::observe(repor()) |> shiny::bindEvent(input$principal, input$versao)
+    shiny::observe(repor()) |> shiny::bindEvent(input$sugeridos)
+
+    comparadores <- shiny::reactive(setdiff(input$comparadores %||% character(0), input$principal))
+
+    shiny::observe({
+      cs <- comparadores()
+      sel <- shiny::isolate(input$referencia)
+      ref_padrao <- cs[tipo_uni(cs) %in% c("n2_24", "n2_13")][1]
+      shiny::updateSelectInput(session, "referencia", choices = c("Nenhuma" = "", stats::setNames(cs, nome_uni(cs))),
+                               selected = if (!is.null(sel) && sel %in% cs) sel else (ref_padrao %||% ""))
+    })
+
+    # Modo de partilha: só aparece se alguma unidade escolhida é uma ULS que
+    # partilha municípios.
+    partilhada <- shiny::reactive(any(c(input$principal, comparadores()) %in% uni_partilhadas()))
+    output$partilha <- shiny::renderUI({
+      if (!partilhada()) return(NULL)
+      shiny::tagList(
+        shiny::radioButtons(session$ns("modo"), "ULS que partilham municípios", MODOS_PARTILHA,
+                            selected = shiny::isolate(input$modo) %||% "inteiro"),
+        shiny::helpText("Município inteiro: a ULS conta os municípios que serve por inteiro (as partilhadas sobrepõem-se). ",
+                        "Ponderação por freguesias: cada município partilhado divide-se pela parte das suas freguesias ",
+                        "(Censos 2021; nados-vivos e óbitos de cada ano desde 2014).")
+      )
+    })
+
+    # Cada unidade guarda a sua cor enquanto estiver escolhida: retirar um
+    # comparador não pinta os outros de novo.
+    slots <- shiny::reactiveVal(character(0))
+    shiny::observe({
+      cs <- comparadores()
+      v <- shiny::isolate(slots())
+      v[!v %in% cs] <- NA_character_
+      for (n in setdiff(cs, v)) {
+        i <- which(is.na(v))[1]
+        if (is.na(i)) i <- length(v) + 1L
+        v[i] <- n
+      }
+      slots(v)
+    })
+    cores <- shiny::reactive({
+      v <- slots()
+      out <- stats::setNames(CORES[1], input$principal)
+      for (i in seq_along(v)) if (!is.na(v[i]) && v[i] != input$principal) out[v[i]] <- CORES[min(i + 1, length(CORES))]
+      out
+    })
+
+    shiny::reactive({
+      shiny::req(input$principal)
+      list(
+        principal = input$principal,
+        comparadores = comparadores(),
+        referencia = if (nzchar(input$referencia %||% "")) input$referencia else NA_character_,
+        modo = if (partilhada()) input$modo %||% "inteiro" else "inteiro",
+        versao = input$versao,
+        anos = seq.int(input$anos[[1]], input$anos[[2]]),
+        conf = as.numeric(input$conf),
+        modos = input$modos,
+        cores = cores(),
+        ind = function(cap) input[[paste0("ind_", cap)]]
+      )
+    })
+  })
+}
