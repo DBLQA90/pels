@@ -91,7 +91,7 @@ barra_ui <- function(id) {
         shiny::checkboxGroupInput(ns("modos"), NULL,
                                   c("Observado" = "obs", "Previsão" = "prev", "Planeamento" = "plan", "Mapa" = "mapa"),
                                   selected = "obs"),
-        shiny::helpText("Previsão, planeamento e mapa entram com a mortalidade. Cada indicador mostra só os modos que admite.")
+        shiny::helpText("Mapa: um separador nos indicadores que não dependem do tamanho da unidade. Previsão e planeamento entram com o capítulo da mortalidade.")
       ),
       bslib::accordion_panel(
         "Metodologia", icon = shiny::icon("flask"),
@@ -100,8 +100,17 @@ barra_ui <- function(id) {
       )
     ),
     shiny::tags$hr(),
-    shiny::actionButton(ns("pdf"), "Imprimir perfil (PDF)", icon = shiny::icon("file-pdf"), class = "btn-outline-secondary w-100", disabled = NA),
-    shiny::helpText("O PDF entra na próxima fase.")
+    if (pdf_disponivel()) {
+      shiny::tagList(
+        shiny::downloadButton(ns("pdf"), "Perfil em PDF", icon = shiny::icon("file-pdf"), class = "btn-outline-secondary w-100"),
+        shiny::helpText("Os capítulos e indicadores escolhidos, com o local, os comparadores e o período desta barra. Demora cerca de meio minuto por capítulo.")
+      )
+    } else {
+      shiny::tagList(
+        shiny::actionButton(ns("pdf_off"), "Perfil em PDF", icon = shiny::icon("file-pdf"), class = "btn-outline-secondary w-100", disabled = NA),
+        shiny::helpText("Para gerar o PDF é preciso o Quarto (vem com o RStudio; ou quarto.org).")
+      )
+    }
   )
 }
 
@@ -172,7 +181,7 @@ barra_server <- function(id) {
       out
     })
 
-    shiny::reactive({
+    escolhas <- shiny::reactive({
       shiny::req(input$principal)
       list(
         principal = input$principal,
@@ -187,5 +196,19 @@ barra_server <- function(id) {
         ind = function(cap) input[[paste0("ind_", cap)]]
       )
     })
+
+    output$pdf <- shiny::downloadHandler(
+      filename = function() nome_ficheiro("perfil", input$principal, "pdf"),
+      content = function(file) {
+        e <- escolhas()
+        ids <- unlist(lapply(capitulos()$cap, function(k) input[[paste0("ind_", k)]]), use.names = FALSE)
+        shiny::withProgress(message = "A gerar o PDF", value = 0, {
+          perfil_pdf(e, ids, file, progresso = function(i, n, nome) shiny::setProgress(i / (n + 1), detail = nome))
+          shiny::setProgress(1, detail = "A compor as páginas")
+        })
+      }
+    )
+
+    escolhas
   })
 }

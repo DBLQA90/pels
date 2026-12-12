@@ -11,6 +11,7 @@ bloco_ui <- function(id, ind) {
       bslib::popover(
         shiny::tags$a(href = "#", shiny::icon("download"), " Descarregar", class = "small"),
         title = "Descarregar",
+        shiny::tags$small(class = "text-muted", "Imagem da vista aberta (gráfico ou mapa):"), shiny::tags$br(),
         shiny::downloadLink(ns("png"), "Imagem PNG"), shiny::tags$br(),
         shiny::downloadLink(ns("svg"), "Imagem SVG"), shiny::tags$br(),
         shiny::downloadLink(ns("xlsx"), "Tabela Excel (com notas)"), shiny::tags$br(),
@@ -25,13 +26,29 @@ bloco_ui <- function(id, ind) {
                        shiny::tags$small(class = "text-muted", paste0(info$definicao, " Fonte: ", info$fonte, ".")))
     ))
   }
-  extra <- if (info$graf == "piramide") shiny::selectInput(ns("ano_pir"), "Ano", choices = NULL, width = "120px")
+  sexos <- sexos_ind(ind)
+  controlos <- shiny::div(
+    class = "d-flex gap-3 align-items-end flex-wrap",
+    if (length(sexos) > 1) shiny::radioButtons(ns("sexo"), NULL, stats::setNames(sexos, SEXOS[sexos]), inline = TRUE),
+    if (info$graf == "piramide") shiny::selectInput(ns("ano_pir"), "Ano", choices = NULL, width = "120px")
+  )
+  paineis <- list(
+    bslib::nav_panel("Gráfico", value = "graf", ggiraph::girafeOutput(ns("graf"), height = "330px")),
+    bslib::nav_panel("Tabela", value = "tab", reactable::reactableOutput(ns("tab")))
+  )
+  if (info$adim) {
+    paineis <- c(paineis, list(bslib::nav_panel(
+      "Mapa", value = "mapa",
+      shiny::div(class = "d-flex gap-3 flex-wrap",
+                 shiny::selectInput(ns("nivel"), "Nível", NIVEIS_MAPA, selected = "dentro", width = "200px"),
+                 shiny::selectInput(ns("ano_mapa"), "Ano", choices = NULL, width = "110px")),
+      ggiraph::girafeOutput(ns("mapa"), height = "400px")
+    )))
+  }
   bslib::card(
     full_screen = TRUE, cabecalho,
-    bslib::navset_card_underline(
-      bslib::nav_panel("Gráfico", extra, ggiraph::girafeOutput(ns("graf"), height = "330px")),
-      bslib::nav_panel("Tabela", reactable::reactableOutput(ns("tab")))
-    ),
+    controlos,
+    bslib::navset_card_underline(id = ns("vista"), !!!paineis),
     bslib::card_footer(shiny::tags$small(class = "text-muted", info$definicao, " ", shiny::textOutput(ns("nota"), inline = TRUE)))
   )
 }
@@ -44,15 +61,16 @@ bloco_server <- function(id, ind, escolhas) {
       e <- escolhas()
       if (info$adim) c(e$principal, e$comparadores) else e$principal
     })
+    sexo <- shiny::reactive(input$sexo %||% "HM")
 
     dados_ind <- shiny::reactive({
       e <- escolhas()
       if (info$graf == "piramide") {
         piramide(unis(), e$anos, e$modo)
       } else {
-        calcular(ind, unis(), e$anos, e$modo, conf = e$conf)
+        calcular(ind, unis(), e$anos, e$modo, sexo(), conf = e$conf)
       }
-    }) |> shiny::bindCache(ind, unis(), escolhas()$anos, escolhas()$modo, escolhas()$conf)
+    }) |> shiny::bindCache(ind, unis(), escolhas()$anos, escolhas()$modo, escolhas()$conf, sexo())
 
     if (info$graf == "piramide") {
       shiny::observe({
@@ -63,13 +81,58 @@ bloco_server <- function(id, ind, escolhas) {
       })
     }
 
+    subtitulo <- shiny::reactive({
+      e <- escolhas()
+      c_ <- if (length(sexos_ind(ind)) > 1) SEXOS[[sexo()]]
+      p <- if (any(unis() %in% uni_partilhadas())) paste0("ULS partilhadas: ", tolower(names(MODOS_PARTILHA)[match(e$modo, MODOS_PARTILHA)]))
+      out <- paste(c(c_, p), collapse = " · ")
+      if (nzchar(out)) out else NULL
+    })
+
     figura <- function(titulo) {
       e <- escolhas()
       x <- dados_ind()
+      q <- quebras_ind(ind, e$anos)
+      sub <- subtitulo()
       switch(info$graf,
-             piramide = { shiny::req(input$ano_pir); fig_piramide(x, info, e$principal, e$cores, as.integer(input$ano_pir), titulo) },
-             coluna = fig_coluna(x, info, e$principal, e$cores, titulo),
-             fig_linha(x, info, e$principal, e$cores, titulo))
+             piramide = { shiny::req(input$ano_pir); fig_piramide(x, info, e$principal, e$cores, as.integer(input$ano_pir), titulo, sub) },
+             coluna = fig_coluna(x, info, e$principal, e$cores, titulo, e$conf, q, sub),
+             fig_linha(x, info, e$principal, e$cores, titulo, e$conf, q, sub))
+    }
+
+    # Mapa: só para indicadores adimensionais, e só quando o modo está ligado.
+    if (info$adim) {
+      shiny::observe({
+        if ("mapa" %in% escolhas()$modos) {
+          bslib::nav_show("vista", "mapa")
+        } else {
+          if (identical(shiny::isolate(input$vista), "mapa")) bslib::nav_select("vista", "graf")
+          bslib::nav_hide("vista", "mapa")
+        }
+      })
+      shiny::observe({
+        x <- dados_ind()
+        anos <- sort(unique(x$ano[is.finite(x$valor)]), decreasing = TRUE)
+        sel <- shiny::isolate(input$ano_mapa)
+        shiny::updateSelectInput(session, "ano_mapa", choices = anos,
+                                 selected = if (!is.null(sel) && sel %in% anos) sel else anos[1])
+      })
+    }
+
+    unis_mapa <- shiny::reactive({
+      shiny::req(input$nivel)
+      unidades_mapa(input$nivel, escolhas()$principal, escolhas()$versao)
+    })
+
+    dados_mapa <- shiny::reactive({
+      shiny::req(input$ano_mapa)
+      e <- escolhas()
+      calcular(ind, unis_mapa()$unis, as.integer(input$ano_mapa), e$modo, sexo(), conf = e$conf)
+    }) |> shiny::bindCache(ind, unis_mapa()$unis, input$ano_mapa, escolhas()$modo, sexo(), escolhas()$conf)
+
+    figura_mapa <- function(titulo) {
+      e <- escolhas()
+      fig_mapa(dados_mapa(), info, unis_mapa()$ficheiro, e$principal, as.integer(input$ano_mapa), titulo, subtitulo())
     }
 
     sinais <- shiny::reactive({
@@ -91,17 +154,22 @@ bloco_server <- function(id, ind, escolhas) {
                           Idade = ifelse(x$idade >= 85, "85+", paste0(x$idade, "-", x$idade + 4)),
                           `População` = x$v, `%` = round(x$pct, 2), check.names = FALSE))
       }
-      tabela_descarga(x, info, sinais())
+      tabela_descarga(x, info, sinais(), escolhas()$conf, sexo())
     })
 
+    tabela_mapa <- shiny::reactive(tabela_descarga(dados_mapa(), info, NULL, escolhas()$conf, sexo()))
+
+    no_mapa <- shiny::reactive(identical(input$vista, "mapa") && info$adim)
+
     output$graf <- ggiraph::renderGirafe(girafe_pels(figura(titulo = FALSE)))
+    output$mapa <- ggiraph::renderGirafe(girafe_pels(figura_mapa(titulo = FALSE), ECRA_LARGURA, MAPA_ECRA))
 
     output$tab <- reactable::renderReactable({
       x <- dados_ind()
-      e <- escolhas()
       if (info$graf == "piramide") return(reactable::reactable(tabela(), compact = TRUE, pagination = TRUE, defaultPageSize = 18))
       s <- sinais()
-      x$txt <- paste0(formatar(x$valor, info$casas), if (!is.null(s)) ifelse(is.na(s), "", paste0(" ", SINAIS[s])) else "")
+      x$txt <- paste0(formatar(x$valor, info$casas), x$marca %||% "",
+                      if (!is.null(s)) ifelse(is.na(s), "", paste0(" ", SINAIS[s])) else "")
       anos <- sort(unique(x$ano[is.finite(x$valor)]), decreasing = TRUE)
       larga <- data.frame(Unidade = nome_uni(unique(x$uni)), check.names = FALSE)
       for (a in anos) larga[[as.character(a)]] <- x$txt[x$ano == a][match(unique(x$uni), x$uni[x$ano == a])]
@@ -112,29 +180,56 @@ bloco_server <- function(id, ind, escolhas) {
 
     output$nota <- shiny::renderText({
       e <- escolhas()
+      x <- if (info$graf != "piramide") dados_ind()
       partes <- c(
         paste0("Unidade: ", info$unidade, "."),
         if (!info$adim && length(e$comparadores) > 0) "Contagem: sem comparadores.",
         if (!is.na(e$referencia) && info$graf != "piramide" && !is.null(sinais()))
-          paste0("Na tabela, ▲ ▼ = face a ", nome_uni(e$referencia), ": acima, abaixo ou sem diferença significativa (IC ", e$conf * 100, "%)."),
-        if (any(unis() %in% uni_partilhadas())) paste0("ULS partilhadas: ", names(MODOS_PARTILHA)[match(e$modo, MODOS_PARTILHA)], ".")
+          paste0("Na tabela, ▲ ▼ = face a ", nome_uni(e$referencia), ": acima, abaixo ou sem diferença significativa (IC ",
+                 formatC(e$conf * 100, format = "fg"), "%)."),
+        if (any(unis() %in% uni_partilhadas())) paste0("ULS partilhadas: ", names(MODOS_PARTILHA)[match(e$modo, MODOS_PARTILHA)], "."),
+        if (!is.null(x) && any(nzchar(x$marca %||% ""))) paste0("‡ ", NOTA_MARCA_EV),
+        notas_sem_valor(x),
+        quebras_ind(ind, e$anos)$nota
       )
       paste(partes, collapse = " ")
     })
 
     descarga_fig <- function(fmt) shiny::downloadHandler(
-      filename = function() nome_ficheiro(ind, escolhas()$principal, fmt),
-      content = function(file) guardar_figura(figura(titulo = TRUE), file, fmt)
+      filename = function() nome_ficheiro(paste0(ind, if (no_mapa()) "_mapa"), escolhas()$principal, fmt),
+      content = function(file) {
+        if (no_mapa()) { g <- figura_mapa(titulo = TRUE); guardar_figura(g, file, fmt, altura = attr(g, "altura") %||% MAPA_ALTURA) }
+        else guardar_figura(figura(titulo = TRUE), file, fmt)
+      }
     )
     output$png <- descarga_fig("png")
     output$svg <- descarga_fig("svg")
+    tab_activa <- function() if (no_mapa()) tabela_mapa() else tabela()
     output$xlsx <- shiny::downloadHandler(
-      filename = function() nome_ficheiro(ind, escolhas()$principal, "xlsx"),
-      content = function(file) guardar_xlsx(tabela(), notas_descarga(info, escolhas()), file)
+      filename = function() nome_ficheiro(paste0(ind, if (no_mapa()) "_mapa"), escolhas()$principal, "xlsx"),
+      content = function(file) guardar_xlsx(tab_activa(), notas_descarga(info, escolhas(), sexo()), file)
     )
     output$csv <- shiny::downloadHandler(
-      filename = function() nome_ficheiro(ind, escolhas()$principal, "csv"),
-      content = function(file) guardar_csv(tabela(), file)
+      filename = function() nome_ficheiro(paste0(ind, if (no_mapa()) "_mapa"), escolhas()$principal, "csv"),
+      content = function(file) guardar_csv(tab_activa(), file)
     )
   })
+}
+
+# Porque falta um valor: uma frase por unidade e motivo, com os anos.
+notas_sem_valor <- function(x) {
+  if (is.null(x) || is.null(x$razao)) return(NULL)
+  r <- x[nzchar(x$razao) & x$razao != "sem dados", , drop = FALSE]
+  if (nrow(r) == 0) return(NULL)
+  chave <- paste(r$uni, r$razao)
+  vapply(split(r, factor(chave, levels = unique(chave))), function(g) {
+    paste0("Sem valor para ", nome_uni(g$uni[1]), " em ", anos_texto(g$ano), ": ", g$razao[1], ".")
+  }, character(1), USE.NAMES = FALSE)
+}
+
+# 1995, 1996, 1997, 2001 -> "1995-1997, 2001"
+anos_texto <- function(anos) {
+  anos <- sort(unique(anos))
+  grupos <- split(anos, cumsum(c(1, diff(anos) != 1)))
+  paste(vapply(grupos, function(g) if (length(g) == 1) as.character(g) else paste0(g[1], "-", g[length(g)]), character(1)), collapse = ", ")
 }

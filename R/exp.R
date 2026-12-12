@@ -9,36 +9,46 @@ guardar_figura <- function(g, ficheiro, formato = c("png", "svg"), largura = FIG
   invisible(ficheiro)
 }
 
-# Tabela longa para descarga: uma linha por unidade e ano.
-tabela_descarga <- function(x, info, sinais = NULL) {
+# Tabela longa para descarga: uma linha por unidade e ano. As colunas do
+# intervalo levam o nível de confiança escolhido.
+tabela_descarga <- function(x, info, sinais = NULL, conf = 0.95, sexo = "HM") {
   out <- data.frame(
     Unidade = nome_uni(x$uni), Ano = x$ano,
     Valor = round(x$valor, info$casas + 2),
     check.names = FALSE, stringsAsFactors = FALSE
   )
+  if (length(sexos_ind(info$id)) > 1) out <- cbind(out[1:2], Sexo = unname(SEXOS[sexo]), out[3])
   if (any(is.finite(x$li))) {
-    out[["IC 95% inf."]] <- round(x$li, info$casas + 2)
-    out[["IC 95% sup."]] <- round(x$ls, info$casas + 2)
+    rot <- paste0("IC ", formatC(conf * 100, format = "fg"), "%")
+    out[[paste(rot, "inf.")]] <- round(x$li, info$casas + 2)
+    out[[paste(rot, "sup.")]] <- round(x$ls, info$casas + 2)
   }
   if (any(is.finite(x$num))) {
     out$Numerador <- x$num
     out$Denominador <- x$den
   }
   if (!is.null(sinais)) out$Significancia <- sinais
+  if (any(nzchar(x$marca %||% ""))) out$Marca <- x$marca
+  if (!is.null(x$razao) && any(nzchar(x$razao))) out$`Motivo sem valor` <- x$razao
   out
 }
 
-notas_descarga <- function(info, escolhas) {
+notas_descarga <- function(info, escolhas, sexo = "HM") {
+  q <- quebras_ind(info$id, escolhas$anos)
   data.frame(
-    Campo = c("Indicador", "Unidade de medida", "Definição", "Fonte", "Local", "Comparadores",
-              "ULS que partilham municípios", "Versão NUTS", "Gerado em"),
+    Campo = c("Indicador", "Unidade de medida", "Definição", "Fonte", "Local", "Comparadores", "Sexo",
+              "ULS que partilham municípios", "Versão NUTS", "Nível de confiança",
+              if (nrow(q) > 0) paste("Quebra de série", q$ano), if (info$id %in% c("ev", "ev65")) "‡", "Gerado em"),
     Valor = c(info$nome, info$unidade, info$definicao, info$fonte, nome_uni(escolhas$principal),
-              paste(nome_uni(escolhas$comparadores), collapse = "; "),
+              paste(nome_uni(escolhas$comparadores), collapse = "; "), unname(SEXOS[sexo]),
               names(MODOS_PARTILHA)[match(escolhas$modo, MODOS_PARTILHA)],
-              paste0("20", escolhas$versao), format(Sys.time(), "%Y-%m-%d %H:%M")),
+              paste0("20", escolhas$versao), paste0(formatC(escolhas$conf * 100, format = "fg"), "%"),
+              q$nota, if (info$id %in% c("ev", "ev65")) NOTA_MARCA_EV, format(Sys.time(), "%Y-%m-%d %H:%M")),
     stringsAsFactors = FALSE
   )
 }
+
+NOTA_MARCA_EV <- "Mais de 2% dos óbitos do triénio sem idade publicada por município: repartidos pela estrutura etária dos restantes."
 
 guardar_xlsx <- function(tab, notas, ficheiro) {
   wb <- openxlsx2::wb_workbook()

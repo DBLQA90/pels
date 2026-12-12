@@ -42,3 +42,22 @@ setwd(owd)
 ref <- ref[is.finite(ref$valor), ]
 utils::write.csv(ref, file.path(raiz, "tests", "testthat", "ref", "cap_a.csv"), row.names = FALSE, fileEncoding = "UTF-8")
 message(nrow(ref), " valores de referência")
+
+# Esperança de vida (I10): os seis indicadores, triénios a terminar em 1993-2025.
+owd <- setwd(antiga)
+ev_ids <- c(life_expectancy = "ev|HM", life_expectancy_men = "ev|H", life_expectancy_women = "ev|M",
+            life_expectancy_65 = "ev65|HM", life_expectancy_65_men = "ev65|H", life_expectancy_65_women = "ev65|M")
+ref_ev <- map_dfr(casos, function(k) {
+  lookup <- env$get_nuts_lookup(k$v)
+  map_dfr(c("whole", "parish"), function(modo) {
+    x <- env$planning_life_expectancy_table(k$areas, 1993:2025, ids = names(ev_ids), lookup = lookup, mode = modo, vintage = k$v)
+    p <- strsplit(unname(ev_ids[x$indicator]), "|", fixed = TRUE)
+    tibble(area = x$area, versao = k$v, modo = ifelse(modo == "whole", "inteiro", "freguesias"),
+           id = vapply(p, `[`, "", 1), sexo = vapply(p, `[`, "", 2), ano = x$year,
+           valor = x$value, li = x$lower, ls = x$upper, marca = x$flag)
+  })
+})
+setwd(owd)
+ref_ev <- ref_ev[is.finite(ref_ev$valor), ]
+utils::write.csv(ref_ev, file.path(raiz, "tests", "testthat", "ref", "ev.csv"), row.names = FALSE, fileEncoding = "UTF-8")
+message(nrow(ref_ev), " valores de referência da esperança de vida")

@@ -86,6 +86,7 @@ media_anual <- function(m) {
 # Devolve data.frame(uni, ano, valor, li, ls, num, den).
 calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95) {
   anos <- sort(unique(as.integer(anos)))
+  if (id %in% c("ev", "ev65")) return(calcular_ev(unis, anos, modo, sexo, if (id == "ev65") 65L else 0L, conf))
   ext <- c(min(anos) - 1L, anos) # o ano anterior, para a população média
   comp <- function(nome, s = sexo) componente(nome, unis, ext, modo, s)
   num <- den <- li <- ls <- NULL
@@ -134,7 +135,7 @@ calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95)
   out <- data.frame(
     uni = rep(unis, times = length(anos)),
     ano = rep(anos, each = length(unis)),
-    valor = pega(val), li = pega(li), ls = pega(ls), num = pega(num), den = pega(den),
+    valor = pega(val), li = pega(li), ls = pega(ls), num = pega(num), den = pega(den), marca = "",
     stringsAsFactors = FALSE
   )
   out[order(match(out$uni, unis), out$ano), , drop = FALSE]

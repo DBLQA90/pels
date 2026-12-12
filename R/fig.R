@@ -27,6 +27,7 @@ tema_pels <- function(base = 10) {
       legend.title = ggplot2::element_blank(),
       legend.text = ggplot2::element_text(size = ggplot2::rel(0.9)),
       plot.title = ggplot2::element_text(face = "bold", size = ggplot2::rel(1.1)),
+      plot.subtitle = ggplot2::element_text(colour = TINTA_2, size = ggplot2::rel(0.9)),
       plot.title.position = "plot",
       plot.caption = ggplot2::element_text(colour = TINTA_2, hjust = 0, size = ggplot2::rel(0.8)),
       plot.caption.position = "plot",
@@ -43,14 +44,15 @@ formatar <- function(x, casas = 1) {
 
 # Evolução de um indicador: uma linha por unidade. `cores` é um vector nomeado
 # id -> cor; `principal` desenha-se mais grossa.
-fig_linha <- function(x, info, principal, cores, titulo = TRUE) {
+fig_linha <- function(x, info, principal, cores, titulo = TRUE, conf = 0.95, quebras = NULL, subtitulo = NULL) {
   x <- x[is.finite(x$valor), , drop = FALSE]
   x$nome <- quebrar(nome_uni(x$uni), 30)
   niveis <- unique(x$nome[order(x$uni != principal)])
   x$nome <- factor(x$nome, levels = niveis)
   cor_nome <- stats::setNames(cores[unique(x$uni[order(x$uni != principal)])], niveis)
   x$tip <- paste0(nome_uni(x$uni), "\n", x$ano, ": ", formatar(x$valor, info$casas), " ", info$unidade,
-                  ifelse(is.finite(x$li), paste0("\nIC 95%: ", formatar(x$li, info$casas), " – ", formatar(x$ls, info$casas)), ""))
+                  ifelse(is.finite(x$li), paste0("\nIC ", conf * 100, "%: ", formatar(x$li, info$casas), " – ", formatar(x$ls, info$casas)), ""),
+                  ifelse(nzchar(x$marca %||% ""), paste0(" ", x$marca), ""))
   x$esp <- ifelse(x$uni == principal, 1.1, 0.7)
   g <- ggplot2::ggplot(x, ggplot2::aes(.data$ano, .data$valor, colour = .data$nome, group = .data$nome)) +
     ggplot2::geom_line(ggplot2::aes(linewidth = .data$esp), lineend = "round") +
@@ -62,13 +64,24 @@ fig_linha <- function(x, info, principal, cores, titulo = TRUE) {
     ggplot2::scale_y_continuous(labels = function(v) formatar(v, max(0, info$casas - 1))) +
     ggplot2::labs(x = NULL, y = quebrar(info$unidade, 25), caption = paste("Fonte:", info$fonte)) +
     tema_pels()
-  if (titulo) g <- g + ggplot2::labs(title = quebrar(info$nome, 70))
+  if (!is.null(quebras) && nrow(quebras) > 0) {
+    g <- g + ggplot2::geom_vline(xintercept = quebras$ano - 0.5, linetype = "22", colour = TINTA_2, linewidth = 0.4) +
+      ggplot2::labs(caption = paste0("Fonte: ", info$fonte, ". Linha tracejada: quebra de série (",
+                                     paste0(quebras$ano - 1, "/", quebras$ano, collapse = ", "), ")."))
+  }
+  g <- titulos(g, info, titulo, subtitulo)
   if (length(niveis) == 1) g <- g + ggplot2::theme(legend.position = "none")
   g
 }
 
+titulos <- function(g, info, titulo, subtitulo) {
+  if (titulo) g <- g + ggplot2::labs(title = quebrar(info$nome, 70))
+  if (titulo && !is.null(subtitulo)) g <- g + ggplot2::labs(subtitle = subtitulo)
+  g
+}
+
 # Colunas por ano (Censos): uma barra por unidade e ano, lado a lado.
-fig_coluna <- function(x, info, principal, cores, titulo = TRUE) {
+fig_coluna <- function(x, info, principal, cores, titulo = TRUE, conf = 0.95, quebras = NULL, subtitulo = NULL) {
   x <- x[is.finite(x$valor), , drop = FALSE]
   x$nome <- quebrar(nome_uni(x$uni), 30)
   niveis <- unique(x$nome[order(x$uni != principal)])
@@ -83,14 +96,14 @@ fig_coluna <- function(x, info, principal, cores, titulo = TRUE) {
     ggplot2::scale_y_continuous(labels = function(v) formatar(v, max(0, info$casas - 1))) +
     ggplot2::labs(x = NULL, y = quebrar(info$unidade, 25), caption = paste("Fonte:", info$fonte)) +
     tema_pels()
-  if (titulo) g <- g + ggplot2::labs(title = quebrar(info$nome, 70))
+  g <- titulos(g, info, titulo, subtitulo)
   if (length(niveis) == 1) g <- g + ggplot2::theme(legend.position = "none")
   g
 }
 
 # Pirâmide etária: barras da unidade principal (homens à esquerda, mulheres à
 # direita) e, por cima, o contorno de cada comparador (% do total de cada um).
-fig_piramide <- function(x, info, principal, cores, ano, titulo = TRUE) {
+fig_piramide <- function(x, info, principal, cores, ano, titulo = TRUE, subtitulo = NULL) {
   x <- x[x$ano == ano & is.finite(x$pct), , drop = FALSE]
   x$grupo <- ifelse(x$idade >= 85, "85+", paste0(x$idade, "-", x$idade + 4))
   ordem <- unique(x$grupo[order(x$idade)])
@@ -130,7 +143,7 @@ fig_piramide <- function(x, info, principal, cores, ano, titulo = TRUE) {
     tema_pels() +
     ggplot2::theme(panel.grid.major.y = ggplot2::element_blank(),
                    panel.grid.major.x = ggplot2::element_line(colour = GRELHA, linewidth = 0.3))
-  if (titulo) g <- g + ggplot2::labs(title = paste0(info$nome, ", ", ano))
+  if (titulo) g <- g + ggplot2::labs(title = paste0(info$nome, ", ", ano), subtitle = subtitulo)
   g
 }
 

@@ -17,6 +17,7 @@ catalogo <- function() {
     x$janela <- as.integer(x$janela)
     x$adim <- x$adim == "1"
     x$plan <- x$plan == "1"
+    x$sexos <- ifelse(is.na(x$sexos), "HM", x$sexos)
     x
   })
 }
@@ -43,4 +44,25 @@ ESTADOS <- c(pronto = "Disponível", migrar = "Em migração da app actual", fal
 modos_ind <- function(id) {
   i <- ind_info(id)
   c("obs", if (i$prev != "nenhuma") "prev", if (i$plan) "plan", if (i$adim) "mapa")
+}
+
+SEXOS <- c(HM = "Ambos os sexos", H = "Homens", M = "Mulheres")
+
+sexos_ind <- function(id) strsplit(ind_info(id)$sexos, ";", fixed = TRUE)[[1]]
+
+# Quebras de série que um indicador atravessa no período: data.frame(ano, nota),
+# com `ano` o primeiro ano da série nova. Um indicador de triénio atravessa-a
+# enquanto o triénio a contém.
+quebras <- function() em_cache("cat:quebras", function() {
+  x <- ler_csv_inst("cat", "quebras.csv")
+  x$ano <- as.integer(x$ano)
+  x
+})
+
+quebras_ind <- function(id, anos) {
+  i <- ind_info(id)
+  if (is.na(i$dep) || !nzchar(i$dep)) return(quebras()[0, c("ano", "nota")])
+  q <- quebras()
+  q <- q[q$dep %in% strsplit(i$dep, ";", fixed = TRUE)[[1]], , drop = FALSE]
+  q[q$ano > min(anos) & q$ano <= max(anos), c("ano", "nota"), drop = FALSE]
 }

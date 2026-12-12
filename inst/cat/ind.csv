@@ -1,57 +1,57 @@
-id,cap,sec,ordem,nome,unidade,casas,janela,fonte,adim,prev,plan,polaridade,estado,pls,graf,definicao
-pop,A,População residente,1,População residente (estimativa),N.º,0,1,INE,0,nenhuma,0,neutra,pronto,I1,linha,População residente a 31 de Dezembro (estimativas anuais do INE).
-piramide,A,População residente,2,Pirâmide etária,%,1,1,INE,1,nenhuma,0,neutra,pronto,I3,piramide,Distribuição da população residente por sexo e grupo etário quinquenal (% do total).
-pop_censo,A,População residente,3,População residente nos Censos,N.º,0,1,INE (Censos),0,nenhuma,0,neutra,pronto,I2,coluna,População residente no momento censitário.
-var_censo,A,População residente,4,Variação da população desde o censo anterior,%,1,1,INE (Censos),1,nenhuma,0,neutra,pronto,I2,coluna,(População no censo − população no censo anterior) / população no censo anterior × 100.
-ind_env,A,Índices demográficos,1,Índice de envelhecimento,por 100 jovens,1,1,INE,1,nenhuma,0,neutra,pronto,I4,linha,População com 65 e mais anos / população com menos de 15 anos × 100.
-ind_dep_jov,A,Índices demográficos,2,Índice de dependência de jovens,por 100 em idade activa,1,1,INE,1,nenhuma,0,neutra,pronto,I5,linha,População com menos de 15 anos / população de 15-64 anos × 100.
-ind_dep_ido,A,Índices demográficos,3,Índice de dependência de idosos,por 100 em idade activa,1,1,INE,1,nenhuma,0,neutra,pronto,I6,linha,População com 65 e mais anos / população de 15-64 anos × 100.
-pct_0_14,A,Índices demográficos,4,Proporção de jovens (0-14 anos),%,1,1,INE,1,nenhuma,0,neutra,pronto,I1,linha,População com menos de 15 anos / população total × 100.
-pct_15_64,A,Índices demográficos,5,Proporção da população em idade activa (15-64 anos),%,1,1,INE,1,nenhuma,0,neutra,pronto,I1,linha,População de 15-64 anos / população total × 100.
-pct_65_mais,A,Índices demográficos,6,Proporção de idosos (65 e mais anos),%,1,1,INE,1,nenhuma,0,neutra,pronto,I1,linha,População com 65 e mais anos / população total × 100.
-pct_75_mais,A,Índices demográficos,7,Proporção de 75 e mais anos,%,1,1,INE,1,nenhuma,0,neutra,pronto,I1,linha,População com 75 e mais anos / população total × 100.
-nados,A,Natalidade,1,Nados-vivos,N.º,0,1,INE,0,nenhuma,0,neutra,pronto,I7,linha,Nados-vivos de mães residentes na unidade.
-tbn,A,Natalidade,2,Taxa bruta de natalidade,‰,1,1,INE,1,nenhuma,0,neutra,pronto,I8,linha,Nados-vivos / população média do ano × 1000.
-isf,A,Natalidade,3,Índice sintético de fecundidade,filhos por mulher,2,1,INE,1,nenhuma,0,neutra,pronto,I9,linha,"Soma das taxas de fecundidade por grupo quinquenal 15-49 × 5 (mães com menos de 15 anos em 15-19, com 50 e mais em 45-49; mulheres a meio do ano)."
-ev,A,Esperança de vida,1,Esperança de vida à nascença,anos,1,3,INE (tábuas abreviadas),1,nenhuma,0,maior_melhor,migrar,I10,linha,Número médio de anos que um recém-nascido viveria com as taxas de mortalidade por idade do triénio.
-ev65,A,Esperança de vida,2,Esperança de vida aos 65 anos,anos,1,3,INE (tábuas abreviadas),1,nenhuma,0,maior_melhor,migrar,I10,linha,Número médio de anos que viveria quem chega aos 65 com as taxas de mortalidade por idade do triénio.
-desemp,B,Situação perante o emprego,1,Desempregados inscritos no IEFP por 1000 hab. 15+,‰,1,1,IEFP,1,nenhuma,0,menor_melhor,falta,I11,linha,Desempregados inscritos no fim do mês / população residente com 15 e mais anos × 1000.
-emp_sector,B,Situação perante o emprego,2,População empregada por sector de actividade,%,1,1,INE (Censos),1,nenhuma,0,neutra,migrar,I12,barra,"Distribuição da população empregada pelos sectores primário, secundário e terciário."
-rsi,B,Suporte social,1,Beneficiários do RSI por 1000 hab. 15+,‰,1,1,INE,1,nenhuma,0,menor_melhor,migrar,I14,linha,Beneficiários do rendimento social de inserção / população com 15 e mais anos × 1000.
-pens,B,Suporte social,2,Pensionistas da segurança social por 1000 hab. 15+,‰,1,1,INE,1,nenhuma,0,neutra,migrar,I16,linha,Pensionistas da segurança social / população com 15 e mais anos × 1000.
-pens_media,B,Suporte social,3,Valor médio anual das pensões,€,0,1,INE,1,nenhuma,0,maior_melhor,migrar,I17,linha,Valor anual das pensões / número de pensionistas.
-sub_desemp,B,Suporte social,4,Beneficiários de subsídios de desemprego por 1000 hab. 15+,‰,1,1,INE / MSESS,1,nenhuma,0,menor_melhor,falta,I19,linha,Beneficiários de subsídios de desemprego / população com 15 e mais anos × 1000.
-escolaridade,B,Educação,1,População por nível de escolaridade mais elevado completo,%,1,1,INE (Censos),1,nenhuma,0,neutra,migrar,I24,barra,População por nível de escolaridade completo / população residente × 100.
-analfab,B,Educação,2,Taxa de analfabetismo,%,1,1,INE (Censos),1,nenhuma,0,menor_melhor,migrar,I26,coluna,População com 10 e mais anos que não sabe ler nem escrever / população com 10 e mais anos × 100.
-abandono,B,Educação,3,Taxa de abandono escolar,%,1,1,INE (Censos),1,nenhuma,0,menor_melhor,falta,,coluna,Residentes de 10-15 anos que saíram da escola sem o 9.º ano / residentes de 10-15 anos × 100.
-ganho,B,Economia,1,Ganho médio mensal dos trabalhadores por conta de outrem,€,0,1,INE,1,nenhuma,0,maior_melhor,migrar,I27,linha,Ganho total / número de trabalhadores por conta de outrem.
-poder_compra,B,Economia,2,Poder de compra per capita,Portugal = 100,1,1,INE,1,nenhuma,0,maior_melhor,migrar,I28,linha,Índice do poder de compra per capita (Portugal = 100).
-agua,B,Ambiente,1,Alojamentos servidos por abastecimento de água,%,1,1,INE,1,nenhuma,0,maior_melhor,falta,I61,linha,Alojamentos servidos / alojamentos familiares clássicos × 100.
-esgoto,B,Ambiente,2,Alojamentos servidos por drenagem de águas residuais,%,1,1,INE,1,nenhuma,0,maior_melhor,falta,I62,linha,Alojamentos servidos / alojamentos familiares clássicos × 100.
-agua_segura,B,Ambiente,3,Água segura,%,1,1,INE (ERSAR),1,nenhuma,0,maior_melhor,falta,I63,linha,Proporção de análises à água de consumo que cumprem os valores paramétricos.
-residuos,B,Ambiente,4,Resíduos urbanos recolhidos por habitante,kg/hab.,0,1,INE,1,nenhuma,0,menor_melhor,migrar,I64,linha,Resíduos urbanos recolhidos / população média.
-residuos_sel,B,Ambiente,5,Resíduos recolhidos selectivamente por habitante,kg/hab.,0,1,INE,1,nenhuma,0,maior_melhor,migrar,I65,linha,Resíduos recolhidos selectivamente / população média.
-crime,B,Segurança,1,Taxa de criminalidade,‰,1,1,INE (DGPJ),1,nenhuma,0,menor_melhor,falta,,linha,Crimes registados / população média × 1000.
-nasc_menor20,C,Nascimentos em idades de risco,1,Nascimentos em mães com menos de 20 anos,%,1,3,INE,1,nenhuma,0,menor_melhor,migrar,I32,linha,Nados-vivos de mães com menos de 20 anos / nados-vivos × 100 (triénio).
-nasc_35mais,C,Nascimentos em idades de risco,2,Nascimentos em mães com 35 e mais anos,%,1,3,INE,1,nenhuma,0,menor_melhor,migrar,I33,linha,Nados-vivos de mães com 35 e mais anos / nados-vivos × 100 (triénio).
-det_csp,C,Determinantes nos CSP,1,Inscritos com diagnóstico activo de tabaco; álcool; drogas; excesso de peso,%,1,1,SIM@SNS (ICPC-2),1,nenhuma,0,menor_melhor,falta,I34,barra,Utentes com diagnóstico activo ICPC-2 / utentes inscritos × 100.
-preterm,D,Nascimentos pré-termo e baixo peso,1,Nascimentos pré-termo,%,1,3,INE,1,nenhuma,0,menor_melhor,migrar,I35,linha,Nados-vivos com menos de 37 semanas / nados-vivos × 100 (triénio).
-baixo_peso,D,Nascimentos pré-termo e baixo peso,2,Baixo peso à nascença,%,1,3,INE,1,nenhuma,0,menor_melhor,migrar,I36,linha,Nados-vivos com menos de 2500 g / nados-vivos com peso conhecido × 100 (triénio).
-obitos,D,Óbitos e mortalidade geral,1,Óbitos,N.º,0,1,INE,0,mean6,0,neutra,migrar,I37,linha,Óbitos de residentes na unidade.
-tbm,D,Óbitos e mortalidade geral,2,Taxa bruta de mortalidade,‰,1,1,INE,1,mean6,1,menor_melhor,migrar,I38,linha,Óbitos / população média do ano × 1000.
-mi,D,Mortalidade infantil e componentes,1,Taxa de mortalidade infantil,‰ nados-vivos,1,3,INE,1,nenhuma,1,menor_melhor,migrar,I39,linha,Óbitos com menos de 1 ano / nados-vivos × 1000 (triénio).
-mi_neo,D,Mortalidade infantil e componentes,2,Taxa de mortalidade neonatal,‰ nados-vivos,1,3,INE,1,nenhuma,1,menor_melhor,migrar,I40,linha,Óbitos com menos de 28 dias / nados-vivos × 1000 (triénio).
-mi_neop,D,Mortalidade infantil e componentes,3,Taxa de mortalidade neonatal precoce,‰ nados-vivos,1,3,INE,1,nenhuma,1,menor_melhor,migrar,I41,linha,Óbitos com menos de 7 dias / nados-vivos × 1000 (triénio).
-mi_pos,D,Mortalidade infantil e componentes,4,Taxa de mortalidade pós-neonatal,‰ nados-vivos,1,3,INE,1,nenhuma,1,menor_melhor,migrar,I42,linha,Óbitos de 28 dias a menos de 1 ano / nados-vivos × 1000 (triénio).
-mf_tardia,D,Mortalidade infantil e componentes,5,Taxa de mortalidade fetal tardia,‰ nascimentos,1,3,INE,1,nenhuma,1,menor_melhor,migrar,I43,linha,Fetos mortos de 28 e mais semanas / (nados-vivos + fetos mortos de 28 e mais semanas) × 1000 (triénio).
-m_perinatal,D,Mortalidade infantil e componentes,6,Taxa de mortalidade perinatal,‰ nascimentos,1,3,INE,1,nenhuma,1,menor_melhor,migrar,I44,linha,(Fetos mortos de 28 e mais semanas + óbitos com menos de 7 dias) / (nados-vivos + fetos mortos) × 1000 (triénio).
-mort_prop,D,Mortalidade proporcional,1,Mortalidade proporcional por grandes grupos de causas,%,1,3,INE,1,nenhuma,0,neutra,migrar,I45,barra,Óbitos por grande grupo de causas / óbitos totais × 100 (triénio).
-mort_prop75,D,Mortalidade proporcional,2,Mortalidade proporcional por grandes grupos de causas (< 75 anos),%,1,3,INE,1,nenhuma,0,neutra,migrar,I46,barra,Óbitos com menos de 75 anos por grande grupo / óbitos com menos de 75 anos × 100 (triénio).
-mort_prop_idade,D,Mortalidade proporcional,3,Mortalidade proporcional por grupo etário,%,1,3,INE,1,nenhuma,0,neutra,falta,,barra,Óbitos por grande grupo de causas e grupo etário / óbitos do grupo etário × 100 (triénio).
-tmp75,D,Mortalidade padronizada,1,Taxa de mortalidade padronizada < 75 anos por causa,por 100 000 hab.,1,3,INE,1,inla,1,menor_melhor,migrar,,linha,"Taxa padronizada pela idade (população padrão europeia 2013), menos de 75 anos, por causa da lista sucinta europeia (triénio)."
-tmp,D,Mortalidade padronizada,2,Taxa de mortalidade padronizada por causa,por 100 000 hab.,1,3,INE,1,inla,1,menor_melhor,migrar,I57,linha,"Taxa padronizada pela idade (população padrão europeia 2013), todas as idades, por causa (triénio)."
-avpp,D,Mortalidade padronizada,3,Anos potenciais de vida perdidos (< 70 anos),por 100 000 hab. < 70,0,3,INE,1,nenhuma,0,menor_melhor,migrar,,linha,Soma dos óbitos × (70 − idade média do grupo) / população com menos de 70 anos × 100 000 (triénio).
-evitavel,D,Mortalidade padronizada,4,Mortalidade evitável (prevenção e tratamento),por 100 000 hab.,1,3,INE,1,inla,1,menor_melhor,migrar,,linha,Taxa padronizada de óbitos evitáveis com menos de 75 anos (listas OCDE/Eurostat).
-morb_csp,D,Morbilidade nos CSP,1,Inscritos com diagnóstico activo (21 diagnósticos ICPC-2),%,1,1,SIM@SNS (ICPC-2),1,nenhuma,0,menor_melhor,falta,I49,barra,Utentes com diagnóstico activo ICPC-2 / utentes inscritos × 100.
-vih,D,VIH/sida e tuberculose,1,Taxa de incidência de infecção VIH e sida,por 100 000 hab.,1,1,INSA,1,nenhuma,0,menor_melhor,falta,,linha,Casos novos / população média × 100 000.
-tb,D,VIH/sida e tuberculose,2,Taxa de incidência de tuberculose,por 100 000 hab.,1,1,DGS (SVIG-TB),1,nenhuma,0,menor_melhor,falta,,linha,Casos novos / população média × 100 000.
+id,cap,sec,ordem,nome,unidade,casas,janela,fonte,adim,prev,plan,polaridade,estado,pls,graf,sexos,dep,definicao
+pop,A,População residente,1,População residente (estimativa),N.º,0,1,INE,0,nenhuma,0,neutra,pronto,I1,linha,HM;H;M,pop,População residente a 31 de Dezembro (estimativas anuais do INE).
+piramide,A,População residente,2,Pirâmide etária,%,1,1,INE,1,nenhuma,0,neutra,pronto,I3,piramide,HM,pop,Distribuição da população residente por sexo e grupo etário quinquenal (% do total).
+pop_censo,A,População residente,3,População residente nos Censos,N.º,0,1,INE (Censos),0,nenhuma,0,neutra,pronto,I2,coluna,HM,,População residente no momento censitário.
+var_censo,A,População residente,4,Variação da população desde o censo anterior,%,1,1,INE (Censos),1,nenhuma,0,neutra,pronto,I2,coluna,HM,,(População no censo − população no censo anterior) / população no censo anterior × 100.
+ind_env,A,Índices demográficos,1,Índice de envelhecimento,por 100 jovens,1,1,INE,1,nenhuma,0,neutra,pronto,I4,linha,HM,pop,População com 65 e mais anos / população com menos de 15 anos × 100.
+ind_dep_jov,A,Índices demográficos,2,Índice de dependência de jovens,por 100 em idade activa,1,1,INE,1,nenhuma,0,neutra,pronto,I5,linha,HM,pop,População com menos de 15 anos / população de 15-64 anos × 100.
+ind_dep_ido,A,Índices demográficos,3,Índice de dependência de idosos,por 100 em idade activa,1,1,INE,1,nenhuma,0,neutra,pronto,I6,linha,HM,pop,População com 65 e mais anos / população de 15-64 anos × 100.
+pct_0_14,A,Índices demográficos,4,Proporção de jovens (0-14 anos),%,1,1,INE,1,nenhuma,0,neutra,pronto,I1,linha,HM,pop,População com menos de 15 anos / população total × 100.
+pct_15_64,A,Índices demográficos,5,Proporção da população em idade activa (15-64 anos),%,1,1,INE,1,nenhuma,0,neutra,pronto,I1,linha,HM,pop,População de 15-64 anos / população total × 100.
+pct_65_mais,A,Índices demográficos,6,Proporção de idosos (65 e mais anos),%,1,1,INE,1,nenhuma,0,neutra,pronto,I1,linha,HM,pop,População com 65 e mais anos / população total × 100.
+pct_75_mais,A,Índices demográficos,7,Proporção de 75 e mais anos,%,1,1,INE,1,nenhuma,0,neutra,pronto,I1,linha,HM,pop,População com 75 e mais anos / população total × 100.
+nados,A,Natalidade,1,Nados-vivos,N.º,0,1,INE,0,nenhuma,0,neutra,pronto,I7,linha,HM,,Nados-vivos de mães residentes na unidade.
+tbn,A,Natalidade,2,Taxa bruta de natalidade,‰,1,1,INE,1,nenhuma,0,neutra,pronto,I8,linha,HM,pop,Nados-vivos / população média do ano × 1000.
+isf,A,Natalidade,3,Índice sintético de fecundidade,filhos por mulher,2,1,INE,1,nenhuma,0,neutra,pronto,I9,linha,HM,pop,"Soma das taxas de fecundidade por grupo quinquenal 15-49 × 5 (mães com menos de 15 anos em 15-19, com 50 e mais em 45-49; mulheres a meio do ano)."
+ev,A,Esperança de vida,1,Esperança de vida à nascença,anos,1,3,INE (tábuas abreviadas),1,nenhuma,0,maior_melhor,pronto,I10,linha,HM;H;M,pop,Número médio de anos que um recém-nascido viveria com as taxas de mortalidade por idade do triénio.
+ev65,A,Esperança de vida,2,Esperança de vida aos 65 anos,anos,1,3,INE (tábuas abreviadas),1,nenhuma,0,maior_melhor,pronto,I10,linha,HM;H;M,pop,Número médio de anos que viveria quem chega aos 65 com as taxas de mortalidade por idade do triénio.
+desemp,B,Situação perante o emprego,1,Desempregados inscritos no IEFP por 1000 hab. 15+,‰,1,1,IEFP,1,nenhuma,0,menor_melhor,falta,I11,linha,HM;H;M,pop,Desempregados inscritos no fim do mês / população residente com 15 e mais anos × 1000.
+emp_sector,B,Situação perante o emprego,2,População empregada por sector de actividade,%,1,1,INE (Censos),1,nenhuma,0,neutra,migrar,I12,barra,HM,,"Distribuição da população empregada pelos sectores primário, secundário e terciário."
+rsi,B,Suporte social,1,Beneficiários do RSI por 1000 hab. 15+,‰,1,1,INE,1,nenhuma,0,menor_melhor,migrar,I14,linha,HM,pop,Beneficiários do rendimento social de inserção / população com 15 e mais anos × 1000.
+pens,B,Suporte social,2,Pensionistas da segurança social por 1000 hab. 15+,‰,1,1,INE,1,nenhuma,0,neutra,migrar,I16,linha,HM,pop,Pensionistas da segurança social / população com 15 e mais anos × 1000.
+pens_media,B,Suporte social,3,Valor médio anual das pensões,€,0,1,INE,1,nenhuma,0,maior_melhor,migrar,I17,linha,HM,,Valor anual das pensões / número de pensionistas.
+sub_desemp,B,Suporte social,4,Beneficiários de subsídios de desemprego por 1000 hab. 15+,‰,1,1,INE / MSESS,1,nenhuma,0,menor_melhor,falta,I19,linha,HM,pop,Beneficiários de subsídios de desemprego / população com 15 e mais anos × 1000.
+escolaridade,B,Educação,1,População por nível de escolaridade mais elevado completo,%,1,1,INE (Censos),1,nenhuma,0,neutra,migrar,I24,barra,HM,,População por nível de escolaridade completo / população residente × 100.
+analfab,B,Educação,2,Taxa de analfabetismo,%,1,1,INE (Censos),1,nenhuma,0,menor_melhor,migrar,I26,coluna,HM,,População com 10 e mais anos que não sabe ler nem escrever / população com 10 e mais anos × 100.
+abandono,B,Educação,3,Taxa de abandono escolar,%,1,1,INE (Censos),1,nenhuma,0,menor_melhor,falta,,coluna,HM,,Residentes de 10-15 anos que saíram da escola sem o 9.º ano / residentes de 10-15 anos × 100.
+ganho,B,Economia,1,Ganho médio mensal dos trabalhadores por conta de outrem,€,0,1,INE,1,nenhuma,0,maior_melhor,migrar,I27,linha,HM,,Ganho total / número de trabalhadores por conta de outrem.
+poder_compra,B,Economia,2,Poder de compra per capita,Portugal = 100,1,1,INE,1,nenhuma,0,maior_melhor,migrar,I28,linha,HM,,Índice do poder de compra per capita (Portugal = 100).
+agua,B,Ambiente,1,Alojamentos servidos por abastecimento de água,%,1,1,INE,1,nenhuma,0,maior_melhor,falta,I61,linha,HM,,Alojamentos servidos / alojamentos familiares clássicos × 100.
+esgoto,B,Ambiente,2,Alojamentos servidos por drenagem de águas residuais,%,1,1,INE,1,nenhuma,0,maior_melhor,falta,I62,linha,HM,,Alojamentos servidos / alojamentos familiares clássicos × 100.
+agua_segura,B,Ambiente,3,Água segura,%,1,1,INE (ERSAR),1,nenhuma,0,maior_melhor,falta,I63,linha,HM,,Proporção de análises à água de consumo que cumprem os valores paramétricos.
+residuos,B,Ambiente,4,Resíduos urbanos recolhidos por habitante,kg/hab.,0,1,INE,1,nenhuma,0,menor_melhor,migrar,I64,linha,HM,pop,Resíduos urbanos recolhidos / população média.
+residuos_sel,B,Ambiente,5,Resíduos recolhidos selectivamente por habitante,kg/hab.,0,1,INE,1,nenhuma,0,maior_melhor,migrar,I65,linha,HM,pop,Resíduos recolhidos selectivamente / população média.
+crime,B,Segurança,1,Taxa de criminalidade,‰,1,1,INE (DGPJ),1,nenhuma,0,menor_melhor,falta,,linha,HM,pop,Crimes registados / população média × 1000.
+nasc_menor20,C,Nascimentos em idades de risco,1,Nascimentos em mães com menos de 20 anos,%,1,3,INE,1,nenhuma,0,menor_melhor,migrar,I32,linha,HM,,Nados-vivos de mães com menos de 20 anos / nados-vivos × 100 (triénio).
+nasc_35mais,C,Nascimentos em idades de risco,2,Nascimentos em mães com 35 e mais anos,%,1,3,INE,1,nenhuma,0,menor_melhor,migrar,I33,linha,HM,,Nados-vivos de mães com 35 e mais anos / nados-vivos × 100 (triénio).
+det_csp,C,Determinantes nos CSP,1,Inscritos com diagnóstico activo de tabaco; álcool; drogas; excesso de peso,%,1,1,SIM@SNS (ICPC-2),1,nenhuma,0,menor_melhor,falta,I34,barra,HM,,Utentes com diagnóstico activo ICPC-2 / utentes inscritos × 100.
+preterm,D,Nascimentos pré-termo e baixo peso,1,Nascimentos pré-termo,%,1,3,INE,1,nenhuma,0,menor_melhor,migrar,I35,linha,HM,,Nados-vivos com menos de 37 semanas / nados-vivos × 100 (triénio).
+baixo_peso,D,Nascimentos pré-termo e baixo peso,2,Baixo peso à nascença,%,1,3,INE,1,nenhuma,0,menor_melhor,migrar,I36,linha,HM,,Nados-vivos com menos de 2500 g / nados-vivos com peso conhecido × 100 (triénio).
+obitos,D,Óbitos e mortalidade geral,1,Óbitos,N.º,0,1,INE,0,mean6,0,neutra,migrar,I37,linha,HM,,Óbitos de residentes na unidade.
+tbm,D,Óbitos e mortalidade geral,2,Taxa bruta de mortalidade,‰,1,1,INE,1,mean6,1,menor_melhor,migrar,I38,linha,HM;H;M,pop,Óbitos / população média do ano × 1000.
+mi,D,Mortalidade infantil e componentes,1,Taxa de mortalidade infantil,‰ nados-vivos,1,3,INE,1,nenhuma,1,menor_melhor,migrar,I39,linha,HM,,Óbitos com menos de 1 ano / nados-vivos × 1000 (triénio).
+mi_neo,D,Mortalidade infantil e componentes,2,Taxa de mortalidade neonatal,‰ nados-vivos,1,3,INE,1,nenhuma,1,menor_melhor,migrar,I40,linha,HM,,Óbitos com menos de 28 dias / nados-vivos × 1000 (triénio).
+mi_neop,D,Mortalidade infantil e componentes,3,Taxa de mortalidade neonatal precoce,‰ nados-vivos,1,3,INE,1,nenhuma,1,menor_melhor,migrar,I41,linha,HM,,Óbitos com menos de 7 dias / nados-vivos × 1000 (triénio).
+mi_pos,D,Mortalidade infantil e componentes,4,Taxa de mortalidade pós-neonatal,‰ nados-vivos,1,3,INE,1,nenhuma,1,menor_melhor,migrar,I42,linha,HM,,Óbitos de 28 dias a menos de 1 ano / nados-vivos × 1000 (triénio).
+mf_tardia,D,Mortalidade infantil e componentes,5,Taxa de mortalidade fetal tardia,‰ nascimentos,1,3,INE,1,nenhuma,1,menor_melhor,migrar,I43,linha,HM,,Fetos mortos de 28 e mais semanas / (nados-vivos + fetos mortos de 28 e mais semanas) × 1000 (triénio).
+m_perinatal,D,Mortalidade infantil e componentes,6,Taxa de mortalidade perinatal,‰ nascimentos,1,3,INE,1,nenhuma,1,menor_melhor,migrar,I44,linha,HM,,(Fetos mortos de 28 e mais semanas + óbitos com menos de 7 dias) / (nados-vivos + fetos mortos) × 1000 (triénio).
+mort_prop,D,Mortalidade proporcional,1,Mortalidade proporcional por grandes grupos de causas,%,1,3,INE,1,nenhuma,0,neutra,migrar,I45,barra,HM,,Óbitos por grande grupo de causas / óbitos totais × 100 (triénio).
+mort_prop75,D,Mortalidade proporcional,2,Mortalidade proporcional por grandes grupos de causas (< 75 anos),%,1,3,INE,1,nenhuma,0,neutra,migrar,I46,barra,HM,,Óbitos com menos de 75 anos por grande grupo / óbitos com menos de 75 anos × 100 (triénio).
+mort_prop_idade,D,Mortalidade proporcional,3,Mortalidade proporcional por grupo etário,%,1,3,INE,1,nenhuma,0,neutra,falta,,barra,HM,,Óbitos por grande grupo de causas e grupo etário / óbitos do grupo etário × 100 (triénio).
+tmp75,D,Mortalidade padronizada,1,Taxa de mortalidade padronizada < 75 anos por causa,por 100 000 hab.,1,3,INE,1,inla,1,menor_melhor,migrar,,linha,HM;H;M,pop,"Taxa padronizada pela idade (população padrão europeia 2013), menos de 75 anos, por causa da lista sucinta europeia (triénio)."
+tmp,D,Mortalidade padronizada,2,Taxa de mortalidade padronizada por causa,por 100 000 hab.,1,3,INE,1,inla,1,menor_melhor,migrar,I57,linha,HM;H;M,pop,"Taxa padronizada pela idade (população padrão europeia 2013), todas as idades, por causa (triénio)."
+avpp,D,Mortalidade padronizada,3,Anos potenciais de vida perdidos (< 70 anos),por 100 000 hab. < 70,0,3,INE,1,nenhuma,0,menor_melhor,migrar,,linha,HM,pop,Soma dos óbitos × (70 − idade média do grupo) / população com menos de 70 anos × 100 000 (triénio).
+evitavel,D,Mortalidade padronizada,4,Mortalidade evitável (prevenção e tratamento),por 100 000 hab.,1,3,INE,1,inla,1,menor_melhor,migrar,,linha,HM,pop,Taxa padronizada de óbitos evitáveis com menos de 75 anos (listas OCDE/Eurostat).
+morb_csp,D,Morbilidade nos CSP,1,Inscritos com diagnóstico activo (21 diagnósticos ICPC-2),%,1,1,SIM@SNS (ICPC-2),1,nenhuma,0,menor_melhor,falta,I49,barra,HM,,Utentes com diagnóstico activo ICPC-2 / utentes inscritos × 100.
+vih,D,VIH/sida e tuberculose,1,Taxa de incidência de infecção VIH e sida,por 100 000 hab.,1,1,INSA,1,nenhuma,0,menor_melhor,falta,,linha,HM,,Casos novos / população média × 100 000.
+tb,D,VIH/sida e tuberculose,2,Taxa de incidência de tuberculose,por 100 000 hab.,1,1,DGS (SVIG-TB),1,nenhuma,0,menor_melhor,falta,,linha,HM,,Casos novos / população média × 100 000.

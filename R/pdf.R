@@ -1,0 +1,235 @@
+# Perfil em PDF, com a estrutura do Perfil Local de Saúde: capa, capítulos e
+# secções, e por indicador o gráfico, uma tabela dos anos mais recentes, a
+# definição, a fonte e as notas. As figuras são as mesmas das descargas.
+#
+# O R escreve um .qmd em markdown simples (sem código) e o Quarto converte-o
+# em PDF com o Typst, que vem com o Quarto: não é preciso LaTeX. O Quarto vem
+# também dentro do RStudio e do Positron; quarto_bin() procura-o lá quando
+# não está no PATH.
+
+quarto_bin <- function() {
+  env <- Sys.getenv("QUARTO_PATH")
+  candidatos <- c(
+    env, Sys.which("quarto"),
+    # Linux
+    "/usr/lib/rstudio/resources/app/bin/quarto/bin/quarto",
+    "/usr/lib/rstudio-server/bin/quarto/bin/quarto",
+    "/usr/share/positron/resources/app/quarto/bin/quarto",
+    "/opt/quarto/bin/quarto",
+    # macOS
+    "/Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto",
+    "/Applications/Positron.app/Contents/Resources/app/quarto/bin/quarto",
+    "/Applications/quarto/bin/quarto",
+    # Windows
+    file.path(Sys.getenv("ProgramFiles"), "RStudio", "resources", "app", "bin", "quarto", "bin", "quarto.exe"),
+    file.path(Sys.getenv("ProgramFiles"), "Quarto", "bin", "quarto.exe"),
+    file.path(Sys.getenv("LOCALAPPDATA"), "Programs", "Quarto", "bin", "quarto.exe"),
+    file.path(Sys.getenv("LOCALAPPDATA"), "Programs", "Positron", "resources", "app", "quarto", "bin", "quarto.exe")
+  )
+  candidatos <- candidatos[nzchar(candidatos)]
+  ok <- candidatos[file.exists(candidatos)]
+  if (length(ok) == 0) return(NULL)
+  normalizePath(ok[[1]], winslash = "/")
+}
+
+pdf_disponivel <- function() !is.null(quarto_bin())
+
+# Primeira fonte sem serifa instalada (o Typst usa-a no corpo do texto).
+fonte_pdf <- function() {
+  inst <- unique(systemfonts::system_fonts()$family)
+  pref <- c("Segoe UI", "Noto Sans", "Source Sans 3", "Open Sans", "DejaVu Sans", "Arial", "Helvetica", "Liberation Sans")
+  pref[pref %in% inst][1] %||% "DejaVu Sans"
+}
+
+# Escapar texto para markdown do Quarto.
+md <- function(x) gsub("([\\\\*_#`\\[\\]<>@$|~])", "\\\\\\1", x, perl = TRUE)
+
+# Tabela markdown (pipe) com a primeira coluna à esquerda e as outras à direita.
+tabela_md <- function(t) {
+  cab <- paste0("| ", paste(md(names(t)), collapse = " | "), " |")
+  ali <- paste0("|", paste(c(":---", rep("---:", ncol(t) - 1)), collapse = "|"), "|")
+  linhas <- apply(t, 1, function(r) paste0("| ", paste(md(ifelse(is.na(r), "", r)), collapse = " | "), " |"))
+  c(cab, ali, linhas)
+}
+
+# Tabela larga dos últimos `n` anos com valor, com marcas e sinais.
+tabela_recente <- function(x, info, sinais = NULL, n = 6) {
+  x$txt <- paste0(formatar(x$valor, info$casas), x$marca %||% "",
+                  if (!is.null(sinais)) ifelse(is.na(sinais), "", paste0(" ", SINAIS[sinais])) else "")
+  anos <- utils::tail(sort(unique(x$ano[is.finite(x$valor)])), n)
+  u <- unique(x$uni)
+  t <- data.frame(Unidade = nome_uni(u), check.names = FALSE)
+  for (a in anos) t[[as.character(a)]] <- x$txt[x$ano == a][match(u, x$uni[x$ano == a])]
+  t
+}
+
+# Bloco que o Typst não parte entre páginas: o título fica com o gráfico e o
+# gráfico com a tabela.
+bloco_typst <- function(linhas) {
+  c("```{=typst}", "#block(breakable: false, width: 100%)[", "```", "", linhas, "", "```{=typst}", "]", "```", "")
+}
+
+# Um indicador: figura(s) em `pasta`, e as linhas de markdown. `antes` são
+# os títulos de capítulo ou secção que o precedem, para não ficarem sozinhos
+# no fim de uma página.
+seccao_indicador <- function(id, e, pasta, mapa = FALSE, antes = character(0)) {
+  info <- ind_info(id)
+  unis <- if (info$adim) c(e$principal, e$comparadores) else e$principal
+  q <- quebras_ind(id, e$anos)
+  linhas <- c(antes, paste0("### ", md(info$nome)), "")
+  if (info$estado != "pronto") {
+    return(bloco_typst(c(linhas, paste0("*", md(ESTADOS[[info$estado]]), ".* ", md(info$definicao), " Fonte: ", md(info$fonte), "."))))
+  }
+  sub <- if (length(sexos_ind(id)) > 1) SEXOS[["HM"]]
+  if (info$graf == "piramide") {
+    x <- piramide(unis, e$anos, e$modo)
+    ano <- max(x$ano[is.finite(x$v)])
+    g <- fig_piramide(x, info, e$principal, e$cores, ano, titulo = FALSE)
+    tab <- NULL
+    notas <- character(0)
+  } else {
+    x <- calcular(id, unis, e$anos, e$modo, "HM", e$conf)
+    if (!any(is.finite(x$valor))) return(bloco_typst(c(linhas, "*Sem dados no período escolhido.*")))
+    g <- switch(info$graf,
+                coluna = fig_coluna(x, info, e$principal, e$cores, FALSE, e$conf, q),
+                fig_linha(x, info, e$principal, e$cores, FALSE, e$conf, q))
+    s <- NULL
+    if (!is.na(e$referencia) && e$referencia %in% x$uni) {
+      ref <- x$valor[x$uni == e$referencia][match(x$ano, x$ano[x$uni == e$referencia])]
+      s <- significancia(x$li, x$ls, ref)
+      s[x$uni == e$referencia] <- NA_character_
+    }
+    tab <- tabela_recente(x, info, s)
+    notas <- c(if (any(nzchar(x$marca))) paste0("‡ ", NOTA_MARCA_EV), notas_sem_valor(x))
+  }
+  f <- paste0(id, ".png")
+  guardar_figura(g, file.path(pasta, f), "png")
+  linhas <- c(linhas, paste0("![](", f, "){width=95%}"), "")
+  # As notas de quebra de série vão por extenso nas notas metodológicas.
+  nota_q <- if (nrow(q) > 0) paste0("Quebra de série em ", paste(q$ano, collapse = " e "), " (ver notas metodológicas).")
+  rodape <- paste(c(paste0("**Definição.** ", md(info$definicao)), paste0("**Fonte.** ", md(info$fonte), "."),
+                    md(notas), md(nota_q)), collapse = " ")
+  texto <- c(if (!is.null(tab)) c(paste0("*", md(info$unidade), if (!is.null(sub)) paste0(", ", md(tolower(sub))), "*"), "",
+                                  tabela_md(tab), ""), rodape)
+  com_mapa <- mapa && info$adim && info$graf != "piramide"
+  if (!com_mapa) return(bloco_typst(c(linhas, texto)))
+  # Ao lado do mapa cabem menos anos.
+  if (!is.null(tab) && ncol(tab) > 5) {
+    tab <- tab[, c(1, (ncol(tab) - 3):ncol(tab)), drop = FALSE]
+    texto <- c(paste0("*", md(info$unidade), if (!is.null(sub)) paste0(", ", md(tolower(sub))), "*"), "", tabela_md(tab), "", rodape)
+  }
+  # Com mapa: tabela e notas à esquerda, mapa à direita, debaixo do gráfico.
+  nivel <- if (sum(geo_pert()$uni == e$principal) > 1) "dentro" else "n3"
+  mu <- unidades_mapa(nivel, e$principal, e$versao)
+  v <- NULL
+  for (ano in utils::head(sort(unique(x$ano[is.finite(x$valor)]), decreasing = TRUE), 5)) {
+    v <- calcular(id, mu$unis, ano, e$modo, "HM", e$conf)
+    if (any(is.finite(v$valor))) break
+  }
+  if (is.null(v) || !any(is.finite(v$valor))) return(bloco_typst(c(linhas, texto)))
+  gm <- fig_mapa(v, info, mu$ficheiro, e$principal, ano, titulo = FALSE)
+  fm <- paste0(id, "_mapa.png")
+  guardar_figura(gm, file.path(pasta, fm), "png", largura = 10, altura = attr(gm, "altura") * 10 / FIG_LARGURA)
+  rot <- names(NIVEIS_MAPA)[match(nivel, NIVEIS_MAPA)]
+  bloco_typst(c(linhas,
+                "```{=typst}", "#grid(columns: (1.6fr, 1fr), column-gutter: 1.2em, [", "```", "", texto, "",
+                "```{=typst}", "], [", "```", "",
+                paste0("*", ano, ", ", tolower(rot), "*"), "", paste0("![](", fm, "){width=100%}"), "",
+                "```{=typst}", "])", "```"))
+}
+
+# Escreve o .qmd e as figuras em `pasta`; devolve o caminho do .qmd.
+escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL) {
+  dir.create(pasta, showWarnings = FALSE, recursive = TRUE)
+  caps <- capitulos()
+  # Só os indicadores já calculados: os outros estão na ficha técnica.
+  ids <- ids[ids %in% catalogo()$id[catalogo()$estado == "pronto"]]
+  if (length(ids) == 0) stop("Nenhum indicador disponível escolhido.", call. = FALSE)
+  comp <- if (length(e$comparadores) > 0) paste(nome_uni(e$comparadores), collapse = ", ") else "nenhum"
+  yaml <- c(
+    "---",
+    paste0('title: "Perfil Local de Saúde"'),
+    paste0('subtitle: "', gsub('"', "'", nome_uni(e$principal)), '"'),
+    paste0('date: "', format(Sys.Date()), '"'),
+    'date-format: "DD/MM/YYYY"',
+    "lang: pt",
+    "format:",
+    "  typst:",
+    "    papersize: a4",
+    "    margin:",
+    "      x: 1.8cm",
+    "      y: 2cm",
+    "    fontsize: 10pt",
+    paste0('    mainfont: "', fonte_pdf(), '"'),
+    "    toc: true",
+    "    toc-depth: 2",
+    "    toc-title: \"Índice\"",
+    "---", ""
+  )
+  partilha <- any(c(e$principal, e$comparadores) %in% uni_partilhadas())
+  intro <- c(
+    "## Sobre este perfil {.unnumbered}", "",
+    paste0("**Local:** ", md(nome_uni(e$principal)), ". **Comparadores:** ", md(comp), ". ",
+           "**Período:** ", min(e$anos), "–", max(e$anos), ". **Versão NUTS:** 20", e$versao, ". ",
+           "**Nível de confiança:** ", formatC(e$conf * 100, format = "fg"), "%."),
+    "",
+    if (!is.na(e$referencia)) c(paste0("Nas tabelas, ", SINAIS[["sup"]], " e ", SINAIS[["inf"]], " marcam os valores significativamente ",
+                                       "acima e abaixo de ", md(nome_uni(e$referencia)), "; ", SINAIS[["sem"]],
+                                       " sem diferença significativa."), ""),
+    if (partilha) c(paste0("**ULS que partilham municípios:** ", tolower(names(MODOS_PARTILHA)[match(e$modo, MODOS_PARTILHA)]), "."), ""),
+    "Os comparadores entram só nos indicadores que não dependem do tamanho da unidade (taxas, proporções, índices).", "",
+    "{{< pagebreak >}}", ""
+  )
+  corpo <- character(0)
+  todos <- ids
+  n <- length(todos)
+  i <- 0L
+  for (k in caps$cap) {
+    x <- ind_do_cap(k)
+    x <- x[x$id %in% ids, , drop = FALSE]
+    if (nrow(x) == 0) next
+    ci <- caps[caps$cap == k, ]
+    antes <- c(paste0("# ", md(ci$nome)), "", paste0("*", md(ci$pergunta), "*"), "")
+    for (s in unique(x$sec)) {
+      antes <- c(antes, paste0("## ", md(s)), "")
+      for (id in x$id[x$sec == s]) {
+        i <- i + 1L
+        progresso(i, n, ind_info(id)$nome)
+        corpo <- c(corpo, seccao_indicador(id, e, pasta, mapa = "mapa" %in% e$modos, antes = antes))
+        antes <- character(0)
+      }
+    }
+    corpo <- c(corpo, "{{< pagebreak >}}", "")
+  }
+  qs <- quebras()
+  fim <- c(
+    "# Notas metodológicas {.unnumbered}", "",
+    "Taxas e proporções calculam-se somando numeradores e denominadores dos municípios de cada unidade; para Portugal e o Continente usam-se os valores publicados pelo INE. ",
+    "A população de cada ano é a média das estimativas a 31 de dezembro do ano anterior e do próprio ano.", "",
+    "Esperança de vida: tábua abreviada (método de Chiang II), triénio terminado no ano indicado; sem valor quando o intervalo de confiança passa de 20 anos.", "",
+    paste0("Quebras de série: ", paste(md(unique(qs$nota)), collapse = " ")), "",
+    paste0("Gerado pela aplicação pels em ", format(Sys.time(), "%d/%m/%Y %H:%M"), ".")
+  )
+  qmd <- file.path(pasta, "perfil.qmd")
+  writeLines(enc2utf8(c(yaml, intro, corpo, fim)), qmd, useBytes = TRUE)
+  qmd
+}
+
+#' Gera o perfil em PDF.
+#'
+#' `e` é a lista de escolhas da barra lateral (principal, comparadores,
+#' referencia, modo, versao, anos, conf, modos, cores) e `ids` os indicadores.
+perfil_pdf <- function(e, ids, ficheiro, progresso = function(i, n, nome) NULL) {
+  q <- quarto_bin()
+  if (is.null(q)) stop("Não encontrei o Quarto. Instale-o (quarto.org) ou indique o caminho em QUARTO_PATH.", call. = FALSE)
+  pasta <- tempfile("perfil_")
+  on.exit(unlink(pasta, recursive = TRUE), add = TRUE)
+  qmd <- escrever_perfil(e, ids, pasta, progresso)
+  dir_antiga <- setwd(pasta)
+  on.exit(setwd(dir_antiga), add = TRUE, after = FALSE)
+  saida <- suppressWarnings(system2(q, c("render", "perfil.qmd", "--to", "typst", "--quiet"), stdout = TRUE, stderr = TRUE))
+  pdf <- file.path(pasta, "perfil.pdf")
+  if (!file.exists(pdf)) stop("O Quarto não gerou o PDF:\n", paste(utils::tail(saida, 20), collapse = "\n"), call. = FALSE)
+  file.copy(pdf, ficheiro, overwrite = TRUE)
+  invisible(ficheiro)
+}
