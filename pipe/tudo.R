@@ -17,10 +17,10 @@ arg <- function(n, padrao) {
 }
 raiz <- normalizePath(arg("raiz", "."), mustWork = TRUE)
 renovar <- as.numeric(arg("renovar", "Inf"))
-so <- strsplit(arg("so", "geo,mapas,pop,pop_r2020,nasc,peri,censo,obit,obit_causa,pesos,csp,recursos,contexto"), ",")[[1]]
+so <- strsplit(arg("so", "geo,mapas,pop,pop_r2020,nasc,peri,censo,obit,obit_causa,pesos,csp,recursos,contexto,periodos"), ",")[[1]]
 dir.create(file.path(raiz, "inst", "dados"), showWarnings = FALSE, recursive = TRUE)
 
-for (f in c("ine", "geo", "dem", "peri", "obit", "pesos", "sns", "recursos", "contexto")) source(file.path("pipe", paste0(f, ".R")))
+for (f in c("ine", "geo", "dem", "peri", "obit", "pesos", "sns", "recursos", "contexto", "periodos")) source(file.path("pipe", paste0(f, ".R")))
 passo <- function(n, f) {
   if (!n %in% so) return(invisible())
   t0 <- Sys.time()
@@ -41,4 +41,5 @@ passo("pesos", function() construir_pesos(raiz))
 passo("csp", function() construir_csp(raiz))
 passo("recursos", function() construir_recursos(raiz, renovar))
 passo("contexto", function() construir_contexto(raiz, renovar))
+passo("periodos", function() construir_periodos(raiz))
 writeLines(format(Sys.time(), "%Y-%m-%d %H:%M"), file.path(raiz, "inst", "dados", "construido.txt"))

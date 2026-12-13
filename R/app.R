@@ -162,6 +162,10 @@ ficha_ui <- function() {
                shiny::tags$ul(lapply(names(NOTAS_MARCA), function(m) shiny::tags$li(shiny::tags$strong(m), " ", NOTAS_MARCA[[m]]))),
                shiny::tags$p(class = "text-muted small", paste0("Dados: versão ", versao_dados()$tag, "."))),
     shiny::tags$h3(class = "mt-4", "Indicadores"),
+    shiny::div(class = "d-flex gap-3 align-items-center mb-2",
+               shiny::downloadButton("ficha_dsia", "Fichas no modelo da DSIA (Excel)", icon = shiny::icon("file-excel"),
+                                     class = "btn-outline-secondary btn-sm"),
+               shiny::tags$small(class = "text-muted", "Abra um indicador (▸) para ver a ficha completa.")),
     reactable::reactableOutput("ficha")
   )
 }
@@ -181,11 +185,21 @@ tabela_ficha <- function() {
                   PLS = x$pls, Unidade = x$unidade,
                   `Período` = ifelse(!is.na(x$janela) & as.integer(x$janela) > 1, "Triénio", "Ano"),
                   Sexo = gsub(";", ", ", x$sexos), Polaridade = unname(POLARIDADES[x$polaridade]),
-                  `Definição` = x$definicao, Fonte = x$fonte, `Quebras de série` = qs,
+                  `Definição` = x$definicao, Fonte = x$fonte, `Quebras de série` = unname(qs),
                   Estado = unname(ESTADOS[x$estado]), check.names = FALSE)
-  reactable::reactable(t, groupBy = "Capítulo", searchable = TRUE, compact = TRUE, pagination = FALSE,
+  # A ficha completa (campos do modelo da DSIA) ao abrir a linha.
+  d <- ficha_dsia()
+  mostrar <- setdiff(names(d), c("ID do indicador", "Indicador", "Conceito / Definição", "Unidade de medida", "Fonte / Sistema de Informação"))
+  detalhe <- function(i) {
+    r <- d[i, mostrar]
+    r <- r[, vapply(r, function(v) nzchar(v), logical(1)), drop = FALSE]
+    shiny::tags$dl(class = "row small px-4 py-2 mb-0", style = "max-width: 64rem; white-space: normal",
+                   lapply(names(r), function(n) shiny::tagList(shiny::tags$dt(class = "col-sm-3 fw-normal text-muted", n),
+                                                               shiny::tags$dd(class = "col-sm-9 mb-1", r[[n]]))))
+  }
+  reactable::reactable(t, groupBy = "Capítulo", searchable = TRUE, compact = TRUE, pagination = FALSE, details = detalhe,
                        language = reactable::reactableLang(searchPlaceholder = "Procurar"),
-                       columns = list(`Capítulo` = reactable::colDef(minWidth = 200), `Definição` = reactable::colDef(minWidth = 320),
+                       columns = list(`Capítulo` = reactable::colDef(minWidth = 200), `Secção` = reactable::colDef(minWidth = 170), `Definição` = reactable::colDef(minWidth = 320),
                                       Indicador = reactable::colDef(minWidth = 220), `Quebras de série` = reactable::colDef(minWidth = 220)))
 }
 
@@ -233,6 +247,10 @@ pels_server <- function(input, output, session) {
   })
 
   output$ficha <- reactable::renderReactable(tabela_ficha())
+  output$ficha_dsia <- shiny::downloadHandler(
+    filename = function() "pels-fichas-indicadores-dsia.xlsx",
+    content = function(file) guardar_ficha_dsia(file)
+  )
 }
 
 #' Abre a aplicação.

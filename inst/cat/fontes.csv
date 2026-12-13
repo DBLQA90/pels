@@ -1,0 +1,21 @@
+grupo,origem,recolha,entidade,atualizacao,disponibilizacao
+ine_pop,"Recenseamentos da população e estatísticas vitais (nascimentos, óbitos) e migrações","Estimativas do INE a partir dos Censos e dos registos de nascimentos, óbitos e migrações",Instituto Nacional de Estatística (INE),"Anual (junho, ano anterior)",Anual
+ine_censo,Recenseamento Geral da População e Habitação (Censos),Recenseamento (inquérito exaustivo à população residente),Instituto Nacional de Estatística (INE),Decenal,Decenal
+ine_nasc,Conservatórias do Registo Civil (assentos de nascimento),Registo administrativo obrigatório (estatísticas vitais),Instituto Nacional de Estatística (INE),"Anual (abril a junho, ano anterior; provisório até ser definitivo)",Anual
+ine_obit,Conservatórias do Registo Civil (assentos de óbito); SICO (certificados de óbito),Registo administrativo obrigatório (estatísticas vitais); certificação dos óbitos (SICO),Instituto Nacional de Estatística (INE),"Anual (ano anterior; provisório até ser definitivo); semanal para o ano corrente",Anual
+ine_causa,SICO (certificados de óbito); Conservatórias do Registo Civil,"Certificação dos óbitos (SICO), causa básica codificada pela CID-10",Instituto Nacional de Estatística (INE); Direção-Geral da Saúde (DGS),"Anual (cerca de dois anos depois)",Anual
+ine_fetal,Conservatórias do Registo Civil (assentos de óbito fetal e de nascimento),Registo administrativo obrigatório (estatísticas vitais),Instituto Nacional de Estatística (INE),Anual,Anual
+calc_ev,Óbitos por idade (estatísticas vitais) e estimativas da população residente do INE,Cálculo próprio a partir dos dados publicados pelo INE (tábua de mortalidade abreviada),"Instituto Nacional de Estatística (dados); cálculo nesta aplicação",Anual,Anual
+ine_ss,Sistema de informação da Segurança Social (ISS; Centro Nacional de Pensões),Extração de sistema de informação administrativo,Instituto Nacional de Estatística (INE); Instituto de Informática da Segurança Social,Anual,Anual
+ine_qp,Quadros de Pessoal (Relatório Único) do Ministério do Trabalho,Declaração anual obrigatória das entidades empregadoras,Instituto Nacional de Estatística (INE); GEP/MTSSS,Anual,Anual
+ine_epcc,Estudo sobre o Poder de Compra Concelhio (indicadores fiscais e outros),Indicador compósito calculado pelo INE (análise fatorial),Instituto Nacional de Estatística (INE),Bienal,Bienal
+ine_residuos,Registos de resíduos urbanos (Agência Portuguesa do Ambiente),Registo administrativo das entidades gestoras de resíduos,Instituto Nacional de Estatística (INE); Agência Portuguesa do Ambiente (APA),Anual,Anual
+ine_ersar,Controlo da qualidade da água para consumo humano (entidades gestoras),Programas de controlo da qualidade da água reportados à ERSAR,Instituto Nacional de Estatística (INE); ERSAR,Anual,Anual
+ine_infarmed,Registo de farmácias e postos farmacêuticos (INFARMED),Registo administrativo,Instituto Nacional de Estatística (INE); INFARMED,Anual,Anual
+ine_hosp,Inquérito aos Hospitais (INE),Recolha por inquérito/questionário aos hospitais,Instituto Nacional de Estatística (INE),Anual,Anual
+sns,"Registos dos cuidados de saúde primários (Registo Nacional de Utentes, SClínico), via SIARS/BI-CSP",Extração automática de sistema de informação; publicação no Portal da Transparência do SNS,ACSS; SPMS,Mensal,Mensal
+sim_icpc,Registos clínicos dos cuidados de saúde primários (ICPC-2),Extração automática de sistema de informação (SIM@SNS),SPMS,Mensal,Não disponível em linha
+iefp,Registo de desempregados nos serviços de emprego,Registo administrativo,Instituto do Emprego e Formação Profissional (IEFP),Mensal,Mensal
+ine_dgpj,Registos policiais de crimes (DGPJ),Registo administrativo,Direção-Geral da Política de Justiça (DGPJ); INE,Anual,Anual
+insa,Notificações de infeção VIH e sida,Notificação obrigatória (SINAVE),Instituto Nacional de Saúde Doutor Ricardo Jorge (INSA); DGS,Anual,Anual
+svig_tb,Notificações de tuberculose (SVIG-TB/SINAVE),Notificação obrigatória (SINAVE),Direção-Geral da Saúde (DGS),Anual,Anual

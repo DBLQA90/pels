@@ -73,6 +73,8 @@ Passos (`so=` escolhe alguns, separados por vírgulas):
 | `obit`, `obit_causa` | INE | óbitos por idade e sexo; por causa (lista sucinta europeia) |
 | `csp` | SNS, Portal da Transparência | cuidados de saúde primários por ULS, desde 2024 |
 | `recursos` | INE | farmácias, camas hospitalares, água segura |
+| `contexto` | INE | RSI, pensões, resíduos, poder de compra, emprego e ganho (Quadros de Pessoal), escolaridade (Censos) |
+| `periodos` | — | período com valores de cada indicador (para a ficha técnica), calculado do armazém já construído |
 
 ## Testes
 

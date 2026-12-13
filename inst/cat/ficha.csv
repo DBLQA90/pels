@@ -1,0 +1,64 @@
+id,grupo,nome_curto,tipo,cod_ine,limitacoes
+pop,ine_pop,População,,0003182; 0008273; 0012918,"Estimativas a 31 de dezembro, revistas depois de cada recenseamento."
+piramide,ine_pop,Pirâmide etária,,0003182; 0008273; 0012918,
+pop_censo,ine_censo,População (Censos),,0014353,
+var_censo,ine_censo,Variação censitária,,0014353,
+ind_env,ine_pop,Índice de envelhecimento,,0003182; 0008273; 0012918,Calculado a partir das estimativas de população por idade; coincide com o publicado pelo INE (0012909).
+ind_dep_jov,ine_pop,Dependência de jovens,,0003182; 0008273; 0012918,Calculado a partir das estimativas de população por idade; coincide com o publicado pelo INE (0012906).
+ind_dep_ido,ine_pop,Dependência de idosos,,0003182; 0008273; 0012918,Calculado a partir das estimativas de população por idade; coincide com o publicado pelo INE (0012910).
+pct_0_14,ine_pop,% 0-14 anos,,0003182; 0008273; 0012918,
+pct_15_64,ine_pop,% 15-64 anos,,0003182; 0008273; 0012918,
+pct_65_mais,ine_pop,% 65+ anos,,0003182; 0008273; 0012918,
+pct_75_mais,ine_pop,% 75+ anos,,0003182; 0008273; 0012918,
+nados,ine_nasc,Nados-vivos,,0000003; 0008084; 0012434,O ano mais recente é provisório.
+tbn,ine_nasc,TBN,,0000003; 0008084; 0012434,Na quebra de série da população em 2021 depende da base escolhida (ver notas metodológicas).
+isf,ine_nasc,ISF,,0005952; 0008092; 0012441,"Mães com menos de 15 anos contadas nos 15-19 e com 50 ou mais nos 45-49. O INE não publica o ISF por município (0008274, NUTS)."
+ev,calc_ev,EV0,Impacto,0008206; 0013166; 0008181; 0012541,"Tábua de mortalidade abreviada por triénio, calculada nesta aplicação; pode diferir das tábuas completas do INE."
+ev65,calc_ev,EV65,Impacto,0008206; 0013166; 0008181; 0012541,"Tábua de mortalidade abreviada por triénio, calculada nesta aplicação; pode diferir das tábuas completas do INE."
+desemp,iefp,Desemprego registado,,,Fonte ainda não integrada.
+emp_sector,ine_qp,Emprego por setor,,0010378; 0012648,Valores municipais ocultos por segredo estatístico estimados a partir dos totais e das proporções da NUTS III (marca ≈).
+rsi,ine_ss,RSI,,0004299; 0008251; 0013417,
+pens,ine_ss,Pensionistas,,0004294; 0010271; 0013395; 0014534,Mudança de série em 2017.
+pens_media,ine_ss,Pensão média,,0004149; 0010266; 0013398; 0014532,Mudança de série em 2017.
+sub_desemp,ine_ss,Subsídio de desemprego,,,Fonte ainda não integrada.
+escolaridade,ine_censo,Escolaridade,,0014380,
+analfab,ine_censo,Analfabetismo,,0014375,
+abandono,ine_censo,Abandono escolar,,,Fonte ainda não integrada.
+ganho,ine_qp,Ganho médio mensal,,0009047; 0012656,Valores municipais ocultos por segredo estatístico recuperados a partir dos totais (marca ≈).
+poder_compra,ine_epcc,Poder de compra,,0001354; 0008614; 0014580,Estudo bienal: anos sem estudo ficam em branco.
+agua,ine_ersar,Abastecimento de água,,,Fonte ainda não integrada.
+esgoto,ine_ersar,Drenagem de águas residuais,,,Fonte ainda não integrada.
+agua_segura,ine_ersar,Água segura,,0007253; 0008663; 0014041,Nas unidades com vários municípios: média ponderada pela população residente.
+residuos,ine_residuos,Resíduos urbanos,,0000482; 0009612; 0012769,
+residuos_sel,ine_residuos,Recolha seletiva,,0000482; 0009612; 0012769,
+crime,ine_dgpj,Criminalidade,,,Fonte ainda não integrada.
+nasc_menor20,ine_nasc,Mães < 20 anos,,0005952; 0008092; 0012441,
+nasc_35mais,ine_nasc,Mães 35+ anos,,0005952; 0008092; 0012441,
+det_csp,sim_icpc,Determinantes (ICPC-2),,,Sem dados em linha por ULS.
+preterm,ine_nasc,Pré-termo,Impacto,0005950; 0008084; 0012434,
+baixo_peso,ine_nasc,Baixo peso,Impacto,0005611; 0008088; 0012438,
+obitos,ine_obit,Óbitos,Impacto,0008206; 0013166; 0012100,O ano mais recente pode vir dos óbitos semanais (provisórios).
+tbm,ine_obit,TBM,Impacto,0008206; 0013166; 0012100,O ano mais recente pode vir dos óbitos semanais (provisórios).
+mi,ine_obit,TMI,Impacto,0008181; 0012541; 0000003; 0008084; 0012434,
+mi_neo,ine_fetal,TMNeo,Impacto,0003529; 0008174; 0012548,
+mi_neop,ine_fetal,TMNeoP,Impacto,0003530; 0008175; 0012550,
+mi_pos,ine_fetal,TMPósNeo,Impacto,0003531; 0008176; 0012544,
+mf_tardia,ine_fetal,TMFT,Impacto,0003527; 0008173; 0012549,
+m_perinatal,ine_fetal,TMPeri,Impacto,0003527; 0008173; 0012549,
+mort_prop,ine_causa,Mortalidade proporcional,Impacto,0008206,
+mort_prop75,ine_causa,Mortalidade proporcional < 75,Impacto,0008206,
+mort_prop_idade,ine_causa,Mortalidade proporcional por idade,Impacto,,
+tmp75,ine_causa,TMP < 75,Impacto,0008206,Taxas padronizadas pela população-padrão europeia de 2013.
+tmp,ine_causa,TMP,Impacto,0008206,Taxas padronizadas pela população-padrão europeia de 2013.
+avpp,ine_causa,APVP,Impacto,0008206,
+evitavel,ine_causa,Mortalidade evitável,Impacto,0008206,"Lista de causas evitáveis da OCDE/Eurostat (revisão de 2019), aplicada à lista sucinta do INE."
+morb_csp,sim_icpc,Morbilidade (ICPC-2),,,Sem dados em linha por ULS.
+vih,insa,Incidência VIH,,,Fonte ainda não integrada.
+tb,svig_tb,Incidência TB,,,Fonte ainda não integrada.
+sem_mdf,sns,Sem médico de família,Processo,,"Utentes inscritos, não residentes. Só para unidades que são uniões exatas de ULS."
+consulta_1ano,sns,Consulta no último ano,Processo,,"Utentes inscritos, não residentes. Só para unidades que são uniões exatas de ULS."
+rastreio_mama,sns,Rastreio da mama,Resultados,,"Utentes inscritas, não residentes. Só para unidades que são uniões exatas de ULS."
+rastreio_colo,sns,Rastreio do colo do útero,Resultados,,"Utentes inscritas, não residentes. Só para unidades que são uniões exatas de ULS."
+rastreio_ccr,sns,Rastreio do cólon e reto,Resultados,,"Utentes inscritos, não residentes. Só para unidades que são uniões exatas de ULS."
+farmacias,ine_infarmed,Farmácias,Recursos,0000370; 0008208; 0013201,Pela localização da farmácia (não pela residência de quem a usa).
+camas,ine_hosp,Camas hospitalares,Recursos,0000070; 0008100; 0012859,Pela localização do hospital (não pela residência dos doentes).
