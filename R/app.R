@@ -78,20 +78,32 @@ window.pelsIr = function(cap, alvo) {
     var cx = document.querySelector('input[name=\"barra-ind_' + cap + '\"][value=\"' + alvo.slice(4) + '\"]');
     if (cx && !cx.checked) cx.click();
   }
-  var ir = function() {
+  // O bloco só aparece depois de o Shiny reavaliar a condição (pode esperar pelo
+  // servidor): tenta de 200 em 200 ms, até 15 s.
+  var ir = function(n) {
     var el = document.getElementById(alvo);
-    if (el && el.offsetParent !== null) el.scrollIntoView({behavior: 'smooth', block: 'start'});
-    else window.scrollTo({top: 0, behavior: 'smooth'});
+    // O painel condicional tem display: contents (sem caixa): usa-se o cartão.
+    if (el && getComputedStyle(el).display === 'contents') el = el.firstElementChild;
+    if (el && el.offsetParent !== null) { el.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+    if ((n || 0) < 75) setTimeout(function() { ir((n || 0) + 1); }, 200);
   };
-  if (a.classList.contains('active')) { ir(); return false; }
-  a.addEventListener('shown.bs.tab', function() { setTimeout(ir, 200); }, {once: true});
+  // Mostrar o separador abre o menu do capítulo: fecha-se depois.
+  var fechar = function() {
+    document.querySelectorAll('.navbar .dropdown-menu.show').forEach(function(m) {
+      var t = m.parentElement.querySelector('.dropdown-toggle');
+      if (t) bootstrap.Dropdown.getOrCreateInstance(t).hide();
+      m.classList.remove('show');
+    });
+  };
+  if (a.classList.contains('active')) { fechar(); ir(0); return false; }
+  a.addEventListener('shown.bs.tab', function() { fechar(); ir(0); }, {once: true});
   bootstrap.Tab.getOrCreateInstance(a).show();
   return false;
 };
 "
 
 CSS_PELS <- "
-.pels-ancora { scroll-margin-top: 1rem; }
+.pels-ancora, .pels-ancora > * { scroll-margin-top: 1rem; }
 .pels-definicoes { --bs-popover-max-width: 420px; }
 .pels-definicoes .popover-body { max-height: 75vh; overflow-y: auto; }
 "
