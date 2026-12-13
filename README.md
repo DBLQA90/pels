@@ -74,6 +74,7 @@ Passos (`so=` escolhe alguns, separados por vírgulas):
 | `csp` | SNS, Portal da Transparência | cuidados de saúde primários por ULS, desde 2024 |
 | `recursos` | INE | farmácias, camas hospitalares, água segura |
 | `contexto` | INE | RSI, pensões, resíduos, poder de compra, emprego e ganho (Quadros de Pessoal), escolaridade (Censos) |
+| `iefp` | IEFP | desemprego registado por município do Continente (folhas mensais desde 2013, média anual) |
 | `periodos` | — | período com valores de cada indicador (para a ficha técnica), calculado do armazém já construído |
 
 ## Testes

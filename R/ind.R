@@ -34,6 +34,7 @@ componente <- function(nome, unis, anos, modo = "inteiro", sexo = "HM", tab_pop 
     pop_65_mais = pop(function(d) d$idade >= 65, "65_plus"),
     pop_75_mais = pop(function(d) d$idade >= 75, "75"),
     nados = agregar("nasc", unis, anos, modo, "nasc", function(d) is.na(d$idade)),
+    desemp = agregar("iefp", unis, anos, modo, "15_64", fs),
     censo_pop = agregar("censo", unis, anos, modo, "total", function(d) is.na(d$idade)),
     censo_10_mais = agregar("censo", unis, anos, modo, "total", function(d) !is.na(d$idade) & d$idade >= 10),
     {
@@ -110,7 +111,9 @@ media_anual <- function(m, base2020 = BASE_2020_PADRAO, rev2020 = NULL) {
 # Taxas padronizadas pela idade, por causa: todas as idades e por intervalo.
 IND_TMP <- c("tmp", "tmp75", "tmp65", "tmp65m")
 
-IND_MEDIA_POP <- c("tbn", "isf", "ev", "ev65", "q5", "tbm", "tmp", "tmp75", "tmp65", "tmp65m", "evitavel", "avpp", "farmacias", "camas", "rsi", "residuos", "residuos_sel")
+RAZAO_SO_CONTINENTE <- "o IEFP só publica os municípios do Continente"
+
+IND_MEDIA_POP <- c("desemp", "tbn", "isf", "ev", "ev65", "q5", "tbm", "tmp", "tmp75", "tmp65", "tmp65m", "evitavel", "avpp", "farmacias", "camas", "rsi", "residuos", "residuos_sel")
 
 TEXTO_BASES_2020 <- c(
   revista = paste("Na média de 2021, o 31/12/2020 está na base revista, deduzido da população média de 2021 que o INE publica;",
@@ -178,7 +181,8 @@ calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95,
     }
     return(out[order(match(out$uni, unis), out$ano), , drop = FALSE])
   }
-  ext <- c(min(anos) - 1L, anos) # o ano anterior, para a população média
+  # Cada ano e o anterior, para a população média (os anos pedidos podem não ser seguidos).
+  ext <- sort(unique(c(anos, anos - 1L)))
   comp <- function(nome, s = sexo) componente(nome, unis, ext, modo, s)
   media <- function(nome, s = sexo) media_componente(nome, unis, ext, modo, s, base2020)
   usa_media <- FALSE
@@ -315,6 +319,15 @@ calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95,
       colnames(antes) <- colnames(agora)
       num <- agora - antes; den <- antes
       razao(num, den, 100)
+    },
+    desemp = {
+      # Média anual dos inscritos no fim de cada mês / população média com 15 e
+      # mais anos. Só o Continente: sem valor nas unidades com municípios das ilhas.
+      num <- comp("desemp"); den <- media("pop_total") - media("pop_0_14"); usa_media <- TRUE
+      ilhas <- substr(geo_mun()$dico, 1, 2) > "18" # distritos 01-18 no Continente
+      fora <- as.vector((pesos_matriz(unis, "total", NA_integer_, modo_inteiro(modo)) > 0) %*% ilhas) > 0
+      motivo[fora, ] <- RAZAO_SO_CONTINENTE
+      razao(num, den, 1000)
     },
     stop("Indicador sem cálculo: ", id, call. = FALSE)
   )

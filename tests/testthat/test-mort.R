@@ -78,3 +78,9 @@ test_that("as taxas por causa aplicam a regra dos pares antes de 1999", {
   expect_true(all(x$razao[x$uni != "u23" & x$ano == 2000] == RAZAO_PARES))
   expect_true(all(is.finite(x$valor[x$uni == "u23" | x$ano == 2001])))
 })
+
+test_that("a população média não depende de os anos pedidos serem seguidos", {
+  a <- calcular("tbn", c("pt", "u13"), c(2013, 2024))
+  b <- rbind(calcular("tbn", c("pt", "u13"), 2013), calcular("tbn", c("pt", "u13"), 2024))
+  expect_equal(a$valor[order(a$uni, a$ano)], b$valor[order(b$uni, b$ano)])
+})

@@ -7,20 +7,23 @@ ficha_cat <- function() em_cache("cat:ficha", function() ler_csv_inst("cat", "fi
 fontes_cat <- function() em_cache("cat:fontes", function() ler_csv_inst("cat", "fontes.csv"))
 
 # Período com valores, por indicador: o primeiro e o último ano (nos triénios,
-# o último ano do triénio), em Portugal (nos indicadores dos CSP, no
-# Continente). O pipeline guarda-o em periodos.parquet; sem esse ficheiro,
+# o último ano do triénio), em Portugal ou, sem valores lá, no Continente. O pipeline guarda-o em periodos.parquet; sem esse ficheiro,
 # calcula-se aqui (uns 20 s).
 calcular_periodos <- function(ids = catalogo()$id[catalogo()$estado == "pronto"]) {
   r <- lapply(ids, function(id) {
     info <- ind_info(id)
-    u <- if (id %in% IND_CSP) "pt1" else "pt"
-    v <- tryCatch({
-      if (info$graf == "piramide") {
-        p <- piramide(u, 1991:2030, "inteiro")
-        data.frame(ano = p$ano, valor = p$v)
-      } else calcular(id, u, 1991:2030, "inteiro")
-    }, error = function(e) NULL)
-    a <- if (is.null(v)) integer(0) else v$ano[is.finite(v$valor)]
+    # Em Portugal; sem valores lá (CSP, IEFP), no Continente.
+    a <- integer(0)
+    for (u in c("pt", "pt1")) {
+      v <- tryCatch({
+        if (info$graf == "piramide") {
+          p <- piramide(u, 1991:2030, "inteiro")
+          data.frame(ano = p$ano, valor = p$v)
+        } else calcular(id, u, 1991:2030, "inteiro")
+      }, error = function(e) NULL)
+      a <- if (is.null(v)) integer(0) else v$ano[is.finite(v$valor)]
+      if (length(a)) break
+    }
     data.frame(id = id, inicio = if (length(a)) as.integer(min(a)) else NA_integer_,
                fim = if (length(a)) as.integer(max(a)) else NA_integer_)
   })
@@ -45,6 +48,8 @@ rotulo_periodo <- function(id) {
 
 desagregacao_geo <- function(id) {
   if (id %in% IND_CSP) return("ULS; uniões exatas de ULS (regiões, Continente)")
+  if (id == "desemp") return(paste("Município do Continente; ULS; NUTS III e NUTS II do Continente; região administrativa;",
+                                   "Continente (o IEFP não cobre os Açores nem a Madeira)"))
   paste("Município; ULS (nas que partilham municípios, por município inteiro ou pelos pesos das freguesias);",
         "NUTS III; NUTS II; região administrativa; Continente; Portugal")
 }

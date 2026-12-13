@@ -31,5 +31,7 @@ Suggests:
     tibble,
     tidyr,
     vdiffr,
-    pkgload
+    pkgload,
+    curl,
+    readODS
 Config/testthat/edition: 3

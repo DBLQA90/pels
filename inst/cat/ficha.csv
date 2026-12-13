@@ -15,7 +15,7 @@ tbn,ine_nasc,TBN,,0000003; 0008084; 0012434,Na quebra de série da população e
 isf,ine_nasc,ISF,,0005952; 0008092; 0012441,"Mães com menos de 15 anos contadas nos 15-19 e com 50 ou mais nos 45-49. O INE não publica o ISF por município (0008274, NUTS)."
 ev,calc_ev,EV0,Impacto,0008206; 0013166; 0008181; 0012541,"Tábua de mortalidade abreviada por triénio, calculada nesta aplicação; pode diferir das tábuas completas do INE."
 ev65,calc_ev,EV65,Impacto,0008206; 0013166; 0008181; 0012541,"Tábua de mortalidade abreviada por triénio, calculada nesta aplicação; pode diferir das tábuas completas do INE."
-desemp,iefp,Desemprego registado,,,Fonte ainda não integrada.
+desemp,iefp,Desemprego registado,,,"Desemprego registado, não taxa de desemprego (inclui só quem se inscreve). Unidades com municípios das ilhas sem valor. Folhas mensais por concelho do IEFP desde 2013; um ano entra com 11 ou 12 meses publicados."
 emp_sector,ine_qp,Emprego por setor,,0010378; 0012648,Valores municipais ocultos por segredo estatístico estimados a partir dos totais e das proporções da NUTS III (marca ≈).
 rsi,ine_ss,RSI,,0004299; 0008251; 0013417,
 pens,ine_ss,Pensionistas,,0004294; 0010271; 0013395; 0014534,Mudança de série em 2017.
