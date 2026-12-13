@@ -54,3 +54,20 @@ test_that("o ano dos óbitos semanais só existe para unidades feitas de NUTS II
   expect_true(all(is.finite(x$valor[x$uni %in% c("pt", "n2_24_11")])))
   expect_true(is.na(x$valor[x$uni == "m0105"]))
 })
+
+test_that("as taxas padronizadas < 65 e 65+ recompõem a de todas as idades", {
+  a <- calcular("tmp65", c("pt", "u13"), 2023)
+  b <- calcular("tmp65m", c("pt", "u13"), 2023)
+  t <- calcular("tmp", c("pt", "u13"), 2023)
+  g <- EV_IDADES < 65
+  expect_equal((a$valor * sum(ESP2013[g]) + b$valor * sum(ESP2013[!g])) / sum(ESP2013), t$valor)
+  expect_true(all(a$valor < t$valor & b$valor > t$valor))
+})
+
+test_that("o risco de morrer antes dos 5 anos é plausível e maior do que a mortalidade infantil", {
+  q <- calcular("q5", "pt", c(2010, 2023))
+  mi <- calcular("mi", "pt", c(2010, 2023))
+  expect_true(all(q$valor > mi$valor & q$valor < mi$valor + 2))
+  expect_true(all(q$li < q$valor & q$valor < q$ls))
+  expect_equal(calcular("q5", "u13", 2025)$razao, "sem dados")
+})

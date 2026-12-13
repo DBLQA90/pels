@@ -201,3 +201,53 @@ calcular_ev <- function(unis, anos, modo = "inteiro", sexo = "HM", idade = 0L, c
   out <- do.call(rbind, linhas)
   out[order(match(out$uni, unis), out$ano), , drop = FALSE]
 }
+
+# Risco de morrer antes dos 5 anos (5q0), por 1000: a probabilidade do grupo
+# 0-4 anos da mesma tábua abreviada do triénio, q = 5m / (1 + 5m(1 - a)), com a
+# fração vivida (a) dos óbitos com menos de 1 ano. Intervalo de confiança: o de
+# Poisson dos óbitos, passado pela mesma transformação (crescente em m). As
+# supressões e marcas são as da esperança de vida, menos as que dependem da
+# tábua inteira (população total e largura do intervalo).
+calcular_q5 <- function(unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95, base2020 = BASE_2020_PADRAO) {
+  inteira <- pesos_matriz(unis, "total", NA_integer_, modo_inteiro(modo)) > 0
+  anos <- as.integer(anos)
+  precisos <- sort(unique(unlist(lapply(intersect(anos, ev_anos()), function(f) seq.int(f - 2L, f)))))
+  ob_todos <- stats::setNames(lapply(precisos, function(y) obitos_ano(unis, y, sexo, modo)), as.character(precisos))
+  ap_todos <- if (length(precisos) > 0) anos_pessoa(unis, precisos, sexo, modo, base2020) else list()
+  linhas <- lapply(anos, function(fim) {
+    vazio <- data.frame(uni = unis, ano = fim, valor = NA_real_, li = NA_real_, ls = NA_real_,
+                        num = NA_real_, den = NA_real_, marca = "", razao = "sem dados", stringsAsFactors = FALSE)
+    if (!fim %in% ev_anos()) return(vazio)
+    janela <- seq.int(fim - 2L, fim)
+    if (base2020 == "quebra" && ANO_QUEBRA_POP %in% janela) { vazio$razao <- RAZAO_QUEBRA_POP; return(vazio) }
+    ob <- ob_todos[as.character(janela)]
+    d <- Reduce(`+`, lapply(ob, function(o) o$obitos[, 1]))
+    esp <- Reduce(`+`, lapply(ob, `[[`, "esp"))
+    total <- Reduce(`+`, lapply(ob, function(o) rowSums(o$obitos)))
+    inf <- Reduce(`+`, lapply(ob, `[[`, "inf"))
+    p <- Reduce(`+`, ap_todos[as.character(janela)])[, 1]
+    parte_inf <- ifelse(is.finite(d) & d > 0, pmin(inf, d) / d, 1)
+    a <- (parte_inf * 0.1 + (1 - parte_inf) * 2.5) / 5
+    q <- function(m) 5 * m / (1 + 5 * m * (1 - a))
+    ic <- ic_poisson(d, conf)
+    ok <- is.finite(p) & p > 0 & is.finite(d) & d <= p
+    valor <- ifelse(ok, q(d / p) * 1000, NA_real_)
+    li <- ifelse(ok, q(ic$li / p) * 1000, NA_real_)
+    ls <- ifelse(ok, pmin(q(ic$ls / p) * 1000, 1000), NA_real_)
+    razao <- ifelse(ok, "", ifelse(!is.finite(d), "sem dados", "sem população de 0-4 anos"))
+    parte_esp <- ifelse(is.finite(total) & total > 0, esp / total, 0)
+    razao[parte_esp > EV_ESPALHADOS_SUPRIME] <- "mais de 25% dos óbitos do triénio sem idade publicada por município"
+    if (min(janela) <= 1998L) {
+      conjunto <- rep(FALSE, length(unis))
+      for (par in EV_PARES) conjunto <- conjunto | xor(inteira[, par[1]], inteira[, par[2]])
+      razao[conjunto] <- "óbitos registados no município de origem (criado em 1998)"
+    }
+    sup <- nzchar(razao)
+    valor[sup] <- NA_real_; li[sup] <- NA_real_; ls[sup] <- NA_real_
+    data.frame(uni = unis, ano = fim, valor = valor, li = li, ls = ls, num = unname(d), den = unname(p),
+               marca = ifelse(!sup & parte_esp > EV_ESPALHADOS_MARCA, "‡", ifelse(!sup & d < POUCOS_OBITOS, "*", "")),
+               razao = razao, stringsAsFactors = FALSE)
+  })
+  out <- do.call(rbind, linhas)
+  out[order(match(out$uni, unis), out$ano), , drop = FALSE]
+}

@@ -45,11 +45,14 @@ mi_neop,ine_fetal,TMNeoP,Impacto,0003530; 0008175; 0012550,
 mi_pos,ine_fetal,TMPósNeo,Impacto,0003531; 0008176; 0012544,
 mf_tardia,ine_fetal,TMFT,Impacto,0003527; 0008173; 0012549,
 m_perinatal,ine_fetal,TMPeri,Impacto,0003527; 0008173; 0012549,
+q5,calc_ev,5q0,Impacto,0008206; 0013166; 0008181; 0012541,"Tábua de mortalidade abreviada por triénio, calculada nesta aplicação (período, não coorte)."
 mort_prop,ine_causa,Mortalidade proporcional,Impacto,0008206,
 mort_prop75,ine_causa,Mortalidade proporcional < 75,Impacto,0008206,
 mort_prop_idade,ine_causa,Mortalidade proporcional por idade,Impacto,,
 tmp75,ine_causa,TMP < 75,Impacto,0008206,Taxas padronizadas pela população-padrão europeia de 2013.
 tmp,ine_causa,TMP,Impacto,0008206,Taxas padronizadas pela população-padrão europeia de 2013.
+tmp65,ine_causa,TMP < 65,Impacto,0008206,Taxas padronizadas pela população-padrão europeia de 2013.
+tmp65m,ine_causa,TMP 65+,Impacto,0008206,Taxas padronizadas pela população-padrão europeia de 2013.
 avpp,ine_causa,APVP,Impacto,0008206,
 evitavel,ine_causa,Mortalidade evitável,Impacto,0008206,"Lista de causas evitáveis da OCDE/Eurostat (revisão de 2019), aplicada à lista sucinta do INE."
 morb_csp,sim_icpc,Morbilidade (ICPC-2),,,Sem dados em linha por ULS.

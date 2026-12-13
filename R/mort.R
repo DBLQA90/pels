@@ -156,12 +156,13 @@ obitos_escolha <- function(unis, anos, sexo, modo, causa) {
 # Taxa padronizada pela idade (método direto, população-padrão europeia 2013),
 # por 100 000, do triénio terminado em cada ano, com o intervalo de Dobson.
 # `ate` limita as idades (75: menos de 75 anos, padrão restrito a essas idades).
-taxa_padronizada <- function(unis, anos, sexo, modo, causa, ate = Inf, conf = 0.95, base2020 = BASE_2020_PADRAO, janela = 3L) {
+# `desde` e `ate`: as idades do intervalo [desde, ate[ (grupos quinquenais inteiros).
+taxa_padronizada <- function(unis, anos, sexo, modo, causa, ate = Inf, conf = 0.95, base2020 = BASE_2020_PADRAO, janela = 3L, desde = 0L) {
   tri <- sort(unique(unlist(lapply(anos, function(f) f - seq_len(janela) + 1L))))
   ob <- obitos_escolha(unis, tri, sexo, modo, causa)
   todos <- obitos_escolha(unis, tri, sexo, modo, "TLES")
   ap <- anos_pessoa(unis, tri, sexo, modo, base2020)
-  grupos <- which(EV_IDADES + 5L <= ate | (is.infinite(ate)))
+  grupos <- which(EV_IDADES >= desde & (EV_IDADES + 5L <= ate | is.infinite(ate)))
   w <- ESP2013[grupos] / sum(ESP2013[grupos])
   linhas <- lapply(anos, function(f) {
     j <- as.character(f - seq_len(janela) + 1L)
@@ -230,7 +231,7 @@ mort_proporcional <- function(unis, anos, modo, causa, ate = Inf, conf = 0.95, j
 causas_ind <- function(id) {
   lista <- stats::setNames(causas()$causa, paste0(causas()$causa, " ", causas()$nome))
   switch(id,
-         tmp = , tmp75 = , avpp = c("Todas as causas" = "TLES", lista),
+         tmp = , tmp75 = , tmp65 = , tmp65m = , avpp = c("Todas as causas" = "TLES", lista),
          mort_prop = , mort_prop75 = c(stats::setNames(CAUSAS_CAPITULOS, nome_causa(CAUSAS_CAPITULOS)), "Outras causas" = "outras"),
          evitavel = GRUPOS_EVITAVEL,
          escolhas_ctx(id))

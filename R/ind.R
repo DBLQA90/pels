@@ -106,7 +106,10 @@ media_anual <- function(m, base2020 = "anterior", rev2020 = NULL) {
 }
 
 # Indicadores que dividem pela população média do ano (os que a escolha muda).
-IND_MEDIA_POP <- c("tbn", "isf", "ev", "ev65", "tbm", "tmp", "tmp75", "evitavel", "avpp", "farmacias", "camas", "rsi", "residuos", "residuos_sel")
+# Taxas padronizadas pela idade, por causa: todas as idades e por intervalo.
+IND_TMP <- c("tmp", "tmp75", "tmp65", "tmp65m")
+
+IND_MEDIA_POP <- c("tbn", "isf", "ev", "ev65", "q5", "tbm", "tmp", "tmp75", "tmp65", "tmp65m", "evitavel", "avpp", "farmacias", "camas", "rsi", "residuos", "residuos_sel")
 
 TEXTO_BASES_2020 <- c(
   revista = paste("Na média de 2021, o 31/12/2020 está na base revista, deduzido da população média de 2021 que o INE publica;",
@@ -141,17 +144,20 @@ media_componente <- function(nome, unis, anos, modo, sexo, base2020) {
 calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95, base2020 = BASE_2020_PADRAO, causa = NULL) {
   anos <- sort(unique(as.integer(anos)))
   base2020 <- match.arg(base2020, BASES_2020)
+  if (id == "q5") return(calcular_q5(unis, anos, modo, sexo, conf, base2020))
   if (id %in% c("ev", "ev65")) return(calcular_ev(unis, anos, modo, sexo, if (id == "ev65") 65L else 0L, conf, base2020))
   if (id %in% IND_CSP) return(calcular_csp(id, unis, anos))
-  if (id %in% c("tmp", "tmp75", "evitavel", "avpp", "mort_prop", "mort_prop75")) {
+  if (id %in% c(IND_TMP, "evitavel", "avpp", "mort_prop", "mort_prop75")) {
     causa <- causa %||% causa_padrao(id)
     out <- switch(id,
                   tmp = taxa_padronizada(unis, anos, sexo, modo, causa, Inf, conf, base2020),
                   tmp75 = , evitavel = taxa_padronizada(unis, anos, sexo, modo, causa, 75L, conf, base2020),
+                  tmp65 = taxa_padronizada(unis, anos, sexo, modo, causa, 65L, conf, base2020),
+                  tmp65m = taxa_padronizada(unis, anos, sexo, modo, causa, Inf, conf, base2020, desde = 65L),
                   avpp = avpp(unis, anos, sexo, modo, causa, base2020),
                   mort_prop = mort_proporcional(unis, anos, modo, causa, Inf, conf),
                   mort_prop75 = mort_proporcional(unis, anos, modo, causa, 75L, conf))
-    if (base2020 == "quebra" && id %in% c("tmp", "tmp75", "evitavel", "avpp")) {
+    if (base2020 == "quebra" && id %in% c(IND_TMP, "evitavel", "avpp")) {
       q <- out$ano %in% (ANO_QUEBRA_POP + 0:2)
       out$valor[q] <- NA_real_; out$li[q] <- NA_real_; out$ls[q] <- NA_real_; out$marca[q] <- ""
       if (is.null(out$razao)) out$razao <- ""
