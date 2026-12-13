@@ -7,6 +7,22 @@
 
 ref <- utils::read.csv(test_path("ref", "ine.csv"), encoding = "UTF-8", colClasses = c(dico = "character"))
 
+# Exceções conhecidas: o INE publica os resíduos de Odivelas dentro dos de
+# Loures, e a capitação de Loures é (Loures + Odivelas) / população dos dois.
+# O pels não dá valor a Loures sozinho (ver completo_ctx em R/ctx.R).
+EXCECOES <- data.frame(id = "residuos", dico = "1107")
+excecao <- paste(ref$id, ref$dico) %in% paste(EXCECOES$id, EXCECOES$dico)
+ref_exc <- ref[excecao, ]
+ref <- ref[!excecao, ]
+
+test_that("exceções: Loures sem valor de resíduos, com o motivo", {
+  for (i in seq_len(nrow(ref_exc))) {
+    x <- calcular(ref_exc$id[i], paste0("m", ref_exc$dico[i]), ref_exc$ano[i])
+    expect_true(is.na(x$valor))
+    expect_identical(x$razao, RAZAO_INCOMPLETO)
+  }
+})
+
 casas <- function(x) {
   s <- format(x, scientific = FALSE, drop0trailing = TRUE, trim = TRUE)
   max(nchar(sub("^[^.]*\\.?", "", s)))

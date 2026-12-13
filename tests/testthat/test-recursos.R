@@ -8,7 +8,7 @@ test_that("contagens: a unidade é a soma dos municípios; Portugal é o publica
   expect_equal(x$num[x$uni == "u13"], sum(x$num[x$uni != "u13" & x$uni != "pt"]))
   expect_equal(x$num[x$uni == "pt"], r$valor[r$medida == "farmacias" & r$geo == "pt" & r$ano == a])
   expect_true(all(x$valor > 0 & x$valor < 20))
-  y <- calcular("camas", "pt", a)
+  y <- calcular("camas", "pt", max(r$ano[r$medida == "camas"]))
   expect_true(y$valor > 2 && y$valor < 6)
 })
 
