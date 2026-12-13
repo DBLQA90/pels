@@ -73,8 +73,7 @@ anos_causa <- function() em_cache("causa:anos", function() sort(unique(dados_cau
 
 # Linhas de um ano e sexo; ambos os sexos é a soma.
 linhas_causa <- function(k, ano, sexo) {
-  d <- dados_causa(k)
-  d <- d[d$ano == ano, , drop = FALSE]
+  d <- linhas_anos(dados_causa(k), ano, paste0("causa:", k))
   if (sexo != "HM") return(d[d$sexo == sexo, , drop = FALSE])
   if (nrow(d) == 0) return(d)
   x <- stats::aggregate(list(obitos = d$obitos), d[c("ano", "geo", "idade")], sum)

@@ -60,8 +60,8 @@ tabua_abreviada <- function(obitos, pop, larguras, a) {
 # causa da lista sucinta (mort.R); sem óbitos com menos de 1 ano.
 obitos_ano <- function(unis, ano, sexo, modo, causa = NULL) {
   if (is.null(causa)) {
-    d <- dados("obit")
-    d <- d[d$ano == ano & d$sexo == sexo, , drop = FALSE]
+    d <- linhas_anos(dados("obit"), ano, "obit")
+    d <- linhas_df(d, which(d$sexo == sexo))
   } else {
     d <- linhas_causa(causa, ano, sexo)
   }

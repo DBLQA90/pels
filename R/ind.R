@@ -18,7 +18,11 @@ e_filtros <- function(...) {
 }
 
 base_banda <- function(idade) {
-  ifelse(idade < 15, "0", ifelse(idade >= 75, "75", as.character(idade %/% 5 * 5)))
+  # Pelos valores distintos (a tabela tem dezenas de milhares de linhas e só
+  # uns 20 grupos etários).
+  u <- unique(idade)
+  b <- ifelse(u < 15, "0", ifelse(u >= 75, "75", as.character(u %/% 5 * 5)))
+  b[match(idade, u)]
 }
 
 # Um componente, como matriz unidades x anos. `tab_pop` troca a tabela da

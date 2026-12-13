@@ -13,47 +13,77 @@
 agregar <- function(tab, unis, anos, modo = "inteiro", base = "total", filtro = NULL, por = character(0), valor = NULL) {
   d <- dados(tab)
   valor <- valor %||% setdiff(names(d), c("ano", "geo", "sexo", "idade", "idade_sup"))[[1]]
-  d <- d[d$ano %in% anos, , drop = FALSE]
-  if (!is.null(filtro)) d <- d[filtro(d) %in% TRUE, , drop = FALSE]
-  d$.base <- if (is.function(base)) base(d) else rep(base, nrow(d))
-  d$.grupo <- if (length(por) > 0) do.call(paste, c(d[por], sep = "\r")) else rep("", nrow(d))
-  mun <- geo_mun()$dico
-  publicadas <- intersect(unis, c("pt", "pt1"))
-
-  blocos <- split(d, list(d$ano, d$.grupo, d$.base), drop = TRUE)
-  partes <- lapply(blocos, function(b) {
-    ano <- b$ano[[1]]
-    v <- numeric(length(mun))
-    em_mun <- b[b$geo %in% mun, , drop = FALSE]
-    somas <- tapply(em_mun[[valor]], em_mun$geo, sum, na.rm = TRUE)
-    v[match(names(somas), mun)] <- somas
-    w <- pesos_matriz(unis, b$.base[[1]], ano, modo)
-    out <- data.frame(uni = unis, ano = ano, .grupo = b$.grupo[[1]], v = as.numeric(w %*% v))
-    for (u in publicadas) {
-      pub <- b[[valor]][b$geo == u]
-      if (length(pub) > 0) out$v[out$uni == u] <- sum(pub, na.rm = TRUE)
-    }
-    out
-  })
-  if (length(partes) == 0) {
+  d <- linhas_anos(d, anos, tab)
+  if (!is.null(filtro)) d <- linhas_df(d, which(filtro(d) %in% TRUE))
+  anos <- sort(unique(anos))
+  if (nrow(d) == 0) {
     out <- expand.grid(uni = unis, ano = anos, stringsAsFactors = FALSE)
     out$v <- NA_real_
     for (p in por) out[[p]] <- d[[p]][0][NA_integer_]
     return(out[c("uni", "ano", por, "v")])
   }
-  out <- do.call(rbind, partes)
-  # Somar as bases (no caso de bases diferentes dentro de um grupo).
-  out <- stats::aggregate(v ~ uni + ano + .grupo, data = out, FUN = sum)
-  if (length(por) > 0) {
-    chaves <- unique(d[c(".grupo", por)])
-    out <- merge(out, chaves, by = ".grupo", sort = FALSE)
+  bases <- if (is.function(base)) base(d) else rep(base, nrow(d))
+  # Códigos inteiros (sem colar texto linha a linha).
+  codigo <- function(x) match(x, unique(x))
+  combinar <- function(cs) {
+    k <- 1L
+    for (c_ in cs) k <- (k - 1L) * max(c_) + c_
+    codigo(k)
   }
-  # Anos pedidos sem dados ficam NA.
-  todos <- expand.grid(uni = unis, ano = anos, .grupo = unique(out$.grupo), stringsAsFactors = FALSE)
-  out <- merge(todos, out, by = c("uni", "ano", ".grupo"), all.x = TRUE, sort = FALSE)
-  if (length(por) > 0) {
-    for (p in por) out[[p]] <- chaves[[p]][match(out$.grupo, chaves$.grupo)]
+  grupo <- if (length(por) > 0) combinar(lapply(d[por], codigo)) else rep(1L, nrow(d))
+  mun <- geo_mun()$dico
+  # Células: ano x grupo x base. Cada uma soma os seus municípios com os pesos
+  # da sua base e ano; depois somam-se as bases de cada ano x grupo.
+  cel <- combinar(list(match(d$ano, anos), grupo, codigo(bases)))
+  pc <- which(!duplicated(cel))
+  pc <- pc[order(cel[pc])]
+  cel_ano <- d$ano[pc]
+  cel_grupo <- grupo[pc]
+  cel_base <- bases[pc]
+  nc <- length(cel_ano)
+  # Municípios x células.
+  gi <- match(d$geo, mun)
+  ok <- !is.na(gi)
+  m <- matrix(0, length(mun), nc)
+  if (any(ok)) {
+    s <- rowsum(d[[valor]][ok], gi[ok] + length(mun) * (cel[ok] - 1L), na.rm = TRUE)
+    m[as.integer(rownames(s))] <- s[, 1]
   }
+  # Unidades x células: um produto por conjunto de pesos (no modo "inteiro",
+  # os pesos não dependem da base nem do ano: um só).
+  r <- matrix(0, length(unis), nc)
+  if (ler_modo(modo)$base == "inteiro" || !any(unis %in% uni_partilhadas())) {
+    r <- pesos_matriz(unis, "total", NA_integer_, modo) %*% m
+  } else {
+    bl <- paste(cel_ano, cel_base, sep = "\n")
+    for (k in unique(bl)) {
+      j <- which(bl == k)
+      r[, j] <- pesos_matriz(unis, cel_base[j[1]], cel_ano[j[1]], modo) %*% m[, j, drop = FALSE]
+    }
+  }
+  # Portugal e o Continente: a linha publicada, onde a célula a tem.
+  for (u in intersect(unis, c("pt", "pt1"))) {
+    i <- which(d$geo == u)
+    if (length(i) == 0) next
+    s <- rowsum(d[[valor]][i], cel[i], na.rm = TRUE)
+    r[match(u, unis), as.integer(rownames(s))] <- s[, 1]
+  }
+  # Somar as bases de cada ano x grupo; os ano x grupo sem dados ficam NA.
+  grupos <- sort(unique(cel_grupo))
+  ag <- (match(cel_grupo, grupos) - 1L) * length(anos) + match(cel_ano, anos)
+  rep_grupo <- match(grupos, grupo)
+  soma <- t(rowsum(t(r), ag))
+  v <- matrix(NA_real_, length(unis), length(anos) * length(grupos))
+  v[, as.integer(colnames(soma))] <- soma
+  # Linhas por unidade, ano e grupo.
+  out <- data.frame(
+    uni = rep(unis, each = length(anos) * length(grupos)),
+    ano = rep(rep(anos, times = length(grupos)), times = length(unis)),
+    .grupo = rep(rep(seq_along(grupos), each = length(anos)), times = length(unis)),
+    v = as.vector(t(v)),
+    stringsAsFactors = FALSE
+  )
+  for (p in por) out[[p]] <- d[[p]][rep_grupo[out$.grupo]]
   out <- out[order(match(out$uni, unis), out$ano), c("uni", "ano", por, "v"), drop = FALSE]
   rownames(out) <- NULL
   out

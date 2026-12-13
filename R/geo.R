@@ -73,20 +73,26 @@ rotulo_modo <- function(modo) {
 
 # Matriz unidades x municípios dos pesos, para uma base e um ano.
 pesos_matriz <- function(unis, base = "total", ano = NA_integer_, modo = "inteiro") {
+  # Sem ponderação por freguesias, os pesos não dependem da base nem do ano.
+  md <- ler_modo(modo)
+  if (md$base == "inteiro" || !any(unis %in% uni_partilhadas())) {
+    return(em_cache(paste0("pm:", modo_inteiro(modo), ":", paste(unis, collapse = ",")),
+                    function() pesos_inteiros(unis, md)))
+  }
+  m <- pesos_inteiros(unis, list(base = "inteiro", excluir = list()))
+  w <- pesos_freguesia(base, ano)
+  w <- w[w$uni %in% unis, , drop = FALSE]
+  m[cbind(match(w$uni, unis), match(w$dico, geo_mun()$dico))] <- w$peso
+  m
+}
+
+pesos_inteiros <- function(unis, md) {
   mun <- geo_mun()$dico
   p <- geo_pert()
   p <- p[p$uni %in% unis, , drop = FALSE]
   m <- matrix(0, length(unis), length(mun), dimnames = list(unis, mun))
   m[cbind(match(p$uni, unis), match(p$dico, mun))] <- 1
-  md <- ler_modo(modo)
-  if (md$base == "inteiro") {
-    for (u in intersect(names(md$excluir), unis)) m[u, intersect(md$excluir[[u]], mun)] <- 0
-    return(m)
-  }
-  if (!any(unis %in% uni_partilhadas())) return(m)
-  w <- pesos_freguesia(base, ano)
-  w <- w[w$uni %in% unis, , drop = FALSE]
-  m[cbind(match(w$uni, unis), match(w$dico, mun))] <- w$peso
+  for (u in intersect(names(md$excluir), unis)) m[u, intersect(md$excluir[[u]], mun)] <- 0
   m
 }
 

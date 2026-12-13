@@ -87,6 +87,21 @@ em_cache <- function(chave, f) {
 
 limpar_cache <- function() rm(list = ls(.cache, all.names = TRUE), envir = .cache)
 
+# As linhas de uma tabela em certos anos, sem percorrer a tabela inteira (um
+# índice das linhas de cada ano, guardado) nem o custo de `[.data.frame`.
+linhas_anos <- function(d, anos, chave) {
+  idx <- em_cache(paste0("anos:", chave), function() split(seq_len(nrow(d)), d$ano))
+  i <- unlist(idx[intersect(as.character(anos), names(idx))], use.names = FALSE)
+  linhas_df(d, if (is.null(i)) integer(0) else sort(i))
+}
+
+linhas_df <- function(d, i) {
+  x <- lapply(d, `[`, i)
+  attr(x, "row.names") <- .set_row_names(length(i))
+  class(x) <- "data.frame"
+  x
+}
+
 # Uma tabela do armazém: pop, nasc, censo, pesos...
 dados <- function(nome) {
   em_cache(paste0("pq:", nome), function() {
