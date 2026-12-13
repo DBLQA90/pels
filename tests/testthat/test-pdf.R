@@ -59,6 +59,7 @@ test_that("o spine chart em PNG tem a mesma geometria do SVG", {
   expect_lt(g$ponto$x, 80)
   f <- tempfile(fileext = ".png")
   expect_true(spine_png(l, f))
+  skip_if_not_installed("png")
   expect_identical(dim(png::readPNG(f))[1:2], c(80L, 640L))
 })
 
