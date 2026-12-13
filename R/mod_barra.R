@@ -92,13 +92,16 @@ barra_ui <- function(id) {
       shiny::tagList(
         shiny::checkboxInput(ns("pdf_resumo"), "Incluir o quadro resumo", value = TRUE),
         shiny::checkboxInput(ns("pdf_mapas"), "Incluir mapas", value = TRUE),
-        shiny::downloadButton(ns("pdf"), "Perfil em PDF", icon = shiny::icon("file-pdf"), class = "btn-outline-secondary w-100"),
-        shiny::helpText("Os capítulos e indicadores escolhidos, com o local, os comparadores e o período desta barra. Demora cerca de meio minuto por capítulo.")
+        shiny::div(class = "d-flex gap-2",
+                   shiny::downloadButton(ns("pdf"), "PDF", icon = shiny::icon("file-pdf"), class = "btn-outline-secondary flex-fill"),
+                   shiny::downloadButton(ns("docx"), "Word", icon = shiny::icon("file-word"), class = "btn-outline-secondary flex-fill")),
+        shiny::helpText("O perfil com os capítulos e indicadores escolhidos, com o local, os comparadores e o período desta barra. ",
+                        "Demora cerca de meio minuto por capítulo. O Word dá para editar e juntar texto próprio.")
       )
     } else {
       shiny::tagList(
-        shiny::actionButton(ns("pdf_off"), "Perfil em PDF", icon = shiny::icon("file-pdf"), class = "btn-outline-secondary w-100", disabled = NA),
-        shiny::helpText("Para gerar o PDF é preciso o Quarto (vem com o RStudio; ou quarto.org).")
+        shiny::actionButton(ns("pdf_off"), "Perfil em PDF ou Word", icon = shiny::icon("file-pdf"), class = "btn-outline-secondary w-100", disabled = NA),
+        shiny::helpText("Para gerar o perfil é preciso o Quarto (vem com o RStudio; ou quarto.org).")
       )
     }
   )
@@ -248,17 +251,22 @@ barra_server <- function(id) {
       )
     })
 
-    output$pdf <- shiny::downloadHandler(
-      filename = function() nome_ficheiro("perfil", input$principal, "pdf"),
-      content = function(file) {
-        e <- escolhas()
-        ids <- unlist(lapply(capitulos()$cap, function(k) input[[paste0("ind_", k)]]), use.names = FALSE)
-        shiny::withProgress(message = "A gerar o PDF", value = 0, {
-          perfil_pdf(e, ids, file, mapas = isTRUE(input$pdf_mapas), resumo = isTRUE(input$pdf_resumo), progresso = function(i, n, nome) shiny::setProgress(i / (n + 1), detail = nome))
-          shiny::setProgress(1, detail = "A compor as páginas")
-        })
-      }
-    )
+    documento <- function(formato, ext) {
+      shiny::downloadHandler(
+        filename = function() nome_ficheiro("perfil", input$principal, ext),
+        content = function(file) {
+          e <- escolhas()
+          ids <- unlist(lapply(capitulos()$cap, function(k) input[[paste0("ind_", k)]]), use.names = FALSE)
+          shiny::withProgress(message = paste("A gerar o", if (ext == "pdf") "PDF" else "Word"), value = 0, {
+            perfil_documento(e, ids, file, formato, mapas = isTRUE(input$pdf_mapas), resumo = isTRUE(input$pdf_resumo),
+                             progresso = function(i, n, nome) shiny::setProgress(i / (n + 1), detail = nome))
+            shiny::setProgress(1, detail = "A compor as páginas")
+          })
+        }
+      )
+    }
+    output$pdf <- documento("typst", "pdf")
+    output$docx <- documento("docx", "docx")
 
     escolhas
   })

@@ -120,8 +120,9 @@ SINAL_ESTADO <- c(melhor = "●", pior = "●", semelhante = "○", acima = "▲
 # Spine chart de uma linha: as ULS do mínimo ao máximo (cinzento claro), os
 # 50% do meio (cinzento), a referência (traço) e o local (círculo). Com
 # polaridade, o pior fica à esquerda e o melhor à direita.
-spine_svg <- function(l, nome_ref = NULL, largura = 220, altura = 24) {
-  if (!is.finite(l$uls_min) || !is.finite(l$valor)) return("")
+# Geometria do spine chart, em píxeis, comum ao SVG (ecrã, PDF) e ao PNG (Word).
+spine_geom <- function(l, largura, altura) {
+  if (!is.finite(l$uls_min) || !is.finite(l$valor)) return(NULL)
   dom <- range(c(l$uls_min, l$uls_max, l$valor, l$ref), na.rm = TRUE)
   if (diff(dom) == 0) dom <- dom + c(-1, 1)
   m <- 8
@@ -133,21 +134,59 @@ spine_svg <- function(l, nome_ref = NULL, largura = 220, altura = 24) {
   }
   ret <- function(a, b, h, cor) {
     x <- sort(c(px(a), px(b)))
-    sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="2" fill="%s"/>', x[1], (altura - h) / 2, max(x[2] - x[1], 1), h, cor)
+    data.frame(x = x[1], y = (altura - h) / 2, w = max(x[2] - x[1], 1), h = h, cor = cor)
   }
+  list(
+    faixas = rbind(ret(l$uls_min, l$uls_max, 10, "#e7e7e7"), ret(l$uls_q1, l$uls_q3, 10, "#c2c2c2")),
+    ref = if (is.finite(l$ref)) px(l$ref) else NA_real_,
+    ponto = list(x = px(l$valor), y = altura / 2, r = 5.5, cor = COR_ESTADO[[l$estado]],
+                 borda = if (l$estado == "nao") "#0b0b0b" else "#ffffff", lwd = if (l$estado == "nao") 1.5 else 2)
+  )
+}
+
+spine_titulo <- function(l, nome_ref = NULL) {
   fmt <- function(v) formatar(v, l$casas)
-  titulo <- paste0("ULS: ", fmt(l$uls_min), " (", nome_uni(l$uls_baixa), ") a ", fmt(l$uls_max), " (", nome_uni(l$uls_alta),
-                   "); metade do meio entre ", fmt(l$uls_q1), " e ", fmt(l$uls_q3), ". Local: ", fmt(l$valor),
-                   if (is.finite(l$ref) && !is.null(nome_ref)) paste0(". ", nome_ref, ": ", fmt(l$ref)) else "")
+  paste0("ULS: ", fmt(l$uls_min), " (", nome_uni(l$uls_baixa), ") a ", fmt(l$uls_max), " (", nome_uni(l$uls_alta),
+         "); metade do meio entre ", fmt(l$uls_q1), " e ", fmt(l$uls_q3), ". Local: ", fmt(l$valor),
+         if (is.finite(l$ref) && !is.null(nome_ref)) paste0(". ", nome_ref, ": ", fmt(l$ref)) else "")
+}
+
+spine_svg <- function(l, nome_ref = NULL, largura = 220, altura = 24) {
+  g <- spine_geom(l, largura, altura)
+  if (is.null(g)) return("")
+  titulo <- spine_titulo(l, nome_ref)
+  f <- g$faixas
   partes <- c(
-    ret(l$uls_min, l$uls_max, 10, "#e7e7e7"),
-    ret(l$uls_q1, l$uls_q3, 10, "#c2c2c2"),
-    if (is.finite(l$ref)) sprintf('<rect x="%.1f" y="2" width="2" height="%d" fill="#0b0b0b"/>', px(l$ref) - 1, altura - 4),
-    sprintf('<circle cx="%.1f" cy="%.1f" r="5.5" fill="%s" stroke="%s" stroke-width="%s"/>', px(l$valor), altura / 2,
-            COR_ESTADO[[l$estado]], if (l$estado == "nao") "#0b0b0b" else "#ffffff", if (l$estado == "nao") 1.5 else 2)
+    sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="2" fill="%s"/>', f$x, f$y, f$w, f$h, f$cor),
+    if (is.finite(g$ref)) sprintf('<rect x="%.1f" y="2" width="2" height="%d" fill="#0b0b0b"/>', g$ref - 1, altura - 4),
+    sprintf('<circle cx="%.1f" cy="%.1f" r="%s" fill="%s" stroke="%s" stroke-width="%s"/>', g$ponto$x, g$ponto$y, g$ponto$r,
+            g$ponto$cor, g$ponto$borda, g$ponto$lwd)
   )
   sprintf('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" role="img" aria-label="%s"><title>%s</title>%s</svg>', largura, altura,
           htmltools::htmlEscape(titulo, TRUE), htmltools::htmlEscape(titulo), paste(partes, collapse = ""))
+}
+
+# O mesmo em PNG (o Word não mostra SVG em todas as versões), a `escala` vezes
+# a resolução em píxeis.
+spine_png <- function(l, ficheiro, largura = 160, altura = 20, escala = 4) {
+  g <- spine_geom(l, largura, altura)
+  if (is.null(g)) return(FALSE)
+  ragg::agg_png(ficheiro, width = largura * escala, height = altura * escala, res = 72 * escala, background = "white")
+  on.exit(grDevices::dev.off())
+  vp <- grid::viewport(xscale = c(0, largura), yscale = c(altura, 0))
+  grid::pushViewport(vp)
+  f <- g$faixas
+  for (i in seq_len(nrow(f))) {
+    grid::grid.roundrect(grid::unit(f$x[i], "native"), grid::unit(f$y[i], "native"), grid::unit(f$w[i], "native"), grid::unit(f$h[i], "native"),
+                         r = grid::unit(2, "bigpts"), just = c("left", "bottom"),
+                         gp = grid::gpar(fill = f$cor[i], col = NA))
+  }
+  if (is.finite(g$ref)) grid::grid.rect(grid::unit(g$ref - 1, "native"), grid::unit(2, "native"), grid::unit(2, "native"),
+                                        grid::unit(altura - 4, "native"), just = c("left", "bottom"), gp = grid::gpar(fill = "#0b0b0b", col = NA))
+  p <- g$ponto
+  grid::grid.circle(grid::unit(p$x, "native"), grid::unit(p$y, "native"), r = grid::unit(p$r, "bigpts"),
+                    gp = grid::gpar(fill = p$cor, col = p$borda, lwd = p$lwd))
+  TRUE
 }
 
 # formatar() com casas decimais por elemento.

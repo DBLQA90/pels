@@ -142,8 +142,11 @@ seccao_indicador <- function(id, e, pasta, mapa = FALSE, antes = character(0)) {
 }
 
 # Escreve o .qmd e as figuras em `pasta`; devolve o caminho do .qmd.
-escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL, mapas = TRUE, resumo = TRUE) {
+escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL, mapas = TRUE, resumo = TRUE, formato = "typst") {
+  formato <- match.arg(formato, c("typst", "docx"))
   dir.create(pasta, showWarnings = FALSE, recursive = TRUE)
+  # Word: A4 e margens como no PDF (o modelo do pandoc é Letter).
+  if (formato == "docx") file.copy(pasta_inst("cat", "referencia.docx"), file.path(pasta, "referencia.docx"))
   caps <- capitulos()
   # Só os indicadores já calculados: os outros estão na ficha técnica.
   ids <- ids[ids %in% catalogo()$id[catalogo()$estado == "pronto"]]
@@ -157,13 +160,15 @@ escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL
     'date-format: "DD/MM/YYYY"',
     "lang: pt",
     "format:",
-    "  typst:",
-    "    papersize: a4",
-    "    margin:",
-    "      x: 1.8cm",
-    "      y: 2cm",
-    "    fontsize: 10pt",
-    paste0('    mainfont: "', fonte_pdf(), '"'),
+    if (formato == "typst") c(
+      "  typst:",
+      "    papersize: a4",
+      "    margin:",
+      "      x: 1.8cm",
+      "      y: 2cm",
+      "    fontsize: 10pt",
+      paste0('    mainfont: "', fonte_pdf(), '"')
+    ) else c("  docx:", "    reference-doc: referencia.docx"),
     "    toc: true",
     "    toc-depth: 2",
     "    toc-title: \"Índice\"",
@@ -186,7 +191,7 @@ escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL
   )
   if (resumo) {
     progresso(0L, length(ids), "Quadro resumo")
-    intro <- c(intro, seccao_resumo(e, intersect(ind_resumo()$id, ids), pasta))
+    intro <- c(intro, seccao_resumo(e, intersect(ind_resumo()$id, ids), pasta, formato))
   }
   corpo <- character(0)
   n <- length(ids)
@@ -223,30 +228,42 @@ escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL
   qmd
 }
 
-#' Gera o perfil em PDF.
+#' Gera o perfil em PDF (Typst) ou em Word.
 #'
 #' `e` é a lista de escolhas da barra lateral (principal, comparadores,
 #' referencia, modo, versao, anos, conf, cores), `ids` os indicadores e `mapas`
-#' se os indicadores adimensionais levam o mapa ao lado da tabela.
-perfil_pdf <- function(e, ids, ficheiro, mapas = TRUE, progresso = function(i, n, nome) NULL, resumo = TRUE) {
+#' se os indicadores adimensionais levam o mapa ao lado da tabela (no Word, por
+#' baixo).
+perfil_documento <- function(e, ids, ficheiro, formato = c("typst", "docx"), mapas = TRUE,
+                             progresso = function(i, n, nome) NULL, resumo = TRUE) {
+  formato <- match.arg(formato)
   q <- quarto_bin()
   if (is.null(q)) stop("Não encontrei o Quarto. Instale-o (quarto.org) ou indique o caminho em QUARTO_PATH.", call. = FALSE)
   pasta <- tempfile("perfil_")
   on.exit(unlink(pasta, recursive = TRUE), add = TRUE)
-  qmd <- escrever_perfil(e, ids, pasta, progresso, mapas, resumo)
+  qmd <- escrever_perfil(e, ids, pasta, progresso, mapas, resumo, formato)
   # Caminho absoluto, sem setwd: numa app partilhada, mudar a pasta de
   # trabalho mexe com todas as sessões.
-  saida <- suppressWarnings(system2(q, c("render", shQuote(normalizePath(qmd)), "--to", "typst", "--quiet"),
+  saida <- suppressWarnings(system2(q, c("render", shQuote(normalizePath(qmd)), "--to", formato, "--quiet"),
                                     stdout = TRUE, stderr = TRUE))
-  pdf <- file.path(pasta, "perfil.pdf")
-  if (!file.exists(pdf)) stop("O Quarto não gerou o PDF:\n", paste(utils::tail(saida, 20), collapse = "\n"), call. = FALSE)
-  file.copy(pdf, ficheiro, overwrite = TRUE)
+  ext <- if (formato == "typst") "pdf" else "docx"
+  out <- file.path(pasta, paste0("perfil.", ext))
+  if (!file.exists(out)) stop("O Quarto não gerou o ", toupper(ext), ":\n", paste(utils::tail(saida, 20), collapse = "\n"), call. = FALSE)
+  file.copy(out, ficheiro, overwrite = TRUE)
   invisible(ficheiro)
+}
+
+perfil_pdf <- function(e, ids, ficheiro, mapas = TRUE, progresso = function(i, n, nome) NULL, resumo = TRUE) {
+  perfil_documento(e, ids, ficheiro, "typst", mapas, progresso, resumo)
+}
+
+perfil_docx <- function(e, ids, ficheiro, mapas = TRUE, progresso = function(i, n, nome) NULL, resumo = TRUE) {
+  perfil_documento(e, ids, ficheiro, "docx", mapas, progresso, resumo)
 }
 
 # Resumo do perfil no PDF: os aspetos a destacar e o quadro resumo, por capítulo,
 # com o spine chart de cada indicador como imagem.
-seccao_resumo <- function(e, ids, pasta) {
+seccao_resumo <- function(e, ids, pasta, formato = "typst") {
   q <- if (length(ids)) suppressWarnings(quadro_resumo(e, ids)) else NULL
   if (is.null(q)) return(character(0))
   caps <- capitulos()
@@ -276,17 +293,23 @@ seccao_resumo <- function(e, ids, pasta) {
              vapply(e$comparadores, function(u) if (identical(u, e$referencia)) paste0(nome_uni(u), " (ref.)") else nome_uni(u), ""), "ULS")
     linhas <- vapply(seq_len(nrow(x)), function(i) {
       l <- x[i, ]
-      f <- file.path("spine", paste0(l$id, ".svg"))
-      writeLines(spine_svg(l, ref, largura = 160, altura = 20), file.path(pasta, f))
+      # O Word nem sempre mostra SVG: aí vai em PNG.
+      if (formato == "docx") {
+        f <- file.path("spine", paste0(l$id, ".png"))
+        spine_png(l, file.path(pasta, f), largura = 160, altura = 20)
+      } else {
+        f <- file.path("spine", paste0(l$id, ".svg"))
+        writeLines(spine_svg(l, ref, largura = 160, altura = 20), file.path(pasta, f))
+      }
       comp <- vapply(e$comparadores, function(u) { v <- l$comp[[1]][u]; if (is.finite(v)) formatar(v, l$casas) else "—" }, "")
       nome <- paste0(md(l$nome), if (!is.na(l$escolha)) paste0(" (", md(tolower(l$escolha)), ")") else "", " (", md(l$unidade), ")")
       local <- paste0(formatar(l$valor, l$casas), md(l$marca), if (l$estado != "nao") paste0(" ", CURTO_ESTADO[[l$estado]]) else "")
-      paste0("| ", paste(c(nome, l$periodo, local, comp, paste0("![](", f, "){width=40mm}")), collapse = " | "), " |")
+      paste0("| ", paste(c(nome, l$periodo, local, comp, paste0("![](", f, "){width=", if (formato == "docx") "26mm" else "34mm", "}")), collapse = " | "), " |")
     }, "")
     out <- c(out, paste0("### ", md(caps$nome[caps$cap == k])), "",
              paste0("| ", paste(md(cab), collapse = " | "), " |"),
              # Larguras relativas pelo número de traços (o Quarto quebra as linhas longas).
-             paste0("|", paste(c(strrep("-", 30), strrep("-", 10), paste0(strrep("-", 15), ":"), rep(paste0(strrep("-", 10), ":"), length(cab) - 4),
+             paste0("|", paste(c(strrep("-", 28), strrep("-", 12), paste0(strrep("-", 17), ":"), rep(paste0(strrep("-", 12), ":"), length(cab) - 4),
                                  strrep("-", 20)),
                                collapse = "|"), "|"),
              linhas, "")

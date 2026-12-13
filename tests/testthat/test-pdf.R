@@ -34,3 +34,30 @@ test_that("o perfil gera um PDF", {
   expect_true(file.exists(f))
   expect_identical(readBin(f, "raw", 4), charToRaw("%PDF"))
 })
+
+test_that("o perfil gera um Word, com o quadro resumo em PNG", {
+  skip_if(is.null(quarto_bin()), "sem Quarto")
+  skip_on_cran()
+  pasta <- tempfile("perfil_")
+  on.exit(unlink(pasta, recursive = TRUE))
+  qmd <- escrever_perfil(escolhas_teste(), c("tbn", "isf", "tbm"), pasta, formato = "docx")
+  txt <- readLines(qmd, encoding = "UTF-8")
+  expect_true(any(grepl("^  docx:", txt)))
+  expect_true(length(list.files(file.path(pasta, "spine"), "\\.png$")) > 0)
+  expect_length(list.files(file.path(pasta, "spine"), "\\.svg$"), 0)
+  f <- tempfile(fileext = ".docx")
+  perfil_docx(escolhas_teste(), c("tbn", "isf"), f)
+  expect_identical(readBin(f, "raw", 2), charToRaw("PK"))
+})
+
+test_that("o spine chart em PNG tem a mesma geometria do SVG", {
+  l <- data.frame(uls_min = 1, uls_max = 9, uls_q1 = 3, uls_q3 = 6, valor = 7, ref = 5, polaridade = "menor_melhor",
+                  estado = "pior", casas = 1, uls_baixa = "u01", uls_alta = "u02")
+  g <- spine_geom(l, 160, 20)
+  # Menos é melhor: o mínimo fica à direita.
+  expect_gt(g$faixas$x[1] + g$faixas$w[1], 150)
+  expect_lt(g$ponto$x, 80)
+  f <- tempfile(fileext = ".png")
+  expect_true(spine_png(l, f))
+  expect_identical(dim(png::readPNG(f))[1:2], c(80L, 640L))
+})
