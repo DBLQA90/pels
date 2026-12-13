@@ -55,6 +55,8 @@ tmp65,ine_causa,TMP < 65,Impacto,0008206,Taxas padronizadas pela população-pad
 tmp65m,ine_causa,TMP 65+,Impacto,0008206,Taxas padronizadas pela população-padrão europeia de 2013.
 avpp,ine_causa,APVP,Impacto,0008206,
 evitavel,ine_causa,Mortalidade evitável,Impacto,0008206,"Lista de causas evitáveis da OCDE/Eurostat (revisão de 2019), aplicada à lista sucinta do INE."
+tabaco65,ine_causa,TMP < 65 relacionada com o tabaco,Impacto,0008206,"Óbitos relacionados, não atribuíveis ao tabaco (sem frações atribuíveis nem prevalências de consumo por município). Lista restrita de causas: 08, 09, 15, 23 e 40 da lista sucinta."
+alcool65,ine_causa,TMP < 65 relacionada com o álcool,Impacto,0008206,"Óbitos relacionados, não atribuíveis ao álcool. A lista sucinta não separa a doença hepática alcoólica: as doenças crónicas do fígado (44) incluem as não alcoólicas."
 morb_csp,sim_icpc,Morbilidade (ICPC-2),,,Sem dados em linha por ULS.
 vih,insa,Incidência VIH,,,Fonte ainda não integrada.
 tb,svig_tb,Incidência TB,,,Fonte ainda não integrada.
@@ -63,5 +65,11 @@ consulta_1ano,sns,Consulta no último ano,Processo,,"Utentes inscritos, não res
 rastreio_mama,sns,Rastreio da mama,Resultados,,"Utentes inscritas, não residentes. Só para unidades que são uniões exatas de ULS."
 rastreio_colo,sns,Rastreio do colo do útero,Resultados,,"Utentes inscritas, não residentes. Só para unidades que são uniões exatas de ULS."
 rastreio_ccr,sns,Rastreio do cólon e reto,Resultados,,"Utentes inscritos, não residentes. Só para unidades que são uniões exatas de ULS."
+cesarianas,sns_hosp,Cesarianas,Processo,,"Por instituição, não por residência. Os IPO e o Hospital de Cascais (PPP) ficam de fora. Só para unidades que são uniões exatas de ULS."
+urg_nao_urgente,sns_hosp,Urgências não urgentes,Processo,,"Por instituição, não por residência. Os IPO e o Hospital de Cascais (PPP) ficam de fora. Só para unidades que são uniões exatas de ULS."
+consultas_tmrg,sns_hosp,1.as consultas no TMRG,Processo,,"Por instituição, não por residência. Os IPO e o Hospital de Cascais (PPP) ficam de fora. Só para unidades que são uniões exatas de ULS."
+lic_tmrg,sns_hosp,LIC dentro do TMRG,Processo,,"Por instituição, não por residência. Os IPO e o Hospital de Cascais (PPP) ficam de fora. Só para unidades que são uniões exatas de ULS."
+anca48,sns_hosp,Fratura da anca em 48 h,Processo,,"Por instituição, não por residência. Os IPO e o Hospital de Cascais (PPP) ficam de fora. Só para unidades que são uniões exatas de ULS."
+cir_ambulatorio,sns_hosp,Cirurgia de ambulatório,Processo,,"Por instituição, não por residência. Os IPO e o Hospital de Cascais (PPP) ficam de fora. Só para unidades que são uniões exatas de ULS."
 farmacias,ine_infarmed,Farmácias,Recursos,0000370; 0008208; 0013201,Pela localização da farmácia (não pela residência de quem a usa).
 camas,ine_hosp,Camas hospitalares,Recursos,0000070; 0008100; 0012859,Pela localização do hospital (não pela residência dos doentes).

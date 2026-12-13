@@ -72,6 +72,7 @@ desagregacao_tempo <- function(id) {
   info <- ind_info(id)
   if (info$fonte == "INE (Censos)") return("Censitária (decenal)")
   if (!is.na(info$janela) && as.integer(info$janela) > 1) return("Triénios móveis (anual)")
+  if (id %in% CSP_ACUMULADO) return("Anual (ano civil, valor acumulado até dezembro)")
   if (id %in% IND_CSP) return("Anual (situação em dezembro; o ano corrente, o último mês publicado)")
   "Anual"
 }

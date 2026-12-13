@@ -84,3 +84,9 @@ test_that("a população média não depende de os anos pedidos serem seguidos",
   b <- rbind(calcular("tbn", c("pt", "u13"), 2013), calcular("tbn", c("pt", "u13"), 2024))
   expect_equal(a$valor[order(a$uni, a$ano)], b$valor[order(b$uni, b$ano)])
 })
+
+test_that("as causas relacionadas com o tabaco e o álcool existem na lista sucinta", {
+  expect_true(all(unlist(RELACIONADAS) %in% causas()$causa))
+  expect_identical(unname(IND_RELACIONADAS), names(RELACIONADAS))
+  expect_true(all(names(IND_RELACIONADAS) %in% catalogo()$id))
+})

@@ -19,3 +19,4 @@ iefp,Registo de desempregados nos serviços de emprego,Registo administrativo,In
 ine_dgpj,Registos policiais de crimes (DGPJ),Registo administrativo,Direção-Geral da Política de Justiça (DGPJ); INE,Anual,Anual
 insa,Notificações de infeção VIH e sida,Notificação obrigatória (SINAVE),Instituto Nacional de Saúde Doutor Ricardo Jorge (INSA); DGS,Anual,Anual
 svig_tb,Notificações de tuberculose (SVIG-TB/SINAVE),Notificação obrigatória (SINAVE),Direção-Geral da Saúde (DGS),Anual,Anual
+sns_hosp,"Sistemas de informação dos hospitais do SNS (SONHO/SClínico, CTH, SIGIC, GDH)",Extração automática de sistema de informação; publicação no Portal da Transparência do SNS,ACSS; SPMS,Mensal,Mensal

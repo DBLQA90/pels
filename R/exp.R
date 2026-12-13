@@ -60,7 +60,7 @@ notas_descarga <- function(info, escolhas, sexo = "HM") {
 
 # As marcas que cada indicador pode ter.
 marcas_ind <- function(id) {
-  if (id %in% c("ev", "ev65", "q5", IND_TMP, "evitavel", "avpp")) return(c("‡", "*"))
+  if (id %in% c("ev", "ev65", "q5", IND_TMP, names(IND_RELACIONADAS), "evitavel", "avpp")) return(c("‡", "*"))
   if (id %in% IND_CSP) return("†")
   if (id %in% c("ganho", "emp_sector")) return("≈")
   character(0)

@@ -119,6 +119,17 @@ EVITAVEL <- list(
   prevenivel = c("04", "08", "09", "13", "15", "16", "23", "29", "30", "40", "44", "60", "61", "62", "63", "64"),
   tratavel = c("02", "03", "32", "11", "12", "17", "18", "22", "27", "38", "39", "41", "43", "49", "50", "51", "52")
 )
+# Mortalidade prematura relacionada com o tabaco e com o álcool: listas
+# restritas de causas da lista sucinta com relação forte e direta com cada
+# consumo (decisão de 2026-12-13). São óbitos "relacionados com", não
+# "atribuíveis a": sem frações atribuíveis nem prevalências de consumo por
+# município não há como separar a parte devida ao consumo. A 44 (doenças
+# crónicas do fígado) inclui as não alcoólicas: a lista não as separa.
+RELACIONADAS <- list(
+  tabaco = c("08", "09", "15", "23", "40"),
+  alcool = c("29", "44")
+)
+
 GRUPOS_EVITAVEL <- c("Evitável (total)" = "evitavel", "Prevenível" = "prevenivel", "Tratável" = "tratavel")
 
 # Óbitos por grupo etário de uma escolha de causa: "TLES" (todas, a tabela
@@ -147,6 +158,8 @@ obitos_escolha <- function(unis, anos, sexo, modo, causa) {
               prevenivel = soma(EVITAVEL$prevenivel, menos = "41"),
               tratavel = soma(EVITAVEL$tratavel),
               evitavel = soma(c(EVITAVEL$prevenivel, EVITAVEL$tratavel), menos = "41"),
+              tabaco = soma(RELACIONADAS$tabaco),
+              alcool = soma(RELACIONADAS$alcool),
               soma(causa))
   out[as.character(anos_ok)] <- r
   out

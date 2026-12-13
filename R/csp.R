@@ -1,17 +1,25 @@
-# Cuidados de saúde primários (Portal da Transparência do SNS, por ULS desde
-# 2024): utentes sem médico de família, utilização de consultas e rastreios
-# oncológicos. Os valores são por ULS: uma unidade só tem valor se for
+# Cuidados de saúde primários e hospitalares (Portal da Transparência do SNS,
+# por ULS desde 2024): utentes sem médico de família, utilização de consultas,
+# rastreios oncológicos; cesarianas, urgências não urgentes, consultas e
+# cirurgias em tempo adequado, fraturas da anca, cirurgia de ambulatório. Os
+# hospitalares são da instituição (o que a ULS faz, a quem quer que trate), não
+# da população residente. Os valores são por ULS: uma unidade só tem valor se for
 # exatamente uma união de ULS (a própria ULS, um grupo de ULS, uma região de
 # saúde, o Continente); um município ou uma NUTS que corte uma ULS não tem.
 
-IND_CSP <- c("sem_mdf", "consulta_1ano", "rastreio_mama", "rastreio_colo", "rastreio_ccr")
+IND_HOSP <- c("cesarianas", "urg_nao_urgente", "consultas_tmrg", "lic_tmrg", "anca48", "cir_ambulatorio")
+IND_CSP <- c("sem_mdf", "consulta_1ano", "rastreio_mama", "rastreio_colo", "rastreio_ccr", IND_HOSP)
 # Medidas de stock (o último mês disponível serve) e acumuladas no ano civil
 # (só dezembro).
 CSP_MEDIDAS <- list(sem_mdf = c("sem_mdf", "inscritos"), consulta_1ano = c("consultados", "inscritos"),
                     rastreio_mama = c("mama_n", "mama_d"), rastreio_colo = c("colo_n", "colo_d"),
-                    rastreio_ccr = c("ccr_n", "ccr_d"))
-CSP_ACUMULADO <- c("rastreio_mama", "rastreio_colo", "rastreio_ccr")
-RAZAO_CSP <- "os dados dos cuidados de saúde primários são por ULS, e a unidade não é uma união de ULS inteiras"
+                    rastreio_ccr = c("ccr_n", "ccr_d"),
+                    cesarianas = c("ces_n", "ces_d"), urg_nao_urgente = c("urg_n", "urg_d"),
+                    consultas_tmrg = c("tmrg_n", "tmrg_d"), lic_tmrg = c("lic_n", "lic_d"),
+                    anca48 = c("anca_n", "anca_d"), cir_ambulatorio = c("amb_n", "amb_d"))
+CSP_ACUMULADO <- c("rastreio_mama", "rastreio_colo", "rastreio_ccr", setdiff(IND_HOSP, "lic_tmrg"))
+RAZAO_CSP <- "os dados do Portal da Transparência do SNS são por ULS, e a unidade não é uma união de ULS inteiras"
+RAZAO_SEM_ATIVIDADE <- "a ULS não tem esta atividade no Portal da Transparência (sem bloco de partos, por exemplo)"
 NOTA_MES <- "Ano ainda em curso: último mês publicado, não dezembro."
 
 # As ULS cuja soma é a unidade, ou nenhuma: todas as ULS que tocam a unidade
@@ -57,8 +65,12 @@ calcular_csp <- function(id, unis, anos) {
     for (k in seq_along(unis)) {
       ul <- uls_da_unidade(unis[k])
       if (length(ul) == 0) { out$razao[k] <- RAZAO_CSP; next }
-      n <- sum(da$valor[da$medida == med[1] & da$uni %in% ul])
-      dd <- sum(da$valor[da$medida == med[2] & da$uni %in% ul])
+      # Uma ULS sem a atividade (vazia no portal) conta zero numa união.
+      vn <- da$valor[da$medida == med[1] & da$uni %in% ul]
+      vd <- da$valor[da$medida == med[2] & da$uni %in% ul]
+      if (length(vd) == 0 || all(is.na(vd))) { out$razao[k] <- RAZAO_SEM_ATIVIDADE; next }
+      n <- sum(vn, na.rm = TRUE)
+      dd <- sum(vd, na.rm = TRUE)
       out$num[k] <- n; out$den[k] <- dd
       out$valor[k] <- if (dd > 0) n / dd * 100 else NA_real_
       if (mes < 12L) out$marca[k] <- "†"
