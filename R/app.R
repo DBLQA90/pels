@@ -27,7 +27,7 @@ pagina_capitulo <- function(cap) {
   pagina <- bslib::nav_panel(
     "Todo o capítulo", value = cap,
     shiny::div(class = "container-fluid",
-               shiny::tags$h2(info$nome, shiny::tags$small(class = "text-muted ms-2 fs-5", info$pergunta)),
+               shiny::tags$h2(id = paste0("topo-", cap), class = "pels-ancora", info$nome, shiny::tags$small(class = "text-muted ms-2 fs-5", info$pergunta)),
                shiny::uiOutput(paste0("titulo_", cap)),
                secoes)
   )
@@ -43,7 +43,7 @@ pagina_inicio <- function() {
     k <- caps$cap[i]
     n <- table(factor(cat_$estado[cat_$cap == k], levels = names(ESTADOS)))
     bslib::card(
-      bslib::card_header(ligacao_ir(caps$nome[i], k, "topo")),
+      bslib::card_header(ligacao_ir(caps$nome[i], k, paste0("topo-", k))),
       bslib::card_body(shiny::tags$p(caps$pergunta[i]),
                        shiny::tags$small(class = "text-muted",
                                          paste0(n[["pronto"]], " disponíveis, ", n[["migrar"]], " em migração, ", n[["falta"]], " sem fonte")))

@@ -41,14 +41,14 @@ notas_descarga <- function(info, escolhas, sexo = "HM") {
   data.frame(
     Campo = c("Indicador", "Unidade de medida", "Definição", "Fonte", "Local", "Comparadores", "Sexo",
               "ULS que partilham municípios", "Versão NUTS", "Nível de confiança",
-              if (info$id %in% IND_MEDIA_POP) "População média de 2021",
+              if (!is.null(nota_base2020(info$id, escolhas$base2020, escolhas$anos))) "População média de 2021",
               if (!is.null(escolhas$causa)) campo_escolha(info$id),
               if (nrow(q) > 0) paste("Quebra de série", q$ano), names(marcas), "Gerado em"),
     Valor = c(info$nome, info$unidade, info$definicao, info$fonte, nome_uni(escolhas$principal),
               paste(nome_uni(escolhas$comparadores), collapse = "; "), unname(SEXOS[sexo]),
               rotulo_modo(escolhas$modo),
               paste0("20", escolhas$versao), paste0(formatC(escolhas$conf * 100, format = "fg"), "%"),
-              if (info$id %in% IND_MEDIA_POP) {
+              if (!is.null(nota_base2020(info$id, escolhas$base2020, escolhas$anos))) {
                 b <- escolhas$base2020 %||% BASE_2020_PADRAO
                 paste0(names(BASES_2020)[match(b, BASES_2020)], ". ", TEXTO_BASES_2020[[b]])
               },

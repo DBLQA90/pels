@@ -124,7 +124,7 @@ definicoes_ui <- function(id) {
     shiny::helpText(
       "As estimativas de população do INE mudam de série em 2021 (revistas com os Censos 2021). ",
       "As taxas de 2021 dividem pela média do 31/12/2020 e do 31/12/2021, e o 2020 só existe na série anterior.",
-      shiny::tags$br(), shiny::tags$b("Revista: "), "o 2020 na base revista, como o INE; as taxas de 2021 coincidem com as publicadas.",
+      shiny::tags$br(), shiny::tags$b("Revista: "), "o 2020 na base revista, como o INE; a taxa bruta de natalidade de 2021 coincide com a publicada (nos indicadores por idade, a repartição por idades é estimada).",
       shiny::tags$br(), shiny::tags$b("Série anterior: "), "o 2020 antigo; 2021 mistura as duas séries.",
       shiny::tags$br(), shiny::tags$b("Sem valores em 2021: "), "2021 fica em branco (na esperança de vida, os triénios com 2021)."
     ),

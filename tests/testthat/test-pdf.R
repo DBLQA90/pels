@@ -61,3 +61,14 @@ test_that("o spine chart em PNG tem a mesma geometria do SVG", {
   expect_true(spine_png(l, f))
   expect_identical(dim(png::readPNG(f))[1:2], c(80L, 640L))
 })
+
+test_that("o quadro resumo no PDF aguenta indicadores sem ULS para comparar", {
+  # Portugal: o ano mais recente da TBM só existe a nível nacional (óbitos semanais).
+  pasta <- tempfile("perfil_")
+  on.exit(unlink(pasta, recursive = TRUE))
+  e <- list(principal = "pt", comparadores = "pt1", referencia = "pt1", modo = "inteiro", versao = "24",
+            anos = 2015:2025, conf = 0.95, cores = c(pt = CORES[1], pt1 = CORES[2]))
+  qmd <- escrever_perfil(e, c("tbm", "tbn"), pasta)
+  svg <- list.files(file.path(pasta, "spine"), "\\.svg$", full.names = TRUE)
+  expect_true(all(file.size(svg) > 0))
+})

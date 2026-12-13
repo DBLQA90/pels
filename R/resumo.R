@@ -262,7 +262,8 @@ legenda_resumo <- function(e) {
 }
 
 destaques_ui <- function(q, e) {
-  if (is.na(e$referencia)) return(shiny::tags$p(class = "text-muted", "Escolha uma referência na barra do lado esquerdo (Metodologia) para ver os aspetos a destacar."))
+  if (is.na(e$referencia)) return(shiny::tags$p(class = "text-muted", "Escolha uma referência na barra do lado esquerdo (Comparadores) para ver os aspetos a destacar."))
+  if (is.null(q)) return(shiny::tags$p(class = "text-muted", "Sem valores para o local escolhido."))
   d <- destaques(q)
   ref <- nome_uni(e$referencia)
   lista <- function(estado, titulo) {

@@ -49,6 +49,8 @@ completo_ctx <- function(medida, unis, anos, modo = "inteiro") {
         ok[xor(w[, i[1]], w[, i[2]])] <- FALSE
       }
     }
+    # Portugal e o Continente usam a linha publicada pelo INE, se existir.
+    for (u in intersect(unis, c("pt", "pt1"))) if (u %in% pub) ok[match(u, unis)] <- TRUE
     out[, k] <- ok
   }
   out

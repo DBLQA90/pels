@@ -94,11 +94,12 @@ RAZAO_QUEBRA_POP <- "quebra de série da população 2020/2021 (escolha «sem va
 # próprio, como o INE nas taxas brutas. O primeiro ano da série usa a sua.
 # `rev2020` é o 31/12/2020 na base revista (um valor por unidade), usado na
 # média de 2021 com base2020 = "revista".
-media_anual <- function(m, base2020 = "anterior", rev2020 = NULL) {
+media_anual <- function(m, base2020 = BASE_2020_PADRAO, rev2020 = NULL) {
   antes <- cbind(NA_real_, m[, -ncol(m), drop = FALSE])
   colnames(antes) <- colnames(m)
   k <- as.character(ANO_QUEBRA_POP)
-  if (k %in% colnames(m) && base2020 == "revista" && !is.null(rev2020)) antes[, k] <- rev2020
+  # Sem o 31/12/2020 revisto para uma unidade, fica o da série anterior.
+  if (k %in% colnames(m) && base2020 == "revista" && !is.null(rev2020)) antes[, k] <- ifelse(is.finite(rev2020), rev2020, antes[, k])
   out <- ifelse(is.finite(antes), (m + antes) / 2, m)
   if (k %in% colnames(m) && base2020 == "quebra") out[, k] <- NA_real_
   dimnames(out) <- dimnames(m)
@@ -113,7 +114,9 @@ IND_MEDIA_POP <- c("tbn", "isf", "ev", "ev65", "q5", "tbm", "tmp", "tmp75", "tmp
 
 TEXTO_BASES_2020 <- c(
   revista = paste("Na média de 2021, o 31/12/2020 está na base revista, deduzido da população média de 2021 que o INE publica;",
-                  "é o que o INE faz, e as taxas de 2021 coincidem com as publicadas."),
+                  "é o que o INE faz, e a taxa bruta de natalidade de 2021 coincide com a publicada. Nos indicadores por idade",
+                  "(fecundidade, esperança de vida, taxas padronizadas), a repartição por idades dentro de cada grupo largo do",
+                  "31/12/2020 revisto é estimada com a da série anterior."),
   anterior = paste("Na média de 2021, o 31/12/2020 é o da série anterior: 2021 mistura as duas séries e difere do INE",
                    "(a revisão muda a população de 2020 entre -16% e +15% conforme o município)."),
   quebra = paste("Sem valores em 2021 nos indicadores que precisam da população média 2020/2021",
@@ -124,16 +127,18 @@ TEXTO_BASES_2020 <- c(
 # esperança de vida, um triénio com 2021).
 nota_base2020 <- function(id, base2020, anos) {
   if (!id %in% IND_MEDIA_POP) return(NULL)
-  alcance <- if (id %in% c("ev", "ev65")) ANO_QUEBRA_POP + 0:2 else ANO_QUEBRA_POP
+  j <- ind_info(id)$janela
+  alcance <- if (!is.na(j) && as.integer(j) > 1) ANO_QUEBRA_POP + seq_len(as.integer(j)) - 1L else ANO_QUEBRA_POP
   if (!any(alcance %in% anos)) return(NULL)
   base2020 <- base2020 %||% BASE_2020_PADRAO
-  paste0("População média de 2021 (", minuscula(names(BASES_2020)[match(base2020, BASES_2020)]), "): ", TEXTO_BASES_2020[[base2020]])
+  paste0("População média de 2021, base ", minuscula(names(BASES_2020)[match(base2020, BASES_2020)]), ": ", TEXTO_BASES_2020[[base2020]])
 }
 
 # Componente de população em média anual, com a base de 2021 escolhida.
 media_componente <- function(nome, unis, anos, modo, sexo, base2020) {
   m <- componente(nome, unis, anos, modo, sexo)
   rev <- if (base2020 == "revista" && ANO_QUEBRA_POP %in% anos) {
+    exigir_pop_r2020()
     componente(nome, unis, ANO_QUEBRA_POP - 1L, modo, sexo, tab_pop = "pop_r2020")[, 1]
   }
   media_anual(m, base2020, rev)
@@ -157,6 +162,14 @@ calcular <- function(id, unis, anos, modo = "inteiro", sexo = "HM", conf = 0.95,
                   avpp = avpp(unis, anos, sexo, modo, causa, base2020),
                   mort_prop = mort_proporcional(unis, anos, modo, causa, Inf, conf),
                   mort_prop75 = mort_proporcional(unis, anos, modo, causa, 75L, conf))
+    # Antes de 1999, os óbitos de Odivelas, Trofa e Vizela estão no município de origem.
+    if (is.null(out$razao)) out$razao <- ""
+    pp <- parte_de_par(unis, modo)
+    if (any(pp)) {
+      q <- out$uni %in% unis[pp] & out$ano - 2L <= ULTIMO_ANO_PARES
+      out$valor[q] <- NA_real_; out$li[q] <- NA_real_; out$ls[q] <- NA_real_; out$marca[q] <- ""
+      out$razao[q] <- RAZAO_PARES
+    }
     if (base2020 == "quebra" && id %in% c(IND_TMP, "evitavel", "avpp")) {
       q <- out$ano %in% (ANO_QUEBRA_POP + 0:2)
       out$valor[q] <- NA_real_; out$li[q] <- NA_real_; out$ls[q] <- NA_real_; out$marca[q] <- ""

@@ -22,6 +22,15 @@ pasta_inst <- function(...) {
 
 tem_armazem <- function(p) nzchar(p) && file.exists(file.path(p, "pop.parquet"))
 
+# A base revista de 2021 precisa de pop_r2020 (armazéns de 12/12/2026 em diante).
+exigir_pop_r2020 <- function() {
+  if (!file.exists(file.path(pasta_dados(), "pop_r2020.parquet"))) {
+    stop("O armazém de dados não tem a população de 2020 revista (pop_r2020): atualize os dados ou escolha ",
+         "outra base para 2021 em Definições.", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
 pasta_dados <- function() {
   em_cache("pasta_dados", function() {
     p <- Sys.getenv("PELS_DADOS")

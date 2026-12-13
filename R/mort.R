@@ -160,7 +160,6 @@ obitos_escolha <- function(unis, anos, sexo, modo, causa) {
 taxa_padronizada <- function(unis, anos, sexo, modo, causa, ate = Inf, conf = 0.95, base2020 = BASE_2020_PADRAO, janela = 3L, desde = 0L) {
   tri <- sort(unique(unlist(lapply(anos, function(f) f - seq_len(janela) + 1L))))
   ob <- obitos_escolha(unis, tri, sexo, modo, causa)
-  todos <- obitos_escolha(unis, tri, sexo, modo, "TLES")
   ap <- anos_pessoa(unis, tri, sexo, modo, base2020)
   grupos <- which(EV_IDADES >= desde & (EV_IDADES + 5L <= ate | is.infinite(ate)))
   w <- ESP2013[grupos] / sum(ESP2013[grupos])
@@ -169,7 +168,9 @@ taxa_padronizada <- function(unis, anos, sexo, modo, causa, ate = Inf, conf = 0.
     d <- Reduce(`+`, lapply(ob[j], `[[`, "obitos"))[, grupos, drop = FALSE]
     e <- Reduce(`+`, lapply(ob[j], `[[`, "esp"))
     p <- Reduce(`+`, ap[j])[, grupos, drop = FALSE]
-    taxa <- ifelse(p > 0, d / p, NA_real_)
+    # Grupo sem população nem óbitos: taxa 0; com óbitos e sem população, sem valor.
+    taxa <- ifelse(p > 0, d / p, ifelse(d == 0, 0, NA_real_))
+    sem_pop <- rowSums(p <= 0 & d > 0, na.rm = TRUE) > 0
     dsr <- as.numeric(taxa %*% w) * 1e5
     o <- rowSums(d)
     var <- as.numeric(ifelse(p > 0, d / p^2, 0) %*% w^2) * 1e10
@@ -179,7 +180,8 @@ taxa_padronizada <- function(unis, anos, sexo, modo, causa, ate = Inf, conf = 0.
     parte_esp <- ifelse(o > 0, pmax(e, 0) / o, 0)
     data.frame(uni = unis, ano = f, valor = dsr, li = pmax(li, 0), ls = ls, num = o, den = rowSums(p),
                marca = ifelse(parte_esp > EV_ESPALHADOS_MARCA, "‡", ifelse(o < POUCOS_OBITOS, "*", "")),
-               razao = ifelse(parte_esp > EV_ESPALHADOS_SUPRIME, "mais de 25% dos óbitos do triénio sem idade publicada por município", ""),
+               razao = ifelse(parte_esp > EV_ESPALHADOS_SUPRIME, "mais de 25% dos óbitos do triénio sem idade publicada por município",
+                              ifelse(sem_pop, "óbitos num grupo etário sem população estimada", "")),
                stringsAsFactors = FALSE)
   })
   out <- do.call(rbind, linhas)

@@ -18,6 +18,8 @@ arg <- function(n, padrao) {
 raiz <- normalizePath(arg("raiz", "."), mustWork = TRUE)
 renovar <- as.numeric(arg("renovar", "Inf"))
 so <- strsplit(arg("so", "geo,mapas,pop,pop_r2020,nasc,peri,censo,obit,obit_causa,pesos,csp,recursos,contexto,periodos"), ",")[[1]]
+# O 31/12/2020 revisto deduz-se da população de 2021: refaz-se sempre com ela.
+if ("pop" %in% so) so <- union(so, "pop_r2020")
 dir.create(file.path(raiz, "inst", "dados"), showWarnings = FALSE, recursive = TRUE)
 
 for (f in c("ine", "geo", "dem", "peri", "obit", "pesos", "sns", "recursos", "contexto", "periodos")) source(file.path("pipe", paste0(f, ".R")))
@@ -31,7 +33,7 @@ passo <- function(n, f) {
 passo("geo", function() construir_geo(raiz))
 passo("mapas", function() construir_mapas(raiz))
 passo("pop", function() construir_pop(raiz, renovar))
-passo("pop_r2020", function() construir_pop_r2020(raiz))
+passo("pop_r2020", function() construir_pop_r2020(raiz, renovar))
 passo("nasc", function() construir_nasc(raiz, renovar))
 passo("peri", function() construir_peri(raiz, renovar))
 passo("censo", function() construir_censo(raiz))

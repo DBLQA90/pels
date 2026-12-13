@@ -71,3 +71,10 @@ test_that("o risco de morrer antes dos 5 anos é plausível e maior do que a mor
   expect_true(all(q$li < q$valor & q$valor < q$ls))
   expect_equal(calcular("q5", "u13", 2025)$razao, "sem dados")
 })
+
+test_that("as taxas por causa aplicam a regra dos pares antes de 1999", {
+  x <- calcular("tmp", c("m1116", "m1107", "u23"), c(2000, 2001))
+  expect_true(all(is.na(x$valor[x$uni != "u23" & x$ano == 2000])))
+  expect_true(all(x$razao[x$uni != "u23" & x$ano == 2000] == RAZAO_PARES))
+  expect_true(all(is.finite(x$valor[x$uni == "u23" | x$ano == 2001])))
+})

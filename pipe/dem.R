@@ -164,13 +164,13 @@ construir_censo <- function(raiz = ".") {
 # e, dentro do grupo, os grupos quinquenais ficam com a estrutura da série
 # anterior (0008273) em 2020. Os totais reproduzem o INE; a distribuição fina
 # dentro de cada grupo largo é uma estimativa.
-construir_pop_r2020 <- function(raiz = ".") {
+construir_pop_r2020 <- function(raiz = ".", renovar_desde = Inf) {
   dicos <- dicos_mun(raiz)
   pop <- as.data.frame(nanoparquet::read_parquet(file.path(raiz, "inst", "dados", "pop.parquet")))
   m <- ine_meta(POP_MEDIA_REV)
   d_sexo <- unique(m$dim_num[m$categ_dsg == "H"])
   d_idade <- setdiff(unique(m$dim_num[grepl("anos$", m$categ_dsg)]), 1:2)
-  r <- ine_dados(POP_MEDIA_REV, dim1 = codigo_ano(POP_MEDIA_REV, 2021))
+  r <- ine_dados(POP_MEDIA_REV, dim1 = codigo_ano(POP_MEDIA_REV, 2021), renovar = 2021 >= renovar_desde)
   r$geo <- geo_ine(r$geocod, dicos)
   r <- r[!is.na(r$geo), ]
   largo <- function(lim) cut(lim, c(-1, 14, 24, 64, 74, Inf), labels = c("0 - 14 anos", "15 - 24 anos", "25 - 64 anos",

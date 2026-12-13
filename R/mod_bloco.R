@@ -123,7 +123,10 @@ bloco_server <- function(id, ind, escolhas) {
         shiny::req(x)
         anos <- sort(unique(x$ano[is.finite(x$valor)]), decreasing = TRUE)
         sel <- shiny::isolate(input$ano_mapa)
-        if (length(anos) == 0) return(shiny::updateSelectInput(session, "ano_mapa", choices = character(0)))
+        if (length(anos) == 0) {
+          shiny::updateSelectInput(session, "ano_mapa", choices = character(0))
+          return(shiny::updateSelectInput(session, "ano_uls", choices = character(0)))
+        }
         shiny::updateSelectInput(session, "ano_mapa", choices = stats::setNames(anos, rotulo_ano(anos, info$janela)),
                                  selected = if (!is.null(sel) && sel %in% anos) sel else anos[1])
         sel_u <- shiny::isolate(input$ano_uls)

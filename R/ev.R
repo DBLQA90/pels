@@ -127,7 +127,7 @@ anos_pessoa <- function(unis, anos, sexo, modo, base2020 = BASE_2020_PADRAO) {
   x <- ler("pop", todos)
   # A base de 2021 (ver BASES_2020 em ind.R).
   q <- ANO_QUEBRA_POP
-  rev <- if (base2020 == "revista" && q %in% anos) ler("pop_r2020", q - 1L)
+  rev <- if (base2020 == "revista" && q %in% anos) { exigir_pop_r2020(); ler("pop_r2020", q - 1L) }
   por_ano <- function(a, y = x[x$ano == a, , drop = FALSE]) {
     m <- matrix(NA_real_, length(unis), length(EV_IDADES), dimnames = list(unis, as.character(EV_IDADES)))
     if (nrow(y) > 0) m[cbind(match(y$uni, unis), match(as.character(y$idade), colnames(m)))] <- y$v
@@ -136,7 +136,9 @@ anos_pessoa <- function(unis, anos, sexo, modo, base2020 = BASE_2020_PADRAO) {
   stats::setNames(lapply(anos, function(a) {
     agora <- por_ano(a)
     if (a == q && base2020 == "quebra") return(agora * NA_real_)
-    antes <- if (a == q && !is.null(rev)) por_ano(a - 1L, rev) else por_ano(a - 1L)
+    antes <- por_ano(a - 1L)
+    # Sem o 31/12/2020 revisto numa célula, fica o da série anterior.
+    if (a == q && !is.null(rev)) { r <- por_ano(a - 1L, rev); antes[is.finite(r)] <- r[is.finite(r)] }
     if (all(is.na(antes)) || all(antes == 0, na.rm = TRUE)) antes <- agora
     (agora + antes) / 2
   }), as.character(anos))

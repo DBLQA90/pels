@@ -175,12 +175,14 @@ escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL
     "---", ""
   )
   partilha <- any(c(e$principal, e$comparadores) %in% uni_partilhadas())
+  # A base de 2021 só se menciona se algum indicador escolhido a usa no período.
+  usa_2021 <- any(vapply(ids, function(i) !is.null(nota_base2020(i, e$base2020, e$anos)), logical(1)))
   intro <- c(
     "## Sobre este perfil {.unnumbered}", "",
     paste0("**Local:** ", md(nome_uni(e$principal)), ". **Comparadores:** ", md(comp), ". ",
            "**Período:** ", min(e$anos), "–", max(e$anos), ". **Versão NUTS:** 20", e$versao, ". ",
-           "**Nível de confiança:** ", formatC(e$conf * 100, format = "fg"), "%. ",
-           "**População média de 2021:** ", minuscula(names(BASES_2020)[match(e$base2020 %||% BASE_2020_PADRAO, BASES_2020)]), "."),
+           "**Nível de confiança:** ", formatC(e$conf * 100, format = "fg"), "%.",
+           if (usa_2021) paste0(" **População média de 2021:** ", minuscula(names(BASES_2020)[match(e$base2020 %||% BASE_2020_PADRAO, BASES_2020)]), ".")),
     "",
     if (!is.na(e$referencia)) c(paste0("Nas tabelas, ", SINAIS[["sup"]], " e ", SINAIS[["inf"]], " marcam os valores significativamente ",
                                        "acima e abaixo de ", md(nome_uni(e$referencia)), "; ", SINAIS[["sem"]],
@@ -216,9 +218,9 @@ escrever_perfil <- function(e, ids, pasta, progresso = function(i, n, nome) NULL
   qs <- quebras()
   fim <- c(
     "# Notas metodológicas {.unnumbered}", "",
-    paste0("População média de 2021: as estimativas do INE mudam de série em 2021 (revistas com os Censos 2021) e o 31/12/2020 ",
-           "só existe na série anterior. Escolha deste perfil: ", minuscula(names(BASES_2020)[match(e$base2020 %||% BASE_2020_PADRAO, BASES_2020)]),
-           ". ", md(TEXTO_BASES_2020[[e$base2020 %||% BASE_2020_PADRAO]])), "",
+    if (usa_2021) c(paste0("População média de 2021: as estimativas do INE mudam de série em 2021 (revistas com os Censos 2021) e o 31/12/2020 ",
+                           "só existe na série anterior. Escolha deste perfil: ", minuscula(names(BASES_2020)[match(e$base2020 %||% BASE_2020_PADRAO, BASES_2020)]),
+                           ". ", md(TEXTO_BASES_2020[[e$base2020 %||% BASE_2020_PADRAO]])), ""),
     paste0("Quebras de série: ", paste(md(unique(qs$nota)), collapse = " ")), "",
     sub("^### (.*)$", "## \\1 {.unnumbered}", readLines(pasta_inst("cat", "metodos.md"), encoding = "UTF-8")), "",
     paste0("Gerado pela aplicação pels em ", format(Sys.time(), "%d/%m/%Y %H:%M"), ".")
@@ -293,8 +295,12 @@ seccao_resumo <- function(e, ids, pasta, formato = "typst") {
              vapply(e$comparadores, function(u) if (identical(u, e$referencia)) paste0(nome_uni(u), " (ref.)") else nome_uni(u), ""), "ULS")
     linhas <- vapply(seq_len(nrow(x)), function(i) {
       l <- x[i, ]
-      # O Word nem sempre mostra SVG: aí vai em PNG.
-      if (formato == "docx") {
+      # O Word nem sempre mostra SVG: aí vai em PNG. Sem ULS para comparar
+      # (o ano mais recente só existe para Portugal, por exemplo), um traço.
+      tem_spine <- !is.null(spine_geom(l, 160, 20))
+      if (!tem_spine) {
+        f <- NULL
+      } else if (formato == "docx") {
         f <- file.path("spine", paste0(l$id, ".png"))
         spine_png(l, file.path(pasta, f), largura = 160, altura = 20)
       } else {
@@ -304,7 +310,7 @@ seccao_resumo <- function(e, ids, pasta, formato = "typst") {
       comp <- vapply(e$comparadores, function(u) { v <- l$comp[[1]][u]; if (is.finite(v)) formatar(v, l$casas) else "—" }, "")
       nome <- paste0(md(l$nome), if (!is.na(l$escolha)) paste0(" (", md(tolower(l$escolha)), ")") else "", " (", md(l$unidade), ")")
       local <- paste0(formatar(l$valor, l$casas), md(l$marca), if (l$estado != "nao") paste0(" ", CURTO_ESTADO[[l$estado]]) else "")
-      paste0("| ", paste(c(nome, l$periodo, local, comp, paste0("![](", f, "){width=", if (formato == "docx") "26mm" else "34mm", "}")), collapse = " | "), " |")
+      paste0("| ", paste(c(nome, l$periodo, local, comp, if (is.null(f)) "—" else paste0("![](", f, "){width=", if (formato == "docx") "26mm" else "34mm", "}")), collapse = " | "), " |")
     }, "")
     out <- c(out, paste0("### ", md(caps$nome[caps$cap == k])), "",
              paste0("| ", paste(md(cab), collapse = " | "), " |"),
