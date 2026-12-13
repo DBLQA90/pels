@@ -20,7 +20,7 @@ unlink(zip)
 utils::zip(zip, fich, flags = "-j9X")
 md5 <- unname(tools::md5sum(zip))
 construido <- if (file.exists(file.path(pasta, "construido.txt"))) readLines(file.path(pasta, "construido.txt")) else ""
-notas <- paste0("Armazém de dados do pels, construído em ", construido, " a partir do INE e do geopt (pipe/tudo.R).")
+notas <- paste0("Armazém de dados do pels, construído em ", construido, " a partir do INE, do Portal da Transparência do SNS, do IEFP e do geopt (pipe/tudo.R).")
 
 gh <- function(...) {
   out <- suppressWarnings(system2("gh", c(...), stdout = TRUE, stderr = TRUE))
