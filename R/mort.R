@@ -73,15 +73,31 @@ anos_causa <- function() em_cache("causa:anos", function() sort(unique(dados_cau
 
 # Linhas de um ano e sexo; ambos os sexos é a soma.
 linhas_causa <- function(k, ano, sexo) {
+  if (sexo == "HM") return(linhas_anos(causa_hm(k), ano, paste0("causa_hm:", k)))
   d <- linhas_anos(dados_causa(k), ano, paste0("causa:", k))
-  if (sexo != "HM") return(d[d$sexo == sexo, , drop = FALSE])
-  if (nrow(d) == 0) return(d)
-  x <- stats::aggregate(list(obitos = d$obitos), d[c("ano", "geo", "idade")], sum)
-  x$sexo <- "HM"
-  x[c("ano", "geo", "sexo", "idade", "obitos")]
+  d[d$sexo == sexo, , drop = FALSE]
 }
 
-esp_causa <- function(k, sexo) {
+# Ambos os sexos de uma causa, somados uma vez por sessão (a mortalidade
+# evitável soma 33 causas, e cada uma era somada de novo em cada ano).
+causa_hm <- function(k) {
+  em_cache(paste0("causa_hm:", k), function() {
+    d <- dados_causa(k)
+    if (nrow(d) == 0) return(d)
+    # Como aggregate(): as linhas sem ano, local ou idade ficam de fora.
+    d <- linhas_df(d, which(!is.na(d$ano) & !is.na(d$geo) & !is.na(d$idade)))
+    chave <- paste(d$ano, d$geo, d$idade, sep = "\r")
+    s <- rowsum(d$obitos, chave, reorder = FALSE)
+    x <- linhas_df(d[c("ano", "geo", "idade")], which(!duplicated(chave)))
+    x$obitos <- s[match(chave[!duplicated(chave)], rownames(s)), 1]
+    x$sexo <- "HM"
+    x[c("ano", "geo", "sexo", "idade", "obitos")]
+  })
+}
+
+esp_causa <- function(k, sexo) em_cache(paste0("esp_causa:", k, ":", sexo), function() esp_causa_(k, sexo))
+
+esp_causa_ <- function(k, sexo) {
   e <- dados("obit_causa_esp")
   e <- e[e$causa == k, , drop = FALSE]
   if (sexo != "HM" || nrow(e) == 0) return(e)
